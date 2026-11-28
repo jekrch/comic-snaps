@@ -1681,6 +1681,28 @@
       "country": "United States of America"
     },
     {
+      "id": "bilquis-evely",
+      "name": "Bilquis Evely",
+      "description": "Best known for her work on Doc Savage for Dynamite Entertainment, and Supergirl: Woman of Tomorrow and The Dreaming for DC.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11/114183/6636947-bilquis_evely_001.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/473/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/bilquis-evely/4040-71154/"
+        }
+      ],
+      "birthYear": 1990,
+      "country": "Brasil",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "bob-armstrong",
       "name": "Bob Armstrong",
       "description": "Robert Armstrong (born 1950 in Pasadena, California) is an American cartoonist, illustrator, painter and musician, known for his underground comix character Mickey Rat, for popularizing the term \"couch potato\", and as a member of Robert Crumb's band the Cheap Suit Serenaders.\r\n\r\nHe studied at the Chouinard Art Institute from 1967 to 1969, drew Mickey Rat on a T-shirt in 1971 as a sleazy inversion of Mickey Mouse, and carried him through four comics from the Los Angeles Comic Book Company, Kitchen Sink and Last Gasp and stories in Weirdo, Arcade and Comix Book.\r\n\r\nWith the Serenaders he plays guitar and musical saw; his saw is heard in the theme of One Flew Over the Cuckoo's Nest.",
@@ -10646,6 +10668,31 @@
       ]
     },
     {
+      "id": "mat-lopes",
+      "name": "Mat Lopes",
+      "description": "Comic colorist, artist and writer. Working on Sandman Universe: The Dreaming, Gasolina. Co Creator of Jiin.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11137/111377407/6856842-47691459_282915952578731_8213533558078177280_n.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/871/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/mat-lopes/4040-64542/"
+        }
+      ],
+      "birthYear": 1991,
+      "country": "Brazil",
+      "aliases": [
+        "Matheus Lopes"
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "matt-emmons",
       "name": "Matt Emmons",
       "description": "",
@@ -12411,6 +12458,28 @@
         "metron",
         "comicvine"
       ]
+    },
+    {
+      "id": "rafael-albuquerque",
+      "name": "Rafael Albuquerque",
+      "description": "Rafael Albuquerque is a Brazilian comic book creator primarily for his artwork on titles such as DC Comics' Blue Beetle and as illustrator and co-creator of American Vampire. Though primarily a penciller and inker of interior comic art, he has also done work as a cover artist, colorist and writer.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/3/31666/2607687-rafael_albuquerque_02_576.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/538/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/rafael-albuquerque/4040-45269/"
+        }
+      ],
+      "country": "Brazil",
+      "sources": [
+        "comicvine",
+        "metron"
+      ],
+      "birthYear": 1981
     },
     {
       "id": "rahzzah",
