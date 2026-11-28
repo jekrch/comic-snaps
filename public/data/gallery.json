@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 375,
+      "id": "fearless-dawn-the-battle-of-el-gigante-pequeno-1-1795909467",
+      "title": "Fearless Dawn: The Battle Of El Gigante Pequeno",
+      "slug": "fearless-dawn-the-battle-of-el-gigante-pequeno",
+      "issue": 1,
+      "year": 2026,
+      "artist": "Steve Mannion",
+      "image": "images/fearless-dawn-the-battle-of-el-gigante-pequeno/issue-1-1795909467.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-11-28T23:44:30.425Z"
+    },
+    {
       "seq": 374,
       "id": "the-eye-collector-6-1795398118",
       "title": "The Eye Collector",
