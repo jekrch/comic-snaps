@@ -3110,12 +3110,8 @@
       ],
       "publisher": null,
       "coverSources": {
-        "metron": [
-          3
-        ],
-        "comicvine": [
-          3
-        ]
+        "metron": [],
+        "comicvine": []
       }
     },
     {
