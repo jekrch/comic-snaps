@@ -1613,6 +1613,40 @@
       ]
     },
     {
+      "id": "fearless-dawn-the-battle-of-el-gigante-pequeno",
+      "name": "Fearless Dawn: The Battle Of El Gigante Pequeno",
+      "parentSeries": null,
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/10243970-cover.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/fearless-dawn-the-battle-of-el-gigante-pequeno/4050-178241/"
+        }
+      ],
+      "startYear": 2026,
+      "publisher": "Asylum Press",
+      "publisherId": "asylum-press",
+      "issueCount": 1,
+      "sources": [
+        "comicvine",
+        "metron",
+        "metron-series-lookup",
+        "comicvine-publisher"
+      ],
+      "coverSources": {
+        "metron": [
+          1
+        ],
+        "comicvine": [
+          1
+        ]
+      },
+      "coverImages": [
+        "data/covers/fearless-dawn-the-battle-of-el-gigante-pequeno/32e353fa0b93.jpg"
+      ]
+    },
+    {
       "id": "femme-noire",
       "name": "Femme Noire",
       "parentSeries": null,

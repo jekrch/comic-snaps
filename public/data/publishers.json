@@ -190,6 +190,27 @@
       "location": "San Francisco, California"
     },
     {
+      "id": "asylum-press",
+      "name": "Asylum Press",
+      "kind": "publisher",
+      "parent": null,
+      "aliases": [],
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/8646151-asylumpress.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/asylum-press/4010-2133/"
+        }
+      ],
+      "ids": {
+        "comicvine": 2133
+      },
+      "sources": [
+        "comicvine"
+      ]
+    },
+    {
       "id": "bad-idea",
       "name": "Bad Idea Comics",
       "kind": "publisher",
