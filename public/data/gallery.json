@@ -100,7 +100,7 @@
       "issue": 1,
       "year": 2026,
       "artist": "Steve Mannion",
-      "image": "images/fearless-dawn-the-battle-of-el-gigante-pequeno/issue-1-1795909467.jpg",
+      "image": "images/fearless-dawn-the-battle-of-el-gigante-pequeno/issue-1-1795909467-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -109,32 +109,32 @@
       "height": 1280,
       "dominantColors": [
         [
-          83.3,
-          3.2,
-          14.6
+          87.9,
+          2.8,
+          9.4
         ],
         [
-          59.9,
-          2.5,
-          11.9
+          63,
+          1.4,
+          6.3
         ],
         [
-          23.5,
-          1.2,
-          6.5
+          23.2,
+          0.3,
+          1.7
         ]
       ],
       "dominantWeights": [
-        0.622,
-        0.241,
-        0.137
+        0.573,
+        0.275,
+        0.152
       ],
-      "colorfulness": 3.6,
+      "colorfulness": 3.1,
       "chromaShare": 0,
       "keyColor": null,
-      "phash": "e9865b661aa36696",
-      "ahash": "20d8f7cbd2e3e9cd",
-      "dhash": "4d310e9a262e0b99"
+      "phash": "e9065a665aa36697",
+      "ahash": "0088e3c3d2e3e9cd",
+      "dhash": "4d310e9a262a0b99"
     },
     {
       "seq": 374,
@@ -5670,7 +5670,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6109,7 +6109,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10589,7 +10589,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
