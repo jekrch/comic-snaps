@@ -1,54 +1,6 @@
 {
   "panels": [
     {
-      "seq": 375,
-      "id": "mom-s-homemade-comics-3-1795827746",
-      "title": "Mom’s Homemade Comics",
-      "slug": "mom-s-homemade-comics",
-      "issue": 3,
-      "year": 1973,
-      "artist": "Denis Kitchen",
-      "image": "images/mom-s-homemade-comics/issue-3-1795827746-v2.jpg",
-      "notes": null,
-      "tags": [],
-      "postedBy": "Jacob",
-      "addedAt": "2026-11-28T01:02:28.780Z",
-      "width": 763,
-      "height": 1280,
-      "dominantColors": [
-        [
-          87.3,
-          -0.3,
-          5.5
-        ],
-        [
-          63.8,
-          0.2,
-          1.1
-        ],
-        [
-          29.3,
-          1,
-          1.3
-        ]
-      ],
-      "dominantWeights": [
-        0.653,
-        0.244,
-        0.104
-      ],
-      "colorfulness": 5.2,
-      "chromaShare": 0.035,
-      "keyColor": [
-        67,
-        0.9,
-        18.4
-      ],
-      "phash": "f52a466cc4c6a73c",
-      "ahash": "e08007ff8be3ecfe",
-      "dhash": "875b4f24360a0814"
-    },
-    {
       "seq": 374,
       "id": "the-eye-collector-6-1795398118",
       "title": "The Eye Collector",
