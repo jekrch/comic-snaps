@@ -12,7 +12,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-11-29T18:34:11.057Z"
+      "addedAt": "2026-11-29T18:34:11.057Z",
+      "width": 861,
+      "height": 1280,
+      "dominantColors": [
+        [
+          63.6,
+          8.4,
+          -4.4
+        ],
+        [
+          26.8,
+          5.4,
+          0.4
+        ],
+        [
+          54.1,
+          50.6,
+          34.5
+        ]
+      ],
+      "dominantWeights": [
+        0.594,
+        0.231,
+        0.175
+      ],
+      "colorfulness": 26.1,
+      "chromaShare": 0.643,
+      "keyColor": [
+        57.4,
+        43.1,
+        29.8
+      ],
+      "phash": "8b9231a33f3d3532",
+      "ahash": "0f7f023d3d7b0b02",
+      "dhash": "4ac82a6369eabb5a"
     },
     {
       "seq": 381,
@@ -5828,7 +5862,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6267,7 +6301,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10747,7 +10781,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It’s Jeff: Brand New Week",
+      "title": "It\u2019s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
