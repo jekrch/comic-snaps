@@ -729,6 +729,28 @@
       "publisherId": "silver-sprocket"
     },
     {
+      "id": "bride-of-frankenstein-lives",
+      "name": "Bride of Frankenstein Lives",
+      "parentSeries": null,
+      "description": "",
+      "imageUrl": null,
+      "references": [],
+      "sources": [
+        "comicvine",
+        "metron",
+        "metron-series-lookup"
+      ],
+      "publisher": null,
+      "coverSources": {
+        "metron": [
+          2
+        ],
+        "comicvine": [
+          2
+        ]
+      }
+    },
+    {
       "id": "buzz",
       "name": "Buzz",
       "parentSeries": null,

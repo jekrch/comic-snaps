@@ -286,6 +286,15 @@
           "name": "Sabrina the Teenage Witch / Vampirella"
         }
       ]
+    },
+    "Bride of Frankenstein Lives": {
+      "id": null,
+      "candidates": [
+        {
+          "id": 17188,
+          "name": "Universal Monsters: The Bride of Frankenstein Lives"
+        }
+      ]
     }
   }
 }
