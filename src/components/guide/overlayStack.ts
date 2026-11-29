@@ -1,6 +1,6 @@
 /**
  * The overlay stack now lives in the dimensional framework
- * (@jekrch/dimensional-docs, core/overlayStack.ts), so the Guide, the framework's
+ * (@jekrch/dimensional-docs/core), so the Guide, the framework's
  * documents and the app's own layers share one stack and agree on who is on
  * top for Escape. Re-exported here for the Guide's existing imports.
  */
@@ -11,7 +11,7 @@ export {
   popOverlay,
   pushOverlay,
   resetOverlays,
-} from "@jekrch/dimensional-docs";
+} from "@jekrch/dimensional-docs/core";
 export { useOverlay } from "@jekrch/dimensional-docs";
 
 /**

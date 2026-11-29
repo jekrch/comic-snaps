@@ -12,10 +12,10 @@
     "test:coverage": "vitest run --coverage",
     "test:py": "pytest scripts/tests -q",
     "test:types": "tsc -p tsconfig.test.json --noEmit",
-    "dmdoc:update": "node scripts/update-dimensional.mjs"
+    "dmdoc:update": "bun update @jekrch/dimensional-docs"
   },
   "dependencies": {
-    "@jekrch/dimensional-docs": "git+ssh://git@github.com/jekrch/dimensional-docs.git#a00bba0e343ee32b9764b811cef5f1801b2ad82c",
+    "@jekrch/dimensional-docs": "^0.2.0",
     "@jekrch/react-viewport-lightbox": "^1.0.2",
     "@xyflow/react": "^12.11.2",
     "lucide-react": "^0.575.0",

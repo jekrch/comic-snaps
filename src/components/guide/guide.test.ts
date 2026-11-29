@@ -12,7 +12,8 @@ import { CONCEPTS } from "./concepts";
 import { Overview } from "./pages/Overview";
 import { GUIDE_TERMS, guideSources } from "./guideAdapters";
 import { SOURCE_GROUPS, SOURCES, isSourceStep } from "./sources";
-import { DocContext, createDocStore, readingProgress, type DocContextValue } from "@jekrch/dimensional-docs";
+import { DocContext, createDocStore, type DocContextValue } from "@jekrch/dimensional-docs";
+import { readingProgress } from "@jekrch/dimensional-docs/core";
 import { LESSONS, PAGES, lessonForMetric, neighbours, pageDef, stepNumber, type PageId } from "./lessons";
 import { hasOverlays, isTopOverlay, popOverlay, pushOverlay, resetOverlays } from "./overlayStack";
 import { isUsableAnchor, pickAnchor, specimenPool } from "./specimen";
@@ -218,7 +219,9 @@ describe("terms", () => {
     expect(render("vectors", true)).toContain("dd-sidenote");
     const phone = render("vectors", false);
     expect(phone).not.toContain("dd-sidenote");
-    expect(phone).toContain("dd-note-toggle");
+    // The defined word is the toggle, opening its note inline.
+    expect(phone).toContain("dd-term-toggle");
+    expect(phone).toContain("dd-inline-note");
   });
 });
 
