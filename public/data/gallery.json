@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 383,
+      "id": "mom-s-homemade-comics-3-1795978082",
+      "title": "Mom’s Homemade Comics",
+      "slug": "mom-s-homemade-comics",
+      "issue": 3,
+      "year": 1971,
+      "artist": "Denis Kitchen",
+      "image": "images/mom-s-homemade-comics/issue-3-1795978082.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-11-29T18:48:05.077Z"
+    },
+    {
       "seq": 382,
       "id": "concrete-stars-over-sand-5-1795977248",
       "title": "Concrete: Stars Over Sand",
@@ -5862,7 +5876,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6301,7 +6315,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10781,7 +10795,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
