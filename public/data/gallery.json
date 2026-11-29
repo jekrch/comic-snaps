@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 379,
+      "id": "the-deadman-6-1795976864",
+      "title": "The Deadman",
+      "slug": "the-deadman",
+      "issue": 6,
+      "year": 2026,
+      "artist": "Martin Morazzo",
+      "image": "images/the-deadman/issue-6-1795976864.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-11-29T18:27:46.294Z"
+    },
+    {
       "seq": 378,
       "id": "bride-of-frankenstein-lives-2-1795910402",
       "title": "Bride of Frankenstein Lives",
