@@ -8,7 +8,7 @@
       "issue": 2,
       "year": 2026,
       "artist": "Mattia Du lulis",
-      "image": "images/bride-of-frankenstein-lives/issue-2-1795910402.jpg",
+      "image": "images/bride-of-frankenstein-lives/issue-2-1795910402-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -17,36 +17,36 @@
       "height": 1280,
       "dominantColors": [
         [
+          21.7,
+          12.3,
+          2.1
+        ],
+        [
+          56.5,
           26.6,
-          19.2,
-          8.7
+          14.5
         ],
         [
-          54.1,
-          36,
-          27.4
-        ],
-        [
-          80.2,
-          10.8,
-          -4.1
+          80.1,
+          5.8,
+          1.6
         ]
       ],
       "dominantWeights": [
-        0.55,
-        0.379,
-        0.071
+        0.536,
+        0.324,
+        0.14
       ],
-      "colorfulness": 16.2,
-      "chromaShare": 0.888,
+      "colorfulness": 14.3,
+      "chromaShare": 0.666,
       "keyColor": [
-        45,
-        31.3,
-        21.1
+        49.9,
+        26.2,
+        12.7
       ],
-      "phash": "c4b78bba1bcc94c8",
+      "phash": "c4bf0bba1bcc94c8",
       "ahash": "1f26f2f0c4e47038",
-      "dhash": "7844c6e69d8da3d3"
+      "dhash": "7844c6a69d8ca3d0"
     },
     {
       "seq": 376,
