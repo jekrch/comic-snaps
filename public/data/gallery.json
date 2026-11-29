@@ -23,7 +23,7 @@
         ],
         [
           54.1,
-          36.0,
+          36,
           27.4
         ],
         [
@@ -40,61 +40,13 @@
       "colorfulness": 16.2,
       "chromaShare": 0.888,
       "keyColor": [
-        45.0,
+        45,
         31.3,
         21.1
       ],
       "phash": "c4b78bba1bcc94c8",
       "ahash": "1f26f2f0c4e47038",
       "dhash": "7844c6e69d8da3d3"
-    },
-    {
-      "seq": 377,
-      "id": "red-roots-6-1795910086",
-      "title": "Red Roots",
-      "slug": "red-roots",
-      "issue": 6,
-      "year": 2026,
-      "artist": "Lorenzo De Felici",
-      "image": "images/red-roots/issue-6-1795910086.jpg",
-      "notes": null,
-      "tags": [],
-      "postedBy": "Jacob",
-      "addedAt": "2026-11-28T23:54:48.688Z",
-      "width": 1280,
-      "height": 589,
-      "dominantColors": [
-        [
-          36.6,
-          5.8,
-          12.6
-        ],
-        [
-          14.5,
-          6.6,
-          8.1
-        ],
-        [
-          61.6,
-          2.9,
-          14.9
-        ]
-      ],
-      "dominantWeights": [
-        0.362,
-        0.345,
-        0.293
-      ],
-      "colorfulness": 7.1,
-      "chromaShare": 0.038,
-      "keyColor": [
-        47.2,
-        14.3,
-        4.6
-      ],
-      "phash": "ea8865c082fd6c7e",
-      "ahash": "f15991edf4f0e0f0",
-      "dhash": "ab91278b89454205"
     },
     {
       "seq": 376,
@@ -5718,7 +5670,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6157,7 +6109,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10637,7 +10589,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
