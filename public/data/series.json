@@ -3156,9 +3156,27 @@
       "id": "mom-s-homemade-comics",
       "name": "Mom\u2019s Homemade Comics",
       "parentSeries": null,
-      "description": "",
+      "description": "Mom's Homemade Comics is an underground comix series and anthology created and initially self-published by Milwaukee cartoonist Denis Kitchen. Inspired in part by the underground titles Bijou Funnies and Zap Comix, Kitchen produced the first issue to showcase his own comics and cartoons. The debut's 4,000-copy print run sold out, leading Kitchen to form Krupp Comic Works and the publishing company Kitchen Sink Enterprises (later Kitchen Sink Press).\r\n\r\nThe series ran for three issues, with the second issue published by the Print Mint and the third published under the Kitchen Sink Enterprises brand. The third issue features 36 pages of humor and adult stories by Kitchen along with contributors such as Jim Mitchell, Don Glassford, Bruce Walthers, Wendel Pugh, Skip Williamson, and\u2014in a multi-artist jam sequence\u2014Robert Crumb, Jay Lynch, Pete Poplaski, Dave Dozier, Dale Kuipers, and Dennis Brul.",
       "imageUrl": null,
-      "references": [],
+      "references": [
+        {
+          "name": "Wikipedia: Kitchen Sink Press",
+          "url": "https://en.wikipedia.org/wiki/Kitchen_Sink_Press"
+        },
+        {
+          "name": "deniskitchen.com",
+          "url": "https://www.deniskitchen.com/denis/about.denis.html",
+          "title": "Denis Kitchen Biography and History"
+        },
+        {
+          "name": "Grand Comics Database",
+          "url": "https://www.comics.org/issue/1310806/"
+        },
+        {
+          "name": "Wikipedia: Jim Mitchell (cartoonist)",
+          "url": "https://en.wikipedia.org/wiki/Jim_Mitchell_(cartoonist)"
+        }
+      ],
       "sources": [
         "comicvine",
         "metron",
