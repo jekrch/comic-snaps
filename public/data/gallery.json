@@ -1,9 +1,25 @@
 {
   "panels": [
     {
+      "seq": 384,
+      "id": "mom-s-homemade-comics-3-1795978185",
+      "title": "Mom’s Homemade Comics",
+      "slug": "mom-s-homemade-comics",
+      "issue": 3,
+      "year": 1971,
+      "artist": "Denis Kitchen",
+      "image": "images/mom-s-homemade-comics/issue-3-1795978185.jpg",
+      "notes": null,
+      "tags": [
+        "cover"
+      ],
+      "postedBy": "Jacob",
+      "addedAt": "2026-11-29T18:49:47.939Z"
+    },
+    {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -29,7 +45,7 @@
         [
           16.9,
           6.8,
-          5.0
+          5
         ]
       ],
       "dominantWeights": [
@@ -5910,7 +5926,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6349,7 +6365,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10829,7 +10845,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
