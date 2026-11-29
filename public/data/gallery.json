@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 378,
+      "id": "bride-of-frankenstein-lives-2-1795910402",
+      "title": "Bride of Frankenstein Lives",
+      "slug": "bride-of-frankenstein-lives",
+      "issue": 2,
+      "year": 2026,
+      "artist": "Mattia Du lulis",
+      "image": "images/bride-of-frankenstein-lives/issue-2-1795910402.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-11-29T00:00:04.565Z"
+    },
+    {
       "seq": 377,
       "id": "red-roots-6-1795910086",
       "title": "Red Roots",
