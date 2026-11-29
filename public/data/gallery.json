@@ -3,7 +3,7 @@
     {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom’s Homemade Comics",
+      "title": "Mom\u2019s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -12,7 +12,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-11-29T18:48:05.077Z"
+      "addedAt": "2026-11-29T18:48:05.077Z",
+      "width": 961,
+      "height": 1280,
+      "dominantColors": [
+        [
+          85.6,
+          2.1,
+          12.7
+        ],
+        [
+          57.8,
+          5.3,
+          8.9
+        ],
+        [
+          16.9,
+          6.8,
+          5.0
+        ]
+      ],
+      "dominantWeights": [
+        0.582,
+        0.322,
+        0.096
+      ],
+      "colorfulness": 6.7,
+      "chromaShare": 0.071,
+      "keyColor": [
+        87.4,
+        0.1,
+        15.7
+      ],
+      "phash": "83caf8349795bcb0",
+      "ahash": "fff9ff2607476269",
+      "dhash": "9461ecccdc9ece9b"
     },
     {
       "seq": 382,
@@ -5876,7 +5910,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6315,7 +6349,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10795,7 +10829,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It’s Jeff: Brand New Week",
+      "title": "It\u2019s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
