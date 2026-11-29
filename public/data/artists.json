@@ -1995,6 +1995,27 @@
       ]
     },
     {
+      "id": "bruno-redondo",
+      "name": "Bruno Redondo",
+      "description": "Began working with DC Comics in 2009, cutting his teeth on a vast array of titles including Human Target, Fringe, Batman: Arkham Unhinged, and DC Universe: Online Legends.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/0/9241/621373-batman_.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/2448/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/bruno-redondo/4040-56280/"
+        }
+      ],
+      "country": "Spain",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "bryan-hitch",
       "name": "Bryan Hitch",
       "description": "Bryan Hitch (born on the 6th June 1970) is an acclaimed British comic book artist who has worked with both DC and Marvel. He is co-creator of The Authority (Wildstorm) and The Ultimates 1 and 2 (Marvel).\r\n\r\nHe left college when he was 17 years old to undertake drawing professionally. Although his art is self taught it resembles that of Alan Davis, who was deemed his first influence. His first professional submission was to Marvel UK, which was an Action Force sample story. He later worked with Simon Furman on Death's Hand and Transformers.\r\n\r\nBryan Hitch's art was first widely seen on \"The Authority\" working alongside Warren Ellis. It was here that his unique drawing style, his use of detailed \"widescreen\" panels, was fully realized His work continued to evolve in \"The Ultimates\", this time working in collaboration with Mark Millar.\r\n\r\nHowever, is work is categorically defined by his \"lateness\" in releasing issues. His runs of The Ultimates as well as JLA and Fantastic Four being of particular note. The final issue of his run on Fantastic Four was drawn by fill-in artist Stuart Immonen. The cover of the November 2006 issue of the British movie magazine Empire was designed and drawn by Hitch.\r\n\r\nHe is currently working on America's Got Powers with Jonathan Ross.",
@@ -5163,6 +5184,27 @@
       ],
       "birthYear": 1914,
       "deathYear": 1968
+    },
+    {
+      "id": "frazer-irving",
+      "name": "Frazer Irving",
+      "description": "Has illustrated Batman for DC.\r\n\r\nIn the UK, Frazer has illustrated many series for 2000AD and the Judge Dredd Megazine, including:\r\n\r\n- Button Man - book four - The Hitman's Daughter - From Grace - Necronauts - Judge Death - The Wilderness Days - Judge Dredd - Shaun of the Dead - Storming Heaven - The Simping Detective",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/3/31666/2296765-frazer_irving_1.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/786/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/frazer-irving/4040-42271/"
+        }
+      ],
+      "country": "United Kingdom",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
     },
     {
       "id": "fred-guardineer",

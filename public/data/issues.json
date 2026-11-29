@@ -11394,6 +11394,110 @@
       ]
     },
     {
+      "id": "the-deadman-6",
+      "series": "the-deadman",
+      "issue": 6,
+      "credits": [
+        {
+          "artistId": "w-maxwell-prince",
+          "name": "W. Maxwell Prince",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "mart-n-morazzo",
+          "name": "Mart\u00edn Morazzo",
+          "roles": [
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "chris-o-halloran",
+          "name": "Chris O'Halloran",
+          "roles": [
+            "Colorist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "good-old-neon",
+          "name": "Good Old Neon",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "bruno-redondo",
+          "name": "Bruno Redondo",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "frazer-irving",
+          "name": "Frazer Irving",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "michael-del-mundo",
+          "name": "Michael Del Mundo",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "paul-kaminski",
+          "name": "Paul Kaminski",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "chris-rosa",
+          "name": "Chris Rosa",
+          "roles": [
+            "Associate Editor"
+          ]
+        },
+        {
+          "artistId": "sophie-philips-roberts",
+          "name": "Sophie Philips-Roberts",
+          "roles": [
+            "Associate Editor"
+          ]
+        },
+        {
+          "artistId": "marie-javins",
+          "name": "Marie Javins",
+          "roles": [
+            "Editor in Chief"
+          ]
+        },
+        {
+          "artistId": "jim-lee",
+          "name": "Jim Lee",
+          "roles": [
+            "President",
+            "Publisher",
+            "Chief Creative Officer"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/the-deadman-2026-6/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "the-demon-1",
       "series": "the-demon",
       "issue": 1,
