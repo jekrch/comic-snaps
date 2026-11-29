@@ -3,7 +3,7 @@
     {
       "seq": 384,
       "id": "mom-s-homemade-comics-3-1795978185",
-      "title": "Mom’s Homemade Comics",
+      "title": "Mom\u2019s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -14,12 +14,46 @@
         "cover"
       ],
       "postedBy": "Jacob",
-      "addedAt": "2026-11-29T18:49:47.939Z"
+      "addedAt": "2026-11-29T18:49:47.939Z",
+      "width": 1280,
+      "height": 958,
+      "dominantColors": [
+        [
+          61.1,
+          -0.1,
+          0.3
+        ],
+        [
+          69.9,
+          -12.9,
+          68.2
+        ],
+        [
+          37.6,
+          57.8,
+          1.7
+        ]
+      ],
+      "dominantWeights": [
+        0.482,
+        0.364,
+        0.154
+      ],
+      "colorfulness": 43.5,
+      "chromaShare": 0.675,
+      "keyColor": [
+        70.7,
+        -12.7,
+        67.4
+      ],
+      "phash": "d8e2ef912ae2e115",
+      "ahash": "fffefe5d1c4a1a18",
+      "dhash": "a96060a9b892d269"
     },
     {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom’s Homemade Comics",
+      "title": "Mom\u2019s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -5926,7 +5960,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6365,7 +6399,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10845,7 +10879,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It’s Jeff: Brand New Week",
+      "title": "It\u2019s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
