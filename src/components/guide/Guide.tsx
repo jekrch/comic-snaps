@@ -181,6 +181,7 @@ export default function Guide({ panels, state, onExited, onSortBy }: GuideProps)
         terms={GUIDE_TERMS}
         desktopMin={DESKTOP_MIN}
         sectionNoun="Step"
+        theme="ember"
         revealSelector=".guide-glossary-entry"
         host={{
           mode: "overlay",

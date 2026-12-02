@@ -161,7 +161,7 @@ export default function DimensionalPreview({ mode, onExited }: { mode: PreviewMo
       glossary="Glossary"
       // The stand-in host is a light page, so the document takes the light
       // ember theme rather than recoloring a few tokens by hand.
-      theme={mode === "embedded" ? "ember-light" : undefined}
+      theme={mode === "embedded" ? "ember-light" : "ember"}
       back={{ label: "Gallery", onClick: () => location.assign(BASE) }}
     >
       {pages}

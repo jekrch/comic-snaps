@@ -1,0 +1,7 @@
+/* Opening a <details> block should unfold it below the summary.
+   Chromium's scroll anchoring otherwise sometimes holds an element
+   below the block in place, which scrolls the reader to its bottom. */
+html,
+body {
+  overflow-anchor: none;
+}
