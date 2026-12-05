@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
+import { VisualSearchNote, VisualSearchToggle, useSearchPlaceholder } from "./VisualSearch";
+import { warmUp } from "../visualSearch/client";
 
 /** The way out, shared by the CSS (`.search-palette.is-leaving`) and the unmount. */
 const EXIT_MS = 170;
@@ -51,6 +53,13 @@ export default function SearchPalette({ open, query, onQueryChange, onClose, res
   const pendingRef = useRef<string | null>(null);
   const onQueryChangeRef = useRef(onQueryChange);
   onQueryChangeRef.current = onQueryChange;
+  const placeholder = useSearchPlaceholder("Search titles, artists, tags…");
+
+  // Opening the palette is the hint a search is coming: if visual search is
+  // on, start bringing the model up now rather than on the first word.
+  useEffect(() => {
+    if (open) warmUp();
+  }, [open]);
 
   const commit = (value: string) => {
     if (settleRef.current !== null) {
@@ -187,7 +196,7 @@ export default function SearchPalette({ open, query, onQueryChange, onClose, res
           type="text"
           inputMode="search"
           enterKeyHint="search"
-          placeholder="Search titles, artists, tags…"
+          placeholder={placeholder}
           value={draft}
           onChange={(e) => {
             handleInput(e.target.value);
@@ -228,7 +237,9 @@ export default function SearchPalette({ open, query, onQueryChange, onClose, res
         ) : (
           <kbd className="search-palette-kbd">esc</kbd>
         )}
+        <VisualSearchToggle size={15} />
       </form>
+      <VisualSearchNote className="search-palette-note" />
     </div>
   );
 }

@@ -18,6 +18,7 @@ on:
       - 'public/data/embeddings.json'
       - 'public/data/embeddings-dino.json'
       - 'public/data/embeddings-gram.json'
+      - 'public/data/embeddings-csd.json'
       - 'public/data/covers/**'
   workflow_dispatch:
   workflow_run:

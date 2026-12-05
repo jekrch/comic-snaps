@@ -15,7 +15,7 @@ import { ChevronDown, Info } from "lucide-react";
 
 import type { Panel } from "../../types";
 import type { EmbeddingMap } from "../../utils/sorting";
-import { loadEmbeddings } from "../../utils/sorting";
+import { isEmbeddingMode, loadEmbeddings } from "../../utils/sorting";
 
 import {
   METRICS,
@@ -87,14 +87,7 @@ export default function SimilarityGraph({
   const { initialSort } = useFilterParams();
 
   const [metric, setMetric] = useState<MetricKey>(() => {
-    const embeddingModes: MetricKey[] = [
-      "embedding-siglip",
-      "embedding-dino",
-      "embedding-gram",
-    ];
-    if (embeddingModes.includes(initialSort as MetricKey)) {
-      return initialSort as MetricKey;
-    }
+    if (isEmbeddingMode(initialSort)) return initialSort;
     return "embedding-siglip";
   });
 
@@ -139,11 +132,7 @@ export default function SimilarityGraph({
     let cancelled = false;
     setLoading(true);
 
-    if (
-      metric === "embedding-siglip" ||
-      metric === "embedding-dino" ||
-      metric === "embedding-gram"
-    ) {
+    if (isEmbeddingMode(metric)) {
       loadEmbeddings(metric).then((emb) => {
         if (!cancelled) {
           setEmbeddings(emb);
@@ -501,9 +490,9 @@ export default function SimilarityGraph({
 
               {/* "How it works": the Guide's lesson for this metric, worked
                   through on the panel the graph is centred on. */}
-              {!loading && currentNeighbors.length > 0 && (
+              {!loading && currentNeighbors.length > 0 && lessonForMetric(metric) && (
                 <button
-                  onClick={() => openGuide({ page: lessonForMetric(metric), anchor: anchorPanel.id })}
+                  onClick={() => openGuide({ page: lessonForMetric(metric)!, anchor: anchorPanel.id })}
                   className="absolute z-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-md
                              bg-white/8 hover:bg-white/14 border border-white/10
                              hover:border-white/20 transition-all duration-200

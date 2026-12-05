@@ -25,7 +25,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SKILLS = REPO_ROOT / "scripts" / "skills"
 GALLERY = "public/data/gallery.json"
-EMBEDDINGS = ("embeddings.json", "embeddings-dino.json", "embeddings-gram.json")
+EMBEDDINGS = ("embeddings.json", "embeddings-dino.json", "embeddings-gram.json", "embeddings-csd.json")
 
 # What `restore.py install` rewrites on a panel. The worker's /approve copies
 # exactly these onto main, so a run that changed anything else is refused here,

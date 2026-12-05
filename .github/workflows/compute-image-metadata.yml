@@ -52,6 +52,15 @@ jobs:
           path: ~/.cache/huggingface
           key: hf-siglip-base-patch16-224-dinov2-with-registers-small
 
+      # CSD's weights, cut down from the published 2.4 GB training snapshot
+      # to the 1.2 GB the style head needs (see CSD_WEIGHTS in
+      # compute-embeddings.py). Keyed on the pinned checkpoint revision.
+      - name: Cache CSD weights
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/comic-snaps-models
+          key: csd-vit-l-style-5bc26a6
+
       - name: Cache torchvision models
         uses: actions/cache@v4
         with:
@@ -126,7 +135,7 @@ jobs:
 
       - name: Commit updated data
         run: |
-          git add public/data/gallery.json public/data/embeddings.json public/data/embeddings-dino.json public/data/embeddings-gram.json public/data/artists.json public/data/series.json
+          git add public/data/gallery.json public/data/embeddings.json public/data/embeddings-dino.json public/data/embeddings-gram.json public/data/embeddings-csd.json public/data/artists.json public/data/series.json
           [ -f public/data/issues.json ] && git add public/data/issues.json
           [ -f public/data/publishers.json ] && git add public/data/publishers.json
           [ -f public/data/disambiguation.json ] && git add public/data/disambiguation.json

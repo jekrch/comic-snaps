@@ -220,7 +220,14 @@ export function neighbours(id: PageId): { prev: PageDef | null; next: PageDef | 
   return { prev: PAGES[i - 1] ?? null, next: PAGES[i + 1] ?? null };
 }
 
-const BY_METRIC: Record<MetricKey, LessonId> = {
+/**
+ * The metrics the Guide has a lesson for. CSD is a sort and a graph metric
+ * but has no lesson yet, so the places that link a metric to its lesson
+ * leave the link off for it.
+ */
+export type GuideMetric = Exclude<MetricKey, "embedding-csd">;
+
+const BY_METRIC: Record<GuideMetric, LessonId> = {
   color: "color",
   phash: "phash",
   "embedding-siglip": "siglip",
@@ -228,6 +235,8 @@ const BY_METRIC: Record<MetricKey, LessonId> = {
   "embedding-gram": "gram",
 };
 
-export function lessonForMetric(metric: MetricKey): LessonId {
-  return BY_METRIC[metric];
+export function lessonForMetric(metric: GuideMetric): LessonId;
+export function lessonForMetric(metric: MetricKey): LessonId | null;
+export function lessonForMetric(metric: MetricKey): LessonId | null {
+  return metric in BY_METRIC ? BY_METRIC[metric as GuideMetric] : null;
 }

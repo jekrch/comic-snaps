@@ -9,7 +9,23 @@ export type SortMode =
   | "embedding-siglip"
   | "embedding-dino"
   | "embedding-gram"
+  | "embedding-csd"
   | "phash";
+
+/** The sort modes that read an embedding file. */
+export type EmbeddingMode = "embedding-siglip" | "embedding-dino" | "embedding-gram" | "embedding-csd";
+
+export const EMBEDDING_MODES: readonly EmbeddingMode[] = [
+  "embedding-siglip",
+  "embedding-dino",
+  "embedding-gram",
+  "embedding-csd",
+];
+
+/** Whether a sort mode (or graph metric) uses embeddings. */
+export function isEmbeddingMode(mode: string): mode is EmbeddingMode {
+  return (EMBEDDING_MODES as readonly string[]).includes(mode);
+}
 
 export const SORT_OPTIONS: { value: SortMode; label: string }[] = [
   { value: "newest", label: "NEWEST" },
@@ -20,6 +36,7 @@ export const SORT_OPTIONS: { value: SortMode; label: string }[] = [
   { value: "embedding-siglip", label: "SigLIP" },  // semantic / conceptual similarity
   { value: "embedding-dino", label: "DINOv2" },     // structural / perceptual similarity
   { value: "embedding-gram", label: "VGG-16 Gram" }, // line style / texture similarity
+  { value: "embedding-csd", label: "CSD" },          // artistic style similarity
   { value: "phash", label: "PHASH" }, // experimental: best for near duplicates 
 ];
 
@@ -38,26 +55,23 @@ interface EmbeddingCacheEntry {
   promise: Promise<EmbeddingMap> | null;
 }
 
-const EMBEDDING_SOURCES: Record<string, string> = {
+const EMBEDDING_SOURCES: Record<EmbeddingMode, string> = {
   "embedding-siglip": "/data/embeddings.json",
   "embedding-dino": "/data/embeddings-dino.json",
   "embedding-gram": "/data/embeddings-gram.json",
+  "embedding-csd": "/data/embeddings-csd.json",
 };
 
-const embeddingCaches: Record<string, EmbeddingCacheEntry> = {
-  "embedding-siglip": { data: null, promise: null },
-  "embedding-dino": { data: null, promise: null },
-  "embedding-gram": { data: null, promise: null },
-};
+const embeddingCaches = Object.fromEntries(
+  EMBEDDING_MODES.map((m) => [m, { data: null, promise: null }])
+) as Record<EmbeddingMode, EmbeddingCacheEntry>;
 
 /**
  * The embedding map for a mode if it has already been loaded, else null.
  * Lets a view render real vectors on its first paint when the file is
  * already in memory, instead of flashing a placeholder for a tick.
  */
-export function peekEmbeddings(
-  mode: "embedding-siglip" | "embedding-dino" | "embedding-gram"
-): EmbeddingMap | null {
+export function peekEmbeddings(mode: EmbeddingMode): EmbeddingMap | null {
   return embeddingCaches[mode]?.data ?? null;
 }
 
@@ -66,9 +80,7 @@ export function peekEmbeddings(
  * Returns the cached map on subsequent calls. The file is only fetched
  * when the user first selects that embedding-based sort.
  */
-export async function loadEmbeddings(
-  mode: "embedding-siglip" | "embedding-dino" | "embedding-gram"
-): Promise<EmbeddingMap> {
+export async function loadEmbeddings(mode: EmbeddingMode): Promise<EmbeddingMap> {
   const cache = embeddingCaches[mode];
   if (cache.data) return cache.data;
   if (cache.promise) return cache.promise;
@@ -471,17 +483,6 @@ function sortByEmbedding(panels: Panel[], embeddings: EmbeddingMap): Panel[] {
   return [...sorted, ...withoutEmb];
 }
 
-/** Check whether a sort mode uses embeddings. */
-function isEmbeddingMode(
-  mode: SortMode
-): mode is "embedding-siglip" | "embedding-dino" | "embedding-gram" {
-  return (
-    mode === "embedding-siglip" ||
-    mode === "embedding-dino" ||
-    mode === "embedding-gram"
-  );
-}
-
 /**
  * synchronous sort for all modes except embeddings.
  */
@@ -532,6 +533,7 @@ export function sortPanels(panels: Panel[], mode: SortMode): Panel[] {
     case "embedding-siglip":
     case "embedding-dino":
     case "embedding-gram":
+    case "embedding-csd":
       return sorted;
 
     default:

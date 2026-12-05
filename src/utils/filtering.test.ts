@@ -343,3 +343,28 @@ describe("publishers", () => {
     expect(activeFilterCount(filters({ publishers: ["Vertigo"] }))).toBe(1);
   });
 });
+
+describe("search with visual matches", () => {
+  const carter = makePanel({ id: "carter", artist: "Carter Lee" });
+  const kitchen = makePanel({ id: "kitchen", artist: "Denis Kitchen" });
+  const shown = makePanel({ id: "shown", title: "Paper Girls", artist: "Cliff Chiang" });
+  const panels = [carter, kitchen, shown];
+  const visual = new Map([["shown", 3.1]]);
+
+  it("takes in the visual matches, whatever their words", () => {
+    expect(applyFilters(panels, filters({ searchQuery: "a car" }), visual).map((p) => p.id)).toEqual(["shown"]);
+  });
+
+  it("still finds a name, but only as whole words", () => {
+    const ids = applyFilters(panels, filters({ searchQuery: "denis kitchen" }), visual).map((p) => p.id);
+    expect(ids).toEqual(["kitchen", "shown"]);
+    // "car" inside "Carter" is a plain-search match, not a visual-search one.
+    expect(applyFilters(panels, filters({ searchQuery: "car" })).map((p) => p.id)).toEqual(["carter"]);
+  });
+
+  it("narrows the facet counts the same way", () => {
+    const { artistCounts } = computeFacets(panels, filters({ searchQuery: "a car" }), visual);
+    expect(artistCounts.get("Cliff Chiang")).toBe(1);
+    expect(artistCounts.get("Carter Lee") ?? 0).toBe(0);
+  });
+});

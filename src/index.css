@@ -2704,6 +2704,180 @@ button,
   }
 }
 
+/* --- Visual search ---------------------------------------------------------
+   The toggle rides in both search fields; the note (the one-time ask, the
+   download, a failure) sits under whichever field it was pressed in. */
+
+.visual-search-toggle {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--color-ink-faint);
+  cursor: pointer;
+  transition: color 120ms, background-color 120ms;
+}
+
+.visual-search-toggle:hover {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.visual-search-toggle.is-on {
+  color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+.visual-search-toggle.is-loading svg {
+  animation: visualSearchPulse 1.2s ease-in-out infinite;
+}
+
+@keyframes visualSearchPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.visual-search-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--color-ink-muted);
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-surface-raised) 92%, transparent);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.visual-search-note p {
+  margin: 0;
+}
+
+.visual-search-note p + p,
+.visual-search-note .visual-search-progress + p {
+  margin-top: 6px;
+}
+
+.visual-search-note strong {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.visual-search-note em {
+  color: var(--color-ink);
+}
+
+.visual-search-note-fine {
+  font-size: 11px;
+  color: var(--color-ink-faint);
+}
+
+.visual-search-note-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.visual-search-note-actions button {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 6px 10px;
+  border-radius: 5px;
+  color: var(--color-ink-muted);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+  transition: color 120ms, background-color 120ms;
+}
+
+.visual-search-note-actions button:hover {
+  color: var(--color-ink);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.visual-search-note-actions button.is-primary {
+  color: var(--color-surface);
+  background: var(--color-accent);
+  box-shadow: none;
+}
+
+.visual-search-note-actions button.is-primary:hover {
+  background: color-mix(in srgb, var(--color-accent) 85%, white);
+}
+
+.visual-search-progress {
+  height: 3px;
+  margin-top: 8px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.visual-search-progress > div {
+  height: 100%;
+  background: var(--color-accent);
+  transform-origin: 0 50%;
+  transition: transform 200ms linear;
+}
+
+.visual-search-progress > div.is-indeterminate {
+  width: 30%;
+  transform: none !important;
+  animation: visualSearchSweep 1.1s ease-in-out infinite;
+}
+
+@keyframes visualSearchSweep {
+  from {
+    margin-left: -30%;
+  }
+
+  to {
+    margin-left: 100%;
+  }
+}
+
+/* Under the palette's floating bar: same width, seated just below it. */
+.search-palette-note {
+  position: absolute;
+  left: 50%;
+  top: calc(max(12px, calc(env(safe-area-inset-top) + 12px)) + 56px);
+  width: min(560px, calc(100% - 32px));
+  transform: translateX(-50%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  animation: searchPaletteNoteIn 220ms cubic-bezier(0.22, 0.8, 0.24, 1) both;
+}
+
+@keyframes searchPaletteNoteIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 3px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+@media (min-width: 640px) {
+  .search-palette-note {
+    top: calc(14vh + 60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .visual-search-toggle.is-loading svg,
+  .visual-search-progress > div.is-indeterminate,
+  .search-palette-note {
+    animation: none;
+  }
+}
+
 /* --- The Guide -------------------------------------------------------------
    The lessons' own content: figures, the worked example and its picker, the
    code view, the glossary. The shell around them (the sheet, rail, depth

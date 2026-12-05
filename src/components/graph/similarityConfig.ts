@@ -19,6 +19,7 @@ export type MetricKey =
   | "embedding-siglip"
   | "embedding-dino"
   | "embedding-gram"
+  | "embedding-csd"
   | "color"
   | "phash";
 
@@ -48,6 +49,12 @@ export const METRICS: MetricOption[] = [
     label: "VGG-16 Gram",
     shortLabel: "Gram",
     description: "Line style / texture",
+  },
+  {
+    key: "embedding-csd",
+    label: "CSD",
+    shortLabel: "CSD",
+    description: "Artistic style",
   },
   {
     key: "color",

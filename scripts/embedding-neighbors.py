@@ -52,6 +52,7 @@ DEFAULT_FILES = [
     Path("public/data/embeddings.json"),
     Path("public/data/embeddings-dino.json"),
     Path("public/data/embeddings-gram.json"),
+    Path("public/data/embeddings-csd.json"),
 ]
 K = 5
 BOOTSTRAP = 2000

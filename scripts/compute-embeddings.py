@@ -11,6 +11,7 @@ Models
 siglip  – google/siglip-base-patch16-224 (semantic / conceptual similarity)
 dino    – facebook/dinov2-with-registers-small (structural / perceptual similarity)
 gram    – VGG-16 Gram matrices (line style / texture similarity)
+csd     – CSD ViT-L style descriptors (artistic style similarity)
 
 The gram model extracts Gram matrices from four VGG-16 convolutional
 layers spanning shallow-to-mid depth, capturing texture at multiple
@@ -35,6 +36,7 @@ Usage
     python compute_embeddings.py siglip       # compute only siglip
     python compute_embeddings.py dino         # compute only dino
     python compute_embeddings.py gram         # compute only gram
+    python compute_embeddings.py csd          # compute only csd
     python compute_embeddings.py siglip dino  # explicit subset
 """
 
@@ -132,6 +134,13 @@ MODELS: dict[str, ModelSpec] = {
         output_path=Path("public/data/embeddings-gram.json"),
         version="vgg16-gram-4layer-normed-pca30-native448-v1",
         incremental=False,  # PCA must be fit on the full corpus
+    ),
+    "csd": ModelSpec(
+        key="csd",
+        hf_name="tomg-group-umd/CSD-ViT-L",
+        dim=768,
+        output_path=Path("public/data/embeddings-csd.json"),
+        version="csd-vit-l-style-crop224-v1",
     ),
 }
 
@@ -483,22 +492,200 @@ def save_gram_cache(spec: ModelSpec, cache: dict[str, np.ndarray]) -> None:
 
 
 
+# Embedding computation – CSD (Contrastive Style Descriptors)
+#
+# CSD (Somepalli et al. 2024, arXiv:2404.01292) is OpenAI's CLIP ViT-L/14
+# image tower fine-tuned so that images in the same artistic style point the
+# same way. Its forward pass is the CLIP tower without CLIP's own projection:
+# the post-layernorm CLS token (1024 numbers) times a learned 1024 × 768 style
+# projection, unit-normalized. The checkpoint also carries a content head,
+# trained to soak up subject matter so the style head doesn't have to; it's
+# dropped here.
+#
+# The published checkpoint is a training snapshot: 2.4 GB, half of it
+# optimizer state, pickled with numpy scalars and the run's argparse
+# Namespace. It's downloaded once, unpickled with only those types allowed
+# (never weights_only=False), cut down to the backbone and the style head,
+# and written to CSD_WEIGHTS as safetensors, ~1.2 GB. CI caches that file
+# rather than the raw snapshot.
+CSD_REPO = "tomg-group-umd/CSD-ViT-L"  # the authors' lab; weights CC-BY-4.0
+CSD_REVISION = "5bc26a6fb0487f3f00a2a7313135103a005b1b67"
+CSD_WEIGHTS = Path(
+    os.environ.get("CSD_WEIGHTS")
+    or Path.home() / ".cache" / "comic-snaps-models" / "csd-vit-l-style.safetensors"
+)
+
+# OpenAI CLIP's preprocessing, which CSD was trained and evaluated with:
+# short side to 224 (bicubic), centre 224 square, CLIP's mean and std.
+CSD_SIZE = 224
+CSD_TRANSFORM = transforms.Compose([
+    transforms.Resize(CSD_SIZE, interpolation=transforms.InterpolationMode.BICUBIC),
+    transforms.CenterCrop(CSD_SIZE),
+    transforms.ToTensor(),
+    transforms.Normalize(
+        (0.48145466, 0.4578275, 0.40821073),
+        (0.26862954, 0.26130258, 0.27577711),
+    ),
+])
+
+
+def _slim_csd_checkpoint(dest: Path) -> None:
+    """Download the CSD training snapshot and keep only what inference needs."""
+    import argparse
+    import shutil
+    import tempfile
+
+    from huggingface_hub import hf_hub_download
+    from safetensors.torch import save_file
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="csd-"))
+    try:
+        try:
+            # A copy already in the Hugging Face cache (someone who has
+            # fetched it before) saves the download.
+            raw = hf_hub_download(
+                CSD_REPO, "pytorch_model.bin", revision=CSD_REVISION, local_files_only=True
+            )
+        except Exception:
+            # Otherwise fetch into a scratch dir, so the 2.4 GB snapshot isn't
+            # left in ~/.cache/huggingface for CI to cache next to the slim file.
+            print(f"[csd] Fetching {CSD_REPO}@{CSD_REVISION[:7]} (2.4 GB, once)...")
+            raw = hf_hub_download(
+                CSD_REPO, "pytorch_model.bin", revision=CSD_REVISION, cache_dir=tmp_dir
+            )
+        np_core = getattr(np, "_core", None) or np.core
+        allowed = [
+            (np_core.multiarray.scalar, "numpy.core.multiarray.scalar"),
+            np.dtype,
+            *(type(np.dtype(t)) for t in ("float64", "float32", "int64")),
+            argparse.Namespace,
+        ]
+        with torch.serialization.safe_globals(allowed):
+            snapshot = torch.load(raw, map_location="cpu", weights_only=True)
+        state = {
+            k.removeprefix("module."): v.contiguous()
+            for k, v in snapshot["model_state_dict"].items()
+            if not k.startswith("module.last_layer_content")
+        }
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        part = dest.with_suffix(".part")
+        save_file(state, str(part), metadata={"repo": CSD_REPO, "revision": CSD_REVISION})
+        os.replace(part, dest)
+        print(f"[csd] Wrote {dest} ({dest.stat().st_size / 1e9:.2f} GB)")
+    finally:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
+def openai_vit_to_hf(state: dict[str, torch.Tensor], prefix: str = "backbone.") -> dict[str, torch.Tensor]:
+    """Rename an OpenAI CLIP image tower's weights to transformers' CLIPVisionModel.
+
+    The two are the same network; OpenAI packs each block's q, k and v into
+    one in_proj matrix, transformers keeps three.
+    """
+    out: dict[str, torch.Tensor] = {
+        "vision_model.embeddings.class_embedding": state[f"{prefix}class_embedding"],
+        "vision_model.embeddings.position_embedding.weight": state[f"{prefix}positional_embedding"],
+        "vision_model.embeddings.patch_embedding.weight": state[f"{prefix}conv1.weight"],
+    }
+    for ours, theirs in (("ln_pre", "pre_layrnorm"), ("ln_post", "post_layernorm")):
+        for p in ("weight", "bias"):
+            out[f"vision_model.{theirs}.{p}"] = state[f"{prefix}{ours}.{p}"]
+    i = 0
+    while f"{prefix}transformer.resblocks.{i}.ln_1.weight" in state:
+        src = f"{prefix}transformer.resblocks.{i}."
+        dst = f"vision_model.encoder.layers.{i}."
+        for p in ("weight", "bias"):
+            q, k, v = state[f"{src}attn.in_proj_{p}"].chunk(3, dim=0)
+            out[f"{dst}self_attn.q_proj.{p}"] = q
+            out[f"{dst}self_attn.k_proj.{p}"] = k
+            out[f"{dst}self_attn.v_proj.{p}"] = v
+            out[f"{dst}self_attn.out_proj.{p}"] = state[f"{src}attn.out_proj.{p}"]
+            out[f"{dst}layer_norm1.{p}"] = state[f"{src}ln_1.{p}"]
+            out[f"{dst}layer_norm2.{p}"] = state[f"{src}ln_2.{p}"]
+            out[f"{dst}mlp.fc1.{p}"] = state[f"{src}mlp.c_fc.{p}"]
+            out[f"{dst}mlp.fc2.{p}"] = state[f"{src}mlp.c_proj.{p}"]
+        i += 1
+    return out
+
+
+class CSDStyle(nn.Module):
+    """CLIP ViT-L/14 tower + CSD's style projection → unit style vector."""
+
+    def __init__(self, state: dict[str, torch.Tensor]):
+        super().__init__()
+        from transformers import CLIPVisionConfig, CLIPVisionModel
+
+        layers = sum(1 for k in state if k.endswith(".ln_1.weight"))
+        width = state["backbone.class_embedding"].shape[0]
+        self.vision = CLIPVisionModel(CLIPVisionConfig(
+            hidden_size=width,
+            intermediate_size=4 * width,
+            num_hidden_layers=layers,
+            num_attention_heads=width // 64,
+            patch_size=state["backbone.conv1.weight"].shape[-1],
+            image_size=CSD_SIZE,
+            hidden_act="quick_gelu",
+            layer_norm_eps=1e-5,
+        ))
+        self.vision.load_state_dict(openai_vit_to_hf(state), strict=False)
+        missing = [
+            k for k in self.vision.state_dict()
+            if k not in openai_vit_to_hf(state) and not k.endswith("position_ids")
+        ]
+        if missing:
+            raise RuntimeError(f"CSD weights left {len(missing)} tensors unset, e.g. {missing[:3]}")
+        self.register_buffer("style_proj", state["last_layer_style"])
+
+    def forward(self, pixel_values: torch.Tensor) -> torch.Tensor:
+        feature = self.vision(pixel_values=pixel_values).pooler_output
+        return nn.functional.normalize(feature @ self.style_proj, dim=1)
+
+
+def load_csd() -> CSDStyle:
+    from safetensors.torch import load_file
+
+    if not CSD_WEIGHTS.exists():
+        _slim_csd_checkpoint(CSD_WEIGHTS)
+    model = CSDStyle(load_file(str(CSD_WEIGHTS)))
+    model.eval()
+    return model
+
+
+def compute_embeddings_csd_batch(
+    images: list[Image.Image], model: CSDStyle, processor=None
+) -> np.ndarray:
+    """CSD over a list of images: returns (B, 768) unit style vectors."""
+    pixels = torch.stack([CSD_TRANSFORM(img) for img in images])
+    with torch.inference_mode():
+        return model(pixels).numpy()
+
+
+def compute_embedding_csd(img: Image.Image, model: CSDStyle, processor=None) -> np.ndarray:
+    return compute_embeddings_csd_batch([img], model)[0]
+
+
+
 # Dispatch table for standard (incremental) models
 
 COMPUTE_FN = {
     "siglip": compute_embedding_siglip,
     "dino": compute_embedding_dino,
+    "csd": compute_embedding_csd,
 }
 
 BATCH_COMPUTE_FN = {
     "siglip": compute_embeddings_siglip_batch,
     "dino": compute_embeddings_dino_batch,
+    "csd": compute_embeddings_csd_batch,
 }
 
 
 def load_model(spec: ModelSpec):
     """Load the model and processor/image-processor from HF."""
     print(f"[{spec.key}] Loading model: {spec.hf_name}")
+
+    if spec.key == "csd":
+        return load_csd(), None
 
     model = AutoModel.from_pretrained(spec.hf_name)
     model.eval()

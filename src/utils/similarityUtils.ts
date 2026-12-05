@@ -1,5 +1,6 @@
 import type { Panel } from "../types";
 import type { EmbeddingMap } from "./sorting";
+import { isEmbeddingMode } from "./sorting";
 import {
   paletteDistance,
   cosineDistance,
@@ -31,11 +32,7 @@ export function computeNeighbors(
 
     let dist: number | null = null;
 
-    if (
-      metric === "embedding-siglip" ||
-      metric === "embedding-dino" ||
-      metric === "embedding-gram"
-    ) {
+    if (isEmbeddingMode(metric)) {
       if (!embeddings) continue;
       const aEmb = embeddings[anchor.id];
       const bEmb = embeddings[p.id];
@@ -74,11 +71,7 @@ export function computeCrossDistance(
   metric: MetricKey,
   embeddings: EmbeddingMap | null
 ): number | null {
-  if (
-    metric === "embedding-siglip" ||
-    metric === "embedding-dino" ||
-    metric === "embedding-gram"
-  ) {
+  if (isEmbeddingMode(metric)) {
     if (!embeddings) return null;
     const aE = embeddings[a.id];
     const bE = embeddings[b.id];

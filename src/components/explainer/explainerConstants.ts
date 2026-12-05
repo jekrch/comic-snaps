@@ -46,6 +46,12 @@ export const METRIC_INFO: Record<
     oneLiner:
       "A Gram matrix records which of VGG-16's texture detectors fire together across a panel, while ignoring where they fire. The list of numbers that comes out is about how a panel is drawn (line quality, hatching, ink texture, tonal rendering) and says little about what's in it.",
   },
+  "embedding-csd": {
+    name: "CSD",
+    family: "Artistic style embedding",
+    oneLiner:
+      "CSD (Contrastive Style Descriptors) is CLIP's image model retrained so that pictures in the same artistic style point the same way, while what they depict is pushed out of the way. Its list of numbers for a panel is about how it's drawn and coloured, the way you'd recognise an artist's hand.",
+  },
   color: {
     name: "Color Palette",
     family: "CIELAB dominant color",
@@ -67,6 +73,7 @@ export const EMBEDDING_DIM: Record<string, number> = {
   "embedding-siglip": 768,
   "embedding-dino": 384,
   "embedding-gram": 30,
+  "embedding-csd": 768,
 };
 
 // Helpers

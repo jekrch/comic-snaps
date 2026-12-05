@@ -55,6 +55,7 @@ export const EMBEDDING_PATHS = [
   "public/data/embeddings.json",
   "public/data/embeddings-dino.json",
   "public/data/embeddings-gram.json",
+  "public/data/embeddings-csd.json",
 ];
 
 export function restoreBranch(seq: number): string {

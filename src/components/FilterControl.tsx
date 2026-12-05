@@ -12,6 +12,9 @@ import VizLaunchButton from "./viz/VizLaunchButton";
 import ViewControl from "./ViewControl";
 import type { GalleryView } from "./ViewControl";
 import type { ViewOptions } from "../hooks/useViewOptions";
+import { useVisualScores } from "../visualSearch/useVisualSearch";
+import { VisualSearchNote, VisualSearchToggle, useSearchPlaceholder } from "./VisualSearch";
+import { warmUp } from "../visualSearch/client";
 
 /** The expanded body's collapse, shared by the transition below and by the
  *  handover in the view plate — the two have to agree. */
@@ -45,6 +48,12 @@ export default function FilterControl({
   onViewOptionsChange,
 }: FilterControlProps) {
   const [open, setOpen] = useState(false);
+  const searchPlaceholder = useSearchPlaceholder("title, artist, tags…");
+
+  // Opening the card is the hint a search may be coming (see SearchPalette).
+  useEffect(() => {
+    if (open) warmUp();
+  }, [open]);
   /** A view switch waiting for the list to finish closing (see below). */
   const handoverRef = useRef<number | null>(null);
 
@@ -54,12 +63,14 @@ export default function FilterControl({
     },
     []
   );
+  // This field reports every keystroke, so the model waits for a pause.
+  const visualScores = useVisualScores(filters.searchQuery, 300) ?? undefined;
   const active = hasActiveFilters(filters);
   const count = activeFilterCount(filters);
 
   const { decadeCounts, tagCounts, artistCounts, coloristCounts, lettererCounts, creditCounts, seriesCounts, publisherCounts, ownershipCounts, ageCounts } = useMemo(
-    () => computeFacets(panels, filters),
-    [panels, filters]
+    () => computeFacets(panels, filters, visualScores),
+    [panels, filters, visualScores]
   );
 
   const decadeItems = useMemo(
@@ -285,7 +296,7 @@ export default function FilterControl({
                 <input
                   type="text"
                   inputMode="search"
-                  placeholder="title, artist, tags…"
+                  placeholder={searchPlaceholder}
                   value={filters.searchQuery}
                   onChange={(e) => onFiltersChange({ ...filters, searchQuery: e.target.value })}
                   className="filter-search-input flex-1 min-w-0 bg-transparent text-ink placeholder:text-ink-faint outline-none"
@@ -304,7 +315,9 @@ export default function FilterControl({
                     <X size={11} strokeWidth={1.5} />
                   </button>
                 )}
+                <VisualSearchToggle size={12} className="-my-1 -mr-1" />
               </div>
+              <VisualSearchNote className="mt-2" />
             </div>
 
             <FacetSection

@@ -1,5 +1,6 @@
 import type { Panel } from "../types";
 import { ageBinOf } from "./artistAge";
+import type { VisualScores } from "../visualSearch/scoring";
 
 export interface Filters {
   decades: Set<string>;
@@ -138,12 +139,41 @@ function matchesSearch(panel: Panel, tokens: string[]): boolean {
   return tokens.every((t) => hay.includes(t));
 }
 
+/** Words a description is full of that say nothing about a panel's fields. */
+const FILLER = new Set(["a", "an", "the", "of", "in", "on", "at", "with", "and", "or", "to", "for", "by", "from", "is", "are"]);
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/**
+ * The stricter word match visual search pairs with: every word that isn't
+ * filler has to land as a whole word. Plain search matches inside words
+ * ("car" finds "Carter"), which is right for finding a name from its first
+ * letters but swamps a description's handful of visual matches.
+ */
+function matchesWholeWords(panel: Panel, tokens: string[]): boolean {
+  const words = tokens.filter((t) => !FILLER.has(t));
+  if (words.length === 0) return false;
+  const hay = panelHaystack(panel);
+  return words.every((w) => new RegExp(`(^|[^\\p{L}\\p{N}])${escapeRegExp(w)}($|[^\\p{L}\\p{N}])`, "u").test(hay));
+}
+
+/**
+ * The search, with visual search's matches for the same query when it's on:
+ * a panel passes if it shows what the query describes, or if the query's
+ * words name it (whole words, see `matchesWholeWords`), so an artist's or a
+ * series' name still finds their panels. Off, it's the plain word search.
+ */
+function passesSearch(panel: Panel, tokens: string[], visual: VisualScores | undefined): boolean {
+  if (!visual || tokens.length === 0) return matchesSearch(panel, tokens);
+  return visual.has(panel.id) || matchesWholeWords(panel, tokens);
+}
+
 /** Whether a panel matches a free-text query the way the gallery search does. */
 export function panelMatchesQuery(panel: Panel, query: string): boolean {
   return matchesSearch(panel, searchTokens(query));
 }
 
-export function applyFilters(panels: Panel[], filters: Filters): Panel[] {
+export function applyFilters(panels: Panel[], filters: Filters, visual?: VisualScores): Panel[] {
   if (!hasActiveFilters(filters)) return panels;
   const tokens = searchTokens(filters.searchQuery);
   return panels.filter((p) => {
@@ -161,12 +191,12 @@ export function applyFilters(panels: Panel[], filters: Filters): Panel[] {
       const panelTags = p.tags ?? [];
       if (!panelTags.some((t:any) => filters.tags.has(t))) return false;
     }
-    if (!matchesSearch(p, tokens)) return false;
+    if (!passesSearch(p, tokens, visual)) return false;
     return true;
   });
 }
 
-export function computeFacets(panels: Panel[], filters: Filters) {
+export function computeFacets(panels: Panel[], filters: Filters, visual?: VisualScores) {
   const tokens = searchTokens(filters.searchQuery);
   const decadeCounts = new Map<string, number>();
   const tagCounts = new Map<string, number>();
@@ -197,7 +227,7 @@ export function computeFacets(panels: Panel[], filters: Filters) {
       ages: matchesAge(p, filters.ages),
       // Not a facet of its own, so nothing skips it: the query narrows every
       // count, the same as it narrows the grid.
-      search: matchesSearch(p, tokens),
+      search: passesSearch(p, tokens, visual),
     };
 
     const passAllExcept = (skip: keyof typeof pass) =>

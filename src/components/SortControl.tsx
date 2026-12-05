@@ -1,5 +1,5 @@
 import type { SortMode } from "../utils/sorting";
-import { SORT_OPTIONS } from "../utils/sorting";
+import { SORT_OPTIONS, isEmbeddingMode } from "../utils/sorting";
 import { HelpCircle, GitGraph, Eye } from "lucide-react";
 import SortMenu from "./SortMenu";
 
@@ -12,9 +12,6 @@ interface SortControlProps {
   /** Some view option is on — marked like the active sort. */
   viewOptionsOn?: boolean;
 }
-
-// Embedding-based sort modes
-const EMBEDDING_MODES = new Set<SortMode>(["embedding-dino", "embedding-gram", "embedding-siglip"]);
 
 const footerButton = `
   w-full text-right px-3 py-2
@@ -42,7 +39,7 @@ export default function SortControl({
       active={activeSort}
       onSelect={onSort}
       renderBadge={(value) =>
-        EMBEDDING_MODES.has(value) ? (
+        isEmbeddingMode(value) ? (
           <GitGraph size={10} className="opacity-40 flex-shrink-0" />
         ) : null
       }

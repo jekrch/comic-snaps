@@ -337,6 +337,25 @@ const SORT_DESCRIPTIONS: {
       metricKey: "embedding-gram",
     },
     {
+      label: "CSD",
+      body: (
+        <p className="m-0">
+          This one is built for style. CSD (Contrastive Style Descriptors) starts from CLIP's large
+          image model and is trained to put pictures in the same artistic style close together while
+          pushing what they depict out of the way, so it groups panels by how they're drawn and
+          coloured rather than by what's in them. Tested against the artist credits it's the best of
+          the lot at finding same-artist panels, and it nearly doubles the others at the hard version
+          of that test: spotting an artist's hand in a different series. Like SigLIP it only looks at
+          a square, here the centre of the panel, so a wide panel's edges don't count.
+        </p>
+      ),
+      link: {
+        text: "Somepalli et al., Measuring Style Similarity in Diffusion Models",
+        href: "https://arxiv.org/abs/2404.01292",
+      },
+      metricKey: "embedding-csd",
+    },
+    {
       label: "PHASH",
       body: (
         <p className="m-0">
@@ -736,11 +755,12 @@ export default function InfoModal({ onClose, initialTab = "about", onTabChange, 
                       label={label}
                       body={body}
                       link={link}
-                      onExplainerOpen={
-                        metricKey && panels && panels.length >= 3
-                          ? () => openGuide({ page: lessonForMetric(metricKey) })
-                          : undefined
-                      }
+                      onExplainerOpen={(() => {
+                        const lesson = metricKey ? lessonForMetric(metricKey) : null;
+                        return lesson && panels && panels.length >= 3
+                          ? () => openGuide({ page: lesson })
+                          : undefined;
+                      })()}
                     />
                   ))}
                 </div>

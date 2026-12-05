@@ -361,11 +361,11 @@ def cmd_install(args):
         sys.exit("patch verification failed; nothing written")
 
     # Embeddings are keyed by id and only computed for absent ids, so dropping
-    # the entry is what makes CI re-embed the new image. Validate all three
+    # the entry is what makes CI re-embed the new image. Validate them all
     # before writing any, so a failure can't leave them half updated.
     pattern = re.compile(rb'"' + re.escape(args.panel_id.encode()) + rb'":\s*\[[^\]]*\],?\s*')
     embedding_writes = []
-    for name in ("embeddings.json", "embeddings-dino.json", "embeddings-gram.json"):
+    for name in ("embeddings.json", "embeddings-dino.json", "embeddings-gram.json", "embeddings-csd.json"):
         path = data_dir / name
         before_raw = path.read_bytes()
         before = json.loads(before_raw)

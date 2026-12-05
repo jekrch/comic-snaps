@@ -34,6 +34,9 @@ import GuideHost from "./components/guide/GuideHost";
 import { getGuideState } from "./components/guide/useGuideRoute";
 import type { MetricKey } from "./components/graph/similarityConfig";
 import SearchPalette from "./components/SearchPalette";
+import { useVisualScores } from "./visualSearch/useVisualSearch";
+import { needsScoring } from "./visualSearch/client";
+import { orderByVisualScore } from "./visualSearch/scoring";
 import VizLaunchModal from "./components/viz/VizLaunchModal";
 //import VizThought from "./components/viz/VizThought";
 import type { VizLaunchOptions } from "./components/viz/VizLaunchModal";
@@ -808,18 +811,31 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
 
+  // With visual search on, the query also matches panels by what they show
+  // (src/visualSearch). The scores are for the query the results are built
+  // from; null or undefined reads as word search.
+  const resultScores = useVisualScores(resultFilters.searchQuery);
   const filteredPanels = useMemo(
-    () => applyFilters(panels, resultFilters),
-    [panels, resultFilters]
+    () => applyFilters(panels, resultFilters, resultScores ?? undefined),
+    [panels, resultFilters, resultScores]
   );
 
   useEffect(() => {
+    // Not scored yet, but about to be (useVisualScores is on it): hold the
+    // results as they are, rather than showing the word matches for a beat
+    // and then refiling again. Scoring bumps the store, which brings this
+    // back round with the scores in hand, or with null if it failed.
+    if (resultScores === undefined && needsScoring(resultFilters.searchQuery)) return;
     let cancelled = false;
     sortPanelsAsync(filteredPanels, sortMode).then((result) => {
-      if (!cancelled) setSortedPanels(result);
+      if (cancelled) return;
+      // A search by description reads best by relevance, so it overrides the
+      // sort while it's on; the panels that only matched as words follow in
+      // the sort's order.
+      setSortedPanels(resultScores ? orderByVisualScore(result, resultScores) : result);
     });
     return () => { cancelled = true; };
-  }, [filteredPanels, sortMode]);
+  }, [filteredPanels, sortMode, resultScores, resultFilters.searchQuery]);
 
   // One row per slug over the *filtered* set, in the active panel order — so a
   // filter narrows both which rows appear and which panels tease inside them,
@@ -999,9 +1015,10 @@ export default function App() {
   );
   // Live, not staged through `resultFilters`: the count answers the keystroke
   // that was just typed, while the page catches up behind it.
+  const liveScores = useVisualScores(searchOpen ? filters.searchQuery : "");
   const searchCount = useMemo(
-    () => (searchOpen ? applyFilters(panels, filters).length : 0),
-    [searchOpen, panels, filters]
+    () => (searchOpen ? applyFilters(panels, filters, liveScores ?? undefined).length : 0),
+    [searchOpen, panels, filters, liveScores]
   );
 
   return (

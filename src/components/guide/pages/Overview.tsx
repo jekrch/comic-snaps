@@ -7,13 +7,13 @@ import { Em, Layer, Section, Wide } from "../../explainer/explainerPrimitives";
 import type { MetricKey } from "../../graph/similarityConfig";
 import { GuideLink } from "../GuideLink";
 import { Term } from "../Term";
-import { LESSONS, lessonForMetric, pageDef } from "../lessons";
+import { LESSONS, lessonForMetric, pageDef, type GuideMetric } from "../lessons";
 import { formatDistance } from "../SpecimenBar";
 import { computeSpecimen, isEmbeddingMetric, useAllEmbeddings } from "../specimen";
 import { agreement, percent, rangeText, useAllStats, type MetricStats } from "../galleryStats";
 
 /** The five methods, easiest first, as the lessons run. */
-const METHODS: { metric: MetricKey; name: string }[] = [
+const METHODS: { metric: GuideMetric; name: string }[] = [
   { metric: "color", name: "Color" },
   { metric: "phash", name: "pHash" },
   { metric: "embedding-siglip", name: "SigLIP" },
@@ -34,7 +34,7 @@ const RANKERS = METHODS.filter((m) => m.metric !== "phash");
  * Sort tab. `range` is the fallback while the gallery's own spread is being
  * measured (see `liveRange`).
  */
-const FACTS: Record<MetricKey, { looksAt: string; input: string; output: string; range: string; goodFor: string }> = {
+const FACTS: Record<GuideMetric, { looksAt: string; input: string; output: string; range: string; goodFor: string }> = {
   color: {
     looksAt: "The dominant colors",
     input: "A thumbnail 64 pixels on its long side, in CIELAB",
@@ -73,7 +73,7 @@ const FACTS: Record<MetricKey, { looksAt: string; input: string; output: string;
 };
 
 /** The typical-distances cell, from the gallery's own pairs. */
-function liveRange(metric: MetricKey, s: MetricStats | null | undefined): string {
+function liveRange(metric: GuideMetric, s: MetricStats | null | undefined): string {
   if (!s) return FACTS[metric].range;
   if (metric === "color") {
     const bw = s.bw ? `, black-and-white ${rangeText(s.bw, 0)}` : "";
@@ -111,7 +111,7 @@ interface OverviewProps {
 }
 
 interface Pick {
-  metric: MetricKey;
+  metric: GuideMetric;
   name: string;
   loading: boolean;
   nearest: { panel: Panel; distance: number } | null;
