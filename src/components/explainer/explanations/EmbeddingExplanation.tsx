@@ -112,7 +112,7 @@ const DISTANCE_RANGE: Record<EmbeddingMetric, string> = {
   "embedding-gram":
     "About half of all Gram pairs are past 1, so a typical pair sits near 1, at right angles. PCA centres the arrows on the gallery's average style, so two panels that differ from that average in opposite ways point in roughly opposite directions.",
   "embedding-csd":
-    "CSD spreads its distances about as wide as DINOv2, and almost none pass 1. That's despite starting from CLIP, a caption-trained model like SigLIP, whose distances bunch up. Its training pushed pictures in different styles apart, which is a likely reason.",
+    "CSD spreads its distances about as wide as DINOv2, and almost none pass 1. That's despite starting from CLIP, which learned from captions much as SigLIP did, and SigLIP's distances bunch up. CSD's training pushed pictures in different styles apart, which is a likely reason.",
 };
 
 /** `DISTANCE_RANGE`, with the gallery's own numbers once they're measured. */
@@ -127,7 +127,7 @@ function distanceRange(mode: EmbeddingMetric, s: Spread | undefined): string {
     case "embedding-gram":
       return `Most Gram pairs fall between ${most}, and ${percent(s.overOne)} are past 1, so a typical pair sits near 1, at right angles. PCA centres the arrows on the gallery's average style, so two panels that differ from that average in opposite ways point in roughly opposite directions.`;
     case "embedding-csd":
-      return `CSD spreads its distances about as wide as DINOv2: most pairs fall between ${most}, and ${s.overOne < 0.01 ? "almost none" : percent(s.overOne)} pass 1. That's despite starting from CLIP, a caption-trained model like SigLIP, whose distances bunch up. Its training pushed pictures in different styles apart, which is a likely reason.`;
+      return `CSD spreads its distances about as wide as DINOv2: most pairs fall between ${most}, and ${s.overOne < 0.01 ? "almost none" : percent(s.overOne)} pass 1. That's despite starting from CLIP, which learned from captions much as SigLIP did, and SigLIP's distances bunch up. CSD's training pushed pictures in different styles apart, which is a likely reason.`;
   }
 }
 
@@ -723,9 +723,9 @@ function CsdStyleSection({ code }: { code: CodeRef | null }) {
       <Layer>
         <p>
           CSD began as <Term id="clip">CLIP</Term>, which learned from captions and so groups pictures by subject. It
-          was then <Term id="fine-tuning">retrained</Term> on half a million artworks labeled by artist or style.
-          Pictures sharing a label had their arrows pulled together and the rest were pushed apart (
-          <Term id="contrastive">contrastive learning</Term>), so the subject stopped counting.
+          was then <Term id="fine-tuning">retrained</Term> on half a million web images whose captions name an artist,
+          a medium or a movement. Pictures sharing a name had their arrows pulled together and the rest were pushed
+          apart (<Term id="contrastive">contrastive learning</Term>), so the subject came to count for much less.
         </p>
         <StyleTrainingDiagram />
       </Layer>
@@ -755,9 +755,10 @@ function CsdStyleSection({ code }: { code: CodeRef | null }) {
           objective uses, since those would change the style itself.
         </p>
         <p>
-          Neither objective rewards knowing what a picture shows. Two pictures by one artist must point the same way
-          whatever their subjects, and two artists' pictures of the same subject must not, so the subject stops being
-          worth anything to the model. The tags come from captions written by whoever posted each image, though, and
+          The tag objective gives the subject no credit. Two pictures by one artist must point the same way whatever
+          their subjects, and two pictures of the same subject that share no tag are pushed apart, so knowing what a
+          picture shows stops paying. The copy objective doesn't penalize the subject, since both copies show the
+          same thing; its job is to keep a picture's arrow steady under changes that leave the style alone. The tags come from captions written by whoever posted each image, though, and
           the paper says some of its labels are wrong. CSD learned style as those captions name it.
         </p>
       </Layer>

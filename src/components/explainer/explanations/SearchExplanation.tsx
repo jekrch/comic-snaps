@@ -21,7 +21,7 @@ import { pairProbability, phrase, useSearchStats, type SearchStats } from "../se
 const DESCRIBED: Record<string, string> = {
   "battle-beast-10-1782155326": "a close-up of a furry beast's face",
   "the-dogsitter-3-1790448033": "a woman at a bar cart beside an Akita",
-  "minor-arcana-18-1788736869": "a wide-eyed woman underwater, ringed by bubbles, with no tears",
+  "minor-arcana-18-1788736869": "a wide-eyed woman underwater, ringed by bubbles: distress and water, but no tears",
 };
 
 interface Named {
@@ -187,15 +187,15 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
           <p>
             While it's on, it replaces the word search instead of adding to it. A panel comes back only if it shows what
             you described, and its title, artist and tags don't count. The results come in the Match sort, best match
-            first; it's picked for you when a search starts, and any other sort can reorder them. Switch it off to search by
-            words again. If the model is still loading, or can't score a phrase, the search falls back to words until it
+            first. Starting a search picks that sort for you, any other sort can reorder the results, and clearing the
+            search puts back the sort you had. Switch visual search off to search by words again. If the model is still loading, or can't score a phrase, the search falls back to words until it
             can.
           </p>
           <p>
             Matching meaning finds what nobody wrote down: the model places <em>a dog</em> and <em>a puppy</em> at a
-            cosine of {n.dogPuppy.toFixed(3)}, so either finds the same panels. It runs in the browser because the
-            gallery is static files on GitHub Pages, with no server to run a model on, and so the phrase is never sent
-            anywhere.
+            cosine of {n.dogPuppy.toFixed(3)}, so either finds much the same panels. It runs in the browser because the
+            gallery is served as static files from GitHub Pages, with no server running a model behind it, and so the
+            phrase is never sent anywhere.
           </p>
         </Layer>
       </Section>
@@ -234,12 +234,14 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
               dual encoder
             </Term>
             , and the separation is what lets the work be split: panel arrows are computed once, ahead of time, and a
-            phrase's arrow is computed alone, with no picture present. The alternative reads a picture and a phrase
-            together and outputs one score for the pair. It can weigh the words against particular parts of the picture
-            and usually ranks better, but it has to run once per panel for every search: {n.panels} full runs instead of
-            one. A dual encoder pays nothing per panel at search time beyond comparing two lists of numbers. The split
-            also fits how often each side changes: panel arrows only when a panel is added, a phrase's with every pause
-            in typing.
+            phrase's arrow is computed alone, with no picture present. The split also fits how often each side
+            changes: panel arrows only when a panel is added, a phrase's arrow with every pause in typing.
+          </p>
+          <p>
+            The alternative reads a picture and a phrase together and outputs one score for the pair. It can weigh the
+            words against particular parts of the picture and usually ranks better, but it has to run once per panel
+            for every search: {n.panels} full runs instead of one. A dual encoder pays nothing per panel at search time
+            beyond comparing two lists of numbers.
           </p>
         </Layer>
       </Section>
@@ -276,8 +278,8 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
           <PairGridFigure data={stats?.data} />
           <p>
             <Term id="clip">CLIP</Term>, the model SigLIP refines, asks a different question of the same grid. For each
-            picture it asks which one of the batch's captions is its own, sharing one probability across the row, and
-            the same down each column. Every square's loss then depends on the rest of its row, so the whole grid has to
+            picture it asks which one of the batch's captions is its own: one guess spread across the row, adding up to
+            1. It asks the same down each column. Every square's loss then depends on the rest of its row, so the whole grid has to
             be gathered in one place. SigLIP's squares each stand alone, so a batch can be split across many chips
             without gathering it. The SigLIP paper found the sigmoid clearly better at smaller batches and level with
             CLIP's way at large ones, with gains flattening out around 32,000 pairs a batch.
@@ -327,10 +329,10 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
           </p>
           <p>
             All of this runs in a Web Worker, a background thread, so typing never stalls. The model runs on the
-            graphics card through WebGPU when the card supports 16-bit math, and on the processor through WebAssembly
-            otherwise, at a few hundred milliseconds a phrase instead of tens. Right after loading it runs one throwaway
-            phrase, so the first real search doesn't pay the setup cost. Then the 768 numbers are divided by the arrow's
-            length, so it has length exactly 1.
+            graphics card through WebGPU when the card supports 16-bit math, taking tens of milliseconds a phrase, and
+            otherwise on the processor through WebAssembly, taking a few hundred. The 768 numbers that come out are
+            divided by the arrow's length, so it has length exactly 1. Right after loading, the worker runs one
+            throwaway phrase, so the first real search doesn't pay the setup cost.
           </p>
           <p>
             The version in the browser stores its weights in 4 bits and computes in 16-bit numbers, a{" "}
@@ -387,7 +389,7 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
         <Layer>
           <p>
             For <em>a dog</em>, the best panel scores {f(n.dog.best)} and the gallery's average is {f(n.dog.mean)}. Two
-            panels typically sit at a cosine of {n.panelPanel.toFixed(2)} to each other, and two of the example phrases
+            panels typically sit at a cosine of {n.panelPanel.toFixed(2)} to each other, and pairs of example phrases
             between {n.phrasePhrase[0].toFixed(2)} and {n.phrasePhrase[1].toFixed(2)}. Between a phrase and a panel,
             across every example phrase and every panel, the cosine stays between {f(n.phrasePanel[0], 2)} and{" "}
             {f(n.phrasePanel[1], 2)}. Each half packs its own arrows close together, and the two packs point different
@@ -411,9 +413,10 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
             and the text half's point different ways. Training mostly rotates arrows within those cones and leaves the
             gap in place, because closing it isn't needed to get the yes-or-no questions right. The scale shows why:{" "}
             {n.scale.toFixed(0)} × 0.06 ≈ {(n.scale * 0.06).toFixed(0)}, so a difference of 0.06 in cosine is enough to
-            move a probability from about 0.001 to about 0.5. The model learned to tell matches from mismatches by
-            hundredths of cosine, all inside the gap. Comics add to it: SigLIP learned from photographs, and a drawn
-            panel sits further from any caption than a photo does.
+            move a probability from about 0.001 to about 0.5 (the sigmoid of −{(n.scale * 0.06).toFixed(0)} is about
+            0.001, and of 0 exactly 0.5). The model learned to tell matches from mismatches by hundredths of cosine, all
+            inside the gap. Comics may widen it: SigLIP learned mostly from photographs, so a drawn panel likely sits
+            further from any caption than a photo would.
           </p>
         </Layer>
       </Section>
@@ -479,7 +482,7 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
       <Section step="limits">
         <Layer>
           <p>
-            SigLIP learned from photos and their captions, looking at each as a 224-pixel square. It's good at subjects,
+            SigLIP learned mostly from photos and their captions, looking at each as a 224-pixel square. It's good at subjects,
             settings and moods, and weak at small details, lettering and anything captions rarely name.
             {cryingDesc ? (
               <>
@@ -509,14 +512,14 @@ export function SearchExplanation({ panels }: { panels: Panel[] }) {
                 For <em>a woman crying</em> it's <Panel n={n.crying.top} />, {cryingDesc}.
               </>
             ) : null}{" "}
-            Each shares much of what photos captioned that way usually show.
+            Each gets the broad strokes of the phrase and misses the detail that decides it.
           </p>
           <p>
             A dual encoder squeezes a whole picture into one arrow before it knows what will be asked, so the arrow
             keeps what web captions tended to mention: the main subject, the setting, the mood, the colors. Details no
             caption names, a particular character or a small object in a corner, leave little trace. Comics are also
-            outside what SigLIP saw most. Its sense of <em>crying</em> or <em>rain</em> comes from how those look in
-            photos, so ink, flat color and exaggerated faces are matched by resemblance to photographs. That works for a
+            outside what SigLIP saw most. Its sense of <em>crying</em> or <em>rain</em> comes mostly from how those
+            look in photos, so ink, flat color and exaggerated faces are matched by resemblance to photographs. That works for a
             dog or a city skyline and wobbles for anything comics draw in their own shorthand.
           </p>
         </Layer>

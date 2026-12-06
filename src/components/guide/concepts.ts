@@ -224,7 +224,7 @@ export const CONCEPTS: Concept[] = [
   {
     id: "contrastive",
     label: "Contrastive learning",
-    short: "Training by comparison: pictures that should match have their arrows pulled together, and pictures that shouldn't are pushed apart. For CSD, a match is two pictures that share a style tag.",
+    short: "Training by comparison: pairs that should match have their arrows pulled together, and pairs that shouldn't are pushed apart. For SigLIP, a match is a picture and its own caption; for CSD, two pictures that share a style tag.",
     lesson: "csd",
     step: "style",
   },
@@ -359,7 +359,7 @@ export const CONCEPTS: Concept[] = [
   {
     id: "dual-encoder",
     label: "Dual encoder",
-    short: "A model with two halves that never see each other's input, one for pictures and one for text, whose arrows meet only to be compared. Panel arrows can then be computed ahead of time and a phrase's alone.",
+    short: "A model with two halves that never see each other's input, one for pictures and one for text, whose arrows meet only to be compared. Panel arrows can then be computed ahead of time, and a phrase's arrow on its own, with no picture present.",
     lesson: "search",
     step: "towers",
   },

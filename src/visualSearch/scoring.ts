@@ -8,7 +8,8 @@
  *
  * Raw cosines don't make a usable cut-off on this gallery. A comic panel
  * never looks much like a photo caption, so even a dead-on match scores
- * around 0.08–0.15, and how high the best match goes swings from phrase to
+ * under 0.1 (0.066–0.097 for the Guide's example phrases), and how high the
+ * best match goes swings from phrase to
  * phrase. What does hold is the shape: the panels that show the thing stand
  * clear of the rest. So each panel's cosine is standardised against the whole
  * gallery's for that phrase (a z-score), and a panel matches when it stands
