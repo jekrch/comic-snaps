@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 387,
+      "id": "mind-mgmt-new-improved-6-1796585233",
+      "title": "Mind MGMT: New & Improved",
+      "slug": "mind-mgmt-new-improved",
+      "issue": 6,
+      "year": 2026,
+      "artist": "Matt Kindt",
+      "image": "images/mind-mgmt-new-improved/issue-6-1796585233.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-06T19:27:15.415Z"
+    },
+    {
       "seq": 386,
       "id": "the-demon-3-1796585123",
       "title": "The Demon",
