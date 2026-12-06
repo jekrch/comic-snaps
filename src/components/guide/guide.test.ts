@@ -6,6 +6,7 @@ import {
   ColorExplanation,
   EmbeddingExplanation,
   PhashExplanation,
+  SearchExplanation,
   VectorsExplanation,
 } from "../explainer/explanations";
 import { CONCEPTS } from "./concepts";
@@ -57,6 +58,8 @@ const LESSON_BODIES: Partial<Record<PageId, () => ReactElement>> = {
   siglip: () => createElement(EmbeddingExplanation, { metric: "embedding-siglip", ...specimen }),
   dino: () => createElement(EmbeddingExplanation, { metric: "embedding-dino", ...specimen }),
   gram: () => createElement(EmbeddingExplanation, { metric: "embedding-gram", ...specimen }),
+  csd: () => createElement(EmbeddingExplanation, { metric: "embedding-csd", ...specimen, pool: [anchor, closest, furthest] }),
+  search: () => createElement(SearchExplanation, { panels: [anchor, closest, furthest] }),
 };
 
 /**

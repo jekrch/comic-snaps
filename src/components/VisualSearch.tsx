@@ -2,6 +2,8 @@ import { ScanEye } from "lucide-react";
 import { accept, decline, retry, toggle } from "../visualSearch/client";
 import { DOWNLOAD_MB } from "../visualSearch/protocol";
 import { useVisualSearch } from "../visualSearch/useVisualSearch";
+import { openGuide } from "./guide/useGuideRoute";
+import WallModal from "./WallModal";
 
 /**
  * The switch between searching words (titles, artists, tags) and searching
@@ -27,7 +29,7 @@ export function VisualSearchToggle({ size = 13, className = "" }: { size?: numbe
 /** The field's placeholder for whichever kind of search is on. */
 export function useSearchPlaceholder(words: string): string {
   const { enabled } = useVisualSearch();
-  return enabled ? "describe it: a dog in the rain…" : words;
+  return enabled ? "describe…" : words;
 }
 
 function megabytes(bytes: number): string {
@@ -35,35 +37,68 @@ function megabytes(bytes: number): string {
 }
 
 /**
- * What visual search has to say, under the field: the one-time ask before
- * the download, the download's progress, or why it failed. Nothing once it's
- * running.
+ * The one-time ask before the download, as a dialog of its own rather than
+ * a note squeezed into whichever search box was pressed. Mounted once, at the
+ * app's root: both search boxes stay mounted (the filter card only collapses),
+ * so a note in each would ask twice.
+ *
+ * Closing it any other way (scrim, Escape, the X) is "Not now".
  */
-export function VisualSearchNote({ className = "" }: { className?: string }) {
-  const { asking, enabled, status, progress, error } = useVisualSearch();
-
-  if (asking) {
-    return (
-      <div className={`visual-search-note ${className}`} role="dialog" aria-label="Turn on visual search">
-        <p>
-          <strong>Search by what's in the picture.</strong> Type something like <em>a car at night</em> or{" "}
-          <em>a woman crying</em> and panels are matched by what they show, using the same model as the SigLIP sort.
-        </p>
-        <p className="visual-search-note-fine">
-          It downloads a model of about {DOWNLOAD_MB} MB to this device, once, and runs it here. Nothing you type
-          leaves the browser.
-        </p>
-        <div className="visual-search-note-actions">
-          <button type="button" className="is-primary" onClick={accept}>
+export function VisualSearchConsent() {
+  const { asking } = useVisualSearch();
+  if (!asking) return null;
+  return (
+    <WallModal
+      eyebrow="Visual search"
+      title="Search by what's in the picture"
+      label="Turn on visual search"
+      onClose={decline}
+      footer={(close) => (
+        <div className="visual-search-note-actions" style={{ marginTop: 0 }}>
+          {/* `close` runs onClose (decline) first, which only clears the ask, then accepts. */}
+          <button type="button" className="is-primary" onClick={() => close(accept)}>
             Download and turn on
           </button>
-          <button type="button" onClick={decline}>
+          <button type="button" onClick={() => close()}>
             Not now
           </button>
         </div>
-      </div>
-    );
-  }
+      )}
+    >
+      {(close) => (
+        <>
+          <p className="m-0 text-[13px] leading-relaxed text-ink-muted">
+            Type something like <em className="text-ink">a car at night</em> or{" "}
+            <em className="text-ink">a woman crying</em> and panels are matched by what they show, using the same model
+            as the SigLIP sort, and sorted best match first. While it's on, titles, artists and tags aren't searched;
+            switch it off to search by words.
+          </p>
+          <p className="m-0 mt-3 text-[12px] leading-relaxed text-ink-faint">
+            It downloads a model of about {DOWNLOAD_MB} MB to this device, once, and runs it here. Nothing you type
+            leaves the browser.
+          </p>
+          {/* Closing is "Not now", so the ask comes back when the reader returns from the lesson. */}
+          <button
+            type="button"
+            onClick={() => close(() => openGuide({ page: "search" }))}
+            className="bg-transparent border-none cursor-pointer p-0 mt-3 text-[11px] tracking-[0.04em]
+                       transition-opacity duration-150 opacity-80 hover:opacity-100"
+            style={{ fontFamily: "var(--font-display)", color: "var(--color-accent, #e97d62)" }}
+          >
+            How it works →
+          </button>
+        </>
+      )}
+    </WallModal>
+  );
+}
+
+/**
+ * What visual search has to say, under the field: the download's progress,
+ * or why it failed. Nothing once it's running.
+ */
+export function VisualSearchNote({ className = "" }: { className?: string }) {
+  const { enabled, status, progress, error } = useVisualSearch();
 
   if (!enabled) return null;
 
@@ -108,4 +143,39 @@ export function VisualSearchNote({ className = "" }: { className?: string }) {
   }
 
   return null;
+}
+
+/**
+ * Why the Match sort is greyed out, from the "?" beside it: it ranks a
+ * visual search's results, so it needs one running.
+ */
+export function MatchSortHelp({ onClose }: { onClose: () => void }) {
+  return (
+    <WallModal eyebrow="Sort" title="Sort by match" label="About the Match sort" onClose={onClose}>
+      {(close) => (
+        <>
+          <p className="m-0 text-[13px] leading-relaxed text-ink-muted">
+            Match puts a visual search's results in order of how closely each panel fits what you typed, best match
+            first. It's only available while a visual search is running.
+          </p>
+          <p className="m-0 mt-3 text-[13px] leading-relaxed text-ink-muted">
+            Switch on visual search with the{" "}
+            <ScanEye size={12} strokeWidth={1.6} className="inline align-[-2px] text-ink" aria-label="eye" /> button in
+            the search field, then describe what's in the picture: <em className="text-ink">a dog in the rain</em>,{" "}
+            <em className="text-ink">a woman crying</em>. The results come sorted by match, and any other sort still
+            works on them.
+          </p>
+          <button
+            type="button"
+            onClick={() => close(() => openGuide({ page: "search" }))}
+            className="bg-transparent border-none cursor-pointer p-0 mt-3 text-[11px] tracking-[0.04em]
+                       transition-opacity duration-150 opacity-80 hover:opacity-100"
+            style={{ fontFamily: "var(--font-display)", color: "var(--color-accent, #e97d62)" }}
+          >
+            How visual search works →
+          </button>
+        </>
+      )}
+    </WallModal>
+  );
 }

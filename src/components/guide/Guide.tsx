@@ -4,7 +4,13 @@ import { peekEmbeddings } from "../../utils/sorting";
 import { DimDoc, Page, type SlotState } from "@jekrch/dimensional-docs";
 import "@jekrch/dimensional-docs/styles.css";
 import { METRIC_INFO } from "../explainer/explainerConstants";
-import { ColorExplanation, EmbeddingExplanation, PhashExplanation, VectorsExplanation } from "../explainer/explanations";
+import {
+  ColorExplanation,
+  EmbeddingExplanation,
+  PhashExplanation,
+  SearchExplanation,
+  VectorsExplanation,
+} from "../explainer/explanations";
 import type { MetricKey } from "../graph/similarityConfig";
 import { freezeApp, isGuideCovering, releaseGuideCover } from "./appBehind";
 import { GUIDE_TERMS, guideRoute, guideSources, guideStorage } from "./guideAdapters";
@@ -29,10 +35,12 @@ import { IS_IOS, closeGuide, navigateGuide, type GuideState } from "./useGuideRo
 /** At and above this width: rail, reading column and margin side by side. */
 const DESKTOP_MIN = 1100;
 
-/** Short page ledes, for the pages that aren't one of the five methods. */
+/** Short page ledes, for the pages that aren't one of the six methods. */
 const LEDES: Partial<Record<PageId, string>> = {
   vectors:
-    "The idea the three neural-network lessons rest on: a model turns each panel into a list of numbers, and two panels are compared by the angle between their lists.",
+    "The idea the four neural-network lessons rest on: a model turns each panel into a list of numbers, and two panels are compared by the angle between their lists.",
+  search:
+    "Type a description and the gallery finds panels that show it: SigLIP's text half turns the words into an arrow beside every panel's, in your own browser.",
   glossary: "Every term the lessons define, with a link back to where it's introduced.",
 };
 
@@ -104,6 +112,7 @@ export default function Guide({ panels, state, onExited, onSortBy }: GuideProps)
     if (r.page === "overview") return <Overview anchor={anchor} pool={pool} />;
     if (r.page === "glossary") return <Glossary />;
     if (r.page === "phash") return <PhashExplanation />;
+    if (r.page === "search") return <SearchExplanation panels={panels} />;
     if (!anchor) return <p className="guide-notice">Loading the gallery…</p>;
     if (status.kind === "loading") return <p className="guide-notice">Loading {methodName}'s numbers…</p>;
     if (status.kind === "none")
@@ -119,9 +128,9 @@ export default function Guide({ panels, state, onExited, onSortBy }: GuideProps)
     const props = { anchorPanel: anchor, closest: status.specimen.closest, furthest: status.specimen.furthest };
     if (r.page === "color") return <ColorExplanation {...props} all={status.specimen.all} pool={pool} />;
     if (r.page === "vectors") return <VectorsExplanation {...props} />;
-    if (page.metric && isEmbeddingMetric(page.metric)) return <EmbeddingExplanation metric={page.metric} {...props} />;
+    if (page.metric && isEmbeddingMetric(page.metric)) return <EmbeddingExplanation metric={page.metric} {...props} pool={pool} />;
     return null;
-  }, [r.page, page.metric, anchor, pool, status, methodName, shuffle]);
+  }, [r.page, page.metric, anchor, pool, panels, status, methodName, shuffle]);
 
   // Every page from the registry; only the current one carries its content.
   const pages = useMemo(

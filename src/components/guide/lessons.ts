@@ -14,7 +14,7 @@ import type { MetricKey } from "../graph/similarityConfig";
 export const GUIDE_NAME = "The Guide";
 export const GUIDE_SUBTITLE = "How the gallery sorts";
 
-export type LessonId = "color" | "phash" | "vectors" | "siglip" | "dino" | "gram";
+export type LessonId = "color" | "phash" | "vectors" | "siglip" | "dino" | "gram" | "csd" | "search";
 export type PageId = "overview" | LessonId | "glossary";
 
 export interface StepDef {
@@ -68,11 +68,11 @@ export const PAGES: PageDef[] = [
     minutes: 4,
     essentials: {
       minutes: 1,
-      gist: "The gallery has five ways of deciding which panels are alike, and each one measures something different about a picture.",
+      gist: "The gallery has six ways of deciding which panels are alike, and each one measures something different about a picture.",
     },
     steps: [
       { id: "alike", title: "One anchor, five neighbours", short: "Five neighbours" },
-      { id: "methods", title: "The five methods side by side", short: "Side by side" },
+      { id: "methods", title: "The six methods side by side", short: "Side by side" },
       { id: "order", title: "From distances to a sort order", short: "Sort order" },
       { id: "start", title: "Where to start", short: "Start here" },
     ],
@@ -182,6 +182,51 @@ export const PAGES: PageDef[] = [
     steps: EMBEDDING_STEPS(false),
   },
   {
+    id: "csd",
+    label: "CSD",
+    title: "CSD",
+    family: "Artistic style embedding",
+    metric: "embedding-csd",
+    buildsOn: ["vectors", "siglip"],
+    minutes: 8,
+    essentials: {
+      minutes: 2,
+      gist: "CSD was trained to recognize an artist's hand, so two panels sit close when they're drawn and colored alike, whatever they show.",
+    },
+    steps: [
+      { id: "prepare", title: "Prepare the image", short: "Prepare" },
+      { id: "style", title: "Teach it style, not subject", short: "Style training" },
+      { id: "arrows", title: "Turn each image into a direction", short: "Arrows" },
+      { id: "angle", title: "Measure the angle between arrows", short: "Angle" },
+      { id: "distance", title: "From similarity to distance", short: "Distance" },
+      { id: "artists", title: "Check it against the artist credits", short: "Artist test" },
+    ],
+  },
+  {
+    id: "search",
+    label: "Search",
+    title: "Visual Search",
+    family: "Searching by description",
+    // Its own worked example: phrases scored against the gallery, not an anchor.
+    ownExample: true,
+    buildsOn: ["vectors", "siglip"],
+    minutes: 11,
+    essentials: {
+      minutes: 2,
+      gist: "SigLIP's text half turns a typed phrase into an arrow beside the panels' arrows, and the panels that stand out from the rest are the matches.",
+    },
+    steps: [
+      { id: "typing", title: "Type a description, find panels", short: "Describe it" },
+      { id: "towers", title: "One model reads pictures and words", short: "Two halves" },
+      { id: "training", title: "Captions taught it what matches", short: "Training" },
+      { id: "phrase", title: "Your phrase becomes an arrow", short: "Phrase to arrow" },
+      { id: "angle", title: "Measure the angle to every panel", short: "Angle" },
+      { id: "gap", title: "Even the best match scores low", short: "The gap" },
+      { id: "cutoff", title: "Keep the panels that stand out", short: "Cut-off" },
+      { id: "limits", title: "What it sees and what it misses", short: "Limits" },
+    ],
+  },
+  {
     id: "glossary",
     label: "Glossary",
     title: "Glossary",
@@ -220,23 +265,15 @@ export function neighbours(id: PageId): { prev: PageDef | null; next: PageDef | 
   return { prev: PAGES[i - 1] ?? null, next: PAGES[i + 1] ?? null };
 }
 
-/**
- * The metrics the Guide has a lesson for. CSD is a sort and a graph metric
- * but has no lesson yet, so the places that link a metric to its lesson
- * leave the link off for it.
- */
-export type GuideMetric = Exclude<MetricKey, "embedding-csd">;
-
-const BY_METRIC: Record<GuideMetric, LessonId> = {
+const BY_METRIC: Record<MetricKey, LessonId> = {
   color: "color",
   phash: "phash",
   "embedding-siglip": "siglip",
   "embedding-dino": "dino",
   "embedding-gram": "gram",
+  "embedding-csd": "csd",
 };
 
-export function lessonForMetric(metric: GuideMetric): LessonId;
-export function lessonForMetric(metric: MetricKey): LessonId | null;
-export function lessonForMetric(metric: MetricKey): LessonId | null {
-  return metric in BY_METRIC ? BY_METRIC[metric as GuideMetric] : null;
+export function lessonForMetric(metric: MetricKey): LessonId {
+  return BY_METRIC[metric];
 }

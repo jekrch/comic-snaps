@@ -149,6 +149,14 @@ describe("sortPanels", () => {
     ]);
   });
 
+  it("reads match as newest, since the scores live with visual search", () => {
+    expect(sortPanels([older, newer, mid], "match").map((p) => p.id)).toEqual([
+      "new",
+      "mid",
+      "old",
+    ]);
+  });
+
   it("returns embedding modes untouched — they need the async path", () => {
     const input = [newer, older, mid];
     expect(sortPanels(input, "embedding-siglip").map((p) => p.id)).toEqual([

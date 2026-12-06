@@ -7,18 +7,19 @@ import { Em, Layer, Section, Wide } from "../../explainer/explainerPrimitives";
 import type { MetricKey } from "../../graph/similarityConfig";
 import { GuideLink } from "../GuideLink";
 import { Term } from "../Term";
-import { LESSONS, lessonForMetric, pageDef, type GuideMetric } from "../lessons";
+import { LESSONS, lessonForMetric, pageDef } from "../lessons";
 import { formatDistance } from "../SpecimenBar";
 import { computeSpecimen, isEmbeddingMetric, useAllEmbeddings } from "../specimen";
 import { agreement, percent, rangeText, useAllStats, type MetricStats } from "../galleryStats";
 
-/** The five methods, easiest first, as the lessons run. */
-const METHODS: { metric: GuideMetric; name: string }[] = [
+/** The six methods, easiest first, as the lessons run. */
+const METHODS: { metric: MetricKey; name: string }[] = [
   { metric: "color", name: "Color" },
   { metric: "phash", name: "pHash" },
   { metric: "embedding-siglip", name: "SigLIP" },
   { metric: "embedding-dino", name: "DINOv2" },
   { metric: "embedding-gram", name: "Gram" },
+  { metric: "embedding-csd", name: "CSD" },
 ];
 
 /**
@@ -34,7 +35,7 @@ const RANKERS = METHODS.filter((m) => m.metric !== "phash");
  * Sort tab. `range` is the fallback while the gallery's own spread is being
  * measured (see `liveRange`).
  */
-const FACTS: Record<GuideMetric, { looksAt: string; input: string; output: string; range: string; goodFor: string }> = {
+const FACTS: Record<MetricKey, { looksAt: string; input: string; output: string; range: string; goodFor: string }> = {
   color: {
     looksAt: "The dominant colors",
     input: "A thumbnail 64 pixels on its long side, in CIELAB",
@@ -70,10 +71,17 @@ const FACTS: Record<GuideMetric, { looksAt: string; input: string; output: strin
     range: "About half of all pairs past 1",
     goodFor: "Drawing style and texture",
   },
+  "embedding-csd": {
+    looksAt: "An artist's hand: drawing and coloring style",
+    input: "The center 224 × 224 square, 14-pixel patches",
+    output: `${EMBEDDING_DIM["embedding-csd"]} numbers`,
+    range: "Spread wide, like DINOv2's",
+    goodFor: "Finding the same artist, even across series",
+  },
 };
 
 /** The typical-distances cell, from the gallery's own pairs. */
-function liveRange(metric: GuideMetric, s: MetricStats | null | undefined): string {
+function liveRange(metric: MetricKey, s: MetricStats | null | undefined): string {
   if (!s) return FACTS[metric].range;
   if (metric === "color") {
     const bw = s.bw ? `, black-and-white ${rangeText(s.bw, 0)}` : "";
@@ -86,7 +94,7 @@ function liveRange(metric: GuideMetric, s: MetricStats | null | undefined): stri
   return `Most pairs ${rangeText(s.spread)}${past}`;
 }
 
-/** The two ranking methods whose nearest picks agree most, and how often; null until all four are measured. */
+/** The two ranking methods whose nearest picks agree most, and how often; null until all of them are measured. */
 function closestAgreement(stats: Partial<Record<MetricKey, MetricStats | null>>) {
   let best: { a: string; b: string; share: number } | null = null;
   for (let i = 0; i < RANKERS.length; i++) {
@@ -111,7 +119,7 @@ interface OverviewProps {
 }
 
 interface Pick {
-  metric: GuideMetric;
+  metric: MetricKey;
   name: string;
   loading: boolean;
   nearest: { panel: Panel; distance: number } | null;
@@ -320,7 +328,7 @@ export function Overview({ anchor, pool }: OverviewProps) {
       <Section step="order">
         <Layer>
           <p>
-            To sort the gallery, SigLIP, DINOv2 and Gram build a <Term id="chain">nearest-neighbour chain</Term>: start
+            To sort the gallery, SigLIP, DINOv2, Gram and CSD build a <Term id="chain">nearest-neighbour chain</Term>: start
             at one panel, step to the closest panel not yet placed, and repeat. Color lines panels up around the color
             wheel instead, with the black-and-white panels last.
           </p>
@@ -331,7 +339,7 @@ export function Overview({ anchor, pool }: OverviewProps) {
             ways.
           </p>
           <p>
-            SigLIP, DINOv2 and Gram string the panels into a{" "}
+            SigLIP, DINOv2, Gram and CSD string the panels into a{" "}
             <Term id="chain" first>nearest-neighbour chain</Term>. The chain starts at one panel, steps to whichever
             panel not yet placed is closest to it, and repeats from there. Panels side by side in the grid are close
             by that method. The chain never looks back, though: its early stretch follows the best matches, and the
@@ -353,16 +361,18 @@ export function Overview({ anchor, pool }: OverviewProps) {
       <Section step="start">
         <Layer>
           <p>
-            The lessons run from the simplest method to the most involved, and the three neural-network lessons share
-            a short one on Vectors. Each opens at its essentials, like this page. Switch a step, or the whole lesson,
-            to <strong>In depth</strong> to go further.
+            The lessons run from the simplest method to the most involved, and the four neural-network lessons share
+            a short one on Vectors. The last, Visual Search, takes SigLIP past sorting, to finding panels from a typed
+            description. Each opens at its essentials, like this page. Switch a step, or the whole lesson, to{" "}
+            <strong>In depth</strong> to go further.
           </p>
           <LessonCards />
         </Layer>
         <Layer>
           <p>
-            The lessons go from the simplest method to the most involved. The three neural-network lessons all rely
-            on one idea, comparing lists of numbers as arrows, so that idea gets a short lesson of its own.
+            The lessons go from the simplest method to the most involved. The four neural-network lessons all rely
+            on one idea, comparing lists of numbers as arrows, so that idea gets a short lesson of its own. The last
+            lesson, Visual Search, uses the same idea to match a typed description against every panel.
           </p>
           <p>
             The Guide uses a method I'm working on that I call <Em>dimensional documentation</Em>: the same material

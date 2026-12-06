@@ -1,11 +1,16 @@
 import type { SortMode } from "../utils/sorting";
 import { SORT_OPTIONS, isEmbeddingMode } from "../utils/sorting";
-import { HelpCircle, GitGraph, Eye } from "lucide-react";
+import { useState } from "react";
+import { HelpCircle, GitGraph, Eye, ScanEye } from "lucide-react";
 import SortMenu from "./SortMenu";
+import { MatchSortHelp } from "./VisualSearch";
 
 interface SortControlProps {
   activeSort: SortMode;
   onSort: (mode: SortMode) => void;
+  /** A visual search is running, so there's a match to sort by. Without one
+   *  the Match sort is listed but greyed, with a "?" that says how to get it. */
+  matchAvailable?: boolean;
   onInfoOpen?: () => void;
   /** Open the view options (what the cards show beyond the art). */
   onViewOptions?: () => void;
@@ -24,11 +29,14 @@ const footerButton = `
 export default function SortControl({
   activeSort,
   onSort,
+  matchAvailable = false,
   onInfoOpen,
   onViewOptions,
   viewOptionsOn,
 }: SortControlProps) {
+  const [matchHelp, setMatchHelp] = useState(false);
   return (
+    <>
     <SortMenu
       headerLabel={
         activeSort === "newest" || activeSort === "oldest"
@@ -38,8 +46,23 @@ export default function SortControl({
       options={SORT_OPTIONS}
       active={activeSort}
       onSelect={onSort}
+      isDisabled={(value) => value === "match" && !matchAvailable}
       renderBadge={(value) =>
-        isEmbeddingMode(value) ? (
+        value === "match" ? (
+          matchAvailable ? (
+            <ScanEye size={10} className="opacity-40 flex-shrink-0" />
+          ) : (
+            <button
+              type="button"
+              onClick={() => setMatchHelp(true)}
+              aria-label="How to sort by match"
+              title="How to sort by match"
+              className="flex items-center text-ink-muted hover:text-ink cursor-pointer transition-colors duration-100"
+            >
+              <HelpCircle size={11} className="flex-shrink-0" />
+            </button>
+          )
+        ) : isEmbeddingMode(value) ? (
           <GitGraph size={10} className="opacity-40 flex-shrink-0" />
         ) : null
       }
@@ -77,5 +100,7 @@ export default function SortControl({
           : null
       }
     />
+    {matchHelp && <MatchSortHelp onClose={() => setMatchHelp(false)} />}
+    </>
   );
 }

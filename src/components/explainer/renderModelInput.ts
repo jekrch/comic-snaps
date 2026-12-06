@@ -19,6 +19,8 @@ export interface StageSpec {
   patch?: number;
   /** Rearrange the image into a tiles×tiles grid; `order[d]` is the source tile shown at position d. */
   scramble?: { tiles: number; order: number[] };
+  /** Keep only the image's centre square (CLIP-style preprocessing) before resampling. */
+  centerCrop?: boolean;
 }
 
 /** Output long side to aim for: big enough to zoom into, small enough to encode fast. */
@@ -55,7 +57,14 @@ export async function renderStage(img: HTMLImageElement, spec: StageSpec): Promi
   const [small, sctx] = canvas(w, h);
   sctx.imageSmoothingEnabled = true;
   sctx.imageSmoothingQuality = "high";
-  sctx.drawImage(img, 0, 0, w, h);
+  if (spec.centerCrop) {
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    const side = Math.min(iw, ih);
+    sctx.drawImage(img, (iw - side) / 2, (ih - side) / 2, side, side, 0, 0, w, h);
+  } else {
+    sctx.drawImage(img, 0, 0, w, h);
+  }
 
   // 2. Optionally scramble tiles (the Gram illustration).
   let source: HTMLCanvasElement = small;

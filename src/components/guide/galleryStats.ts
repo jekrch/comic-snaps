@@ -212,12 +212,14 @@ export function useAllStats(
   const siglip = useEmbeddingStats(maps["embedding-siglip"]);
   const dino = useEmbeddingStats(maps["embedding-dino"]);
   const gram = useEmbeddingStats(maps["embedding-gram"]);
+  const csd = useEmbeddingStats(maps["embedding-csd"]);
   return {
     color: panels?.color ?? null,
     phash: panels?.phash ?? null,
     "embedding-siglip": siglip,
     "embedding-dino": dino,
     "embedding-gram": gram,
+    "embedding-csd": csd,
   };
 }
 

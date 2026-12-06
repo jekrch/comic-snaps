@@ -15,6 +15,9 @@ interface Props<T extends string> {
   onSelect: (value: T) => void;
   /** Trailing glyph for an option — the embedding sorts mark themselves. */
   renderBadge?: (value: T) => ReactNode;
+  /** An option that's listed but can't be picked right now. Its badge stays
+   *  live, so it can carry a way to find out why. */
+  isDisabled?: (value: T) => boolean;
   /** Anything below the list, under its own rule. A function is handed a
    *  way to fold the menu, for an action that should close it like a pick. */
   footer?: ReactNode | ((close: () => void) => ReactNode);
@@ -36,6 +39,7 @@ export default function SortMenu<T extends string>({
   active,
   onSelect,
   renderBadge,
+  isDisabled,
   footer,
 }: Props<T>) {
   const [open, setOpen] = useState(false);
@@ -74,6 +78,25 @@ export default function SortMenu<T extends string>({
           <div>
             {options.map((opt) => {
               const isActive = opt.value === active;
+              // A div, not a disabled button: the badge may be a button of its own.
+              if (isDisabled?.(opt.value)) {
+                return (
+                  <div
+                    key={opt.value}
+                    aria-disabled="true"
+                    className="
+                      w-full text-right px-3 py-2
+                      font-display text-[11px] tracking-wider uppercase
+                      text-ink-faint cursor-default
+                    "
+                  >
+                    <span className="flex items-center justify-end gap-2">
+                      <span className="opacity-50">{opt.label}</span>
+                      {renderBadge?.(opt.value)}
+                    </span>
+                  </div>
+                );
+              }
               return (
                 <button
                   key={opt.value}

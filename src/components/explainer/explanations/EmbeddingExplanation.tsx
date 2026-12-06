@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Panel } from "../../../types";
 import type { NeighborInfo } from "../explainerConstants";
 import { EMBEDDING_DIM, METRIC_INFO, fmt, truncate } from "../explainerConstants";
-import { Section, Layer, CodeBlock, Em, Mono, DistanceBar, NeighbourBar, PanelTrio, Caption } from "../explainerPrimitives";
+import { Section, Layer, CodeBlock, Em, Mono, DistanceBar, NeighbourBar, PanelTrio, Caption, Wide } from "../explainerPrimitives";
 import { NeighbourGuess } from "../Guess";
 import { AngleDiagram } from "../explainerDiagrams";
 import { PreprocessFigure } from "../PreprocessFigure";
@@ -11,13 +11,14 @@ import { VectorStrips } from "../VectorStrips";
 import type { PatchModel } from "../patchMaps";
 import { loadEmbeddings, peekEmbeddings } from "../../../utils/sorting";
 import { panelImageUrl } from "../../../utils/imageUrl";
-import { EMBEDDING_CODE } from "../code/snippets";
+import { ARTIST_TEST_CODE, EMBEDDING_CODE, type CodeRef } from "../code/snippets";
+import { ArtistNeighbours, StyleTrainingDiagram } from "../CsdFigures";
 import { Term } from "../../guide/Term";
 import { GuideLink, Recap } from "../../guide/GuideLink";
 import { useAllEmbeddings } from "../../guide/specimen";
 import { percent, rangeText, useEmbeddingStats, type Spread } from "../../guide/galleryStats";
 
-export type EmbeddingMetric = "embedding-siglip" | "embedding-dino" | "embedding-gram";
+export type EmbeddingMetric = "embedding-siglip" | "embedding-dino" | "embedding-gram" | "embedding-csd";
 type EmbeddingMap = Record<string, number[]>;
 
 /** How each model's input is prepared; sits beside the PreprocessFigure. */
@@ -28,7 +29,8 @@ const PREPARATION: Record<EmbeddingMetric, React.ReactNode> = {
       captions. It only accepts a 224 × 224 pixel square, so every panel is squashed to fit and then cut into a 14 × 14
       grid of 16-pixel <Term id="patch" first>patches</Term>, which the model reads like words in a sentence.
       Squashing keeps the whole picture but stretches it, and 224 pixels is coarse, which is part of why SigLIP picks
-      up the gist more than the fine linework.
+      up the gist more than the fine linework. The model's other half reads text into the same space, which is what
+      lets <GuideLink to="search">visual search</GuideLink> match a typed phrase against these panels.
     </>
   ),
   "embedding-dino": (
@@ -49,6 +51,15 @@ const PREPARATION: Record<EmbeddingMetric, React.ReactNode> = {
       broader strokes. The <Term id="gram" first>Gram matrix</Term> then records which filters fire together across
       the whole panel and throws away where they fired. The scrambled tile is a rough picture of what survives: all
       the marks are still there, but their arrangement is gone.
+    </>
+  ),
+  "embedding-csd": (
+    <>
+      CSD is a retrained copy of the image half of <Term id="clip" first>CLIP</Term>, and it prepares a panel exactly
+      as CLIP does. The panel is scaled so its short side is 224 pixels, and only the 224 × 224 square in the middle
+      is kept, a <Term id="center-crop" first>center crop</Term>. That square is cut into a 16 × 16 grid of 14-pixel{" "}
+      <Term id="patch">patches</Term>. Nothing is squashed, so the drawing keeps its proportions, but the ends of a
+      wide or tall panel never reach the model: a panel half again as wide as it is tall loses a third of its width.
     </>
   ),
 };
@@ -74,6 +85,12 @@ const PREPARE_ESSENTIALS: Record<EmbeddingMetric, React.ReactNode> = {
       tile.
     </>
   ),
+  "embedding-csd": (
+    <>
+      CSD keeps only the square in the middle of the panel (a <Term id="center-crop">center crop</Term>), scales it to
+      224 pixels and cuts it into a 16 × 16 grid of <Term id="patch">patches</Term>.
+    </>
+  ),
 };
 
 /** Gram only: where its numbers come from, since there's no single network output. */
@@ -94,6 +111,8 @@ const DISTANCE_RANGE: Record<EmbeddingMetric, string> = {
     "DINOv2 spreads them wider, with its least alike pairs getting close to 1.",
   "embedding-gram":
     "About half of all Gram pairs are past 1, so a typical pair sits near 1, at right angles. PCA centres the arrows on the gallery's average style, so two panels that differ from that average in opposite ways point in roughly opposite directions.",
+  "embedding-csd":
+    "CSD spreads its distances about as wide as DINOv2, and almost none pass 1. That's despite starting from CLIP, a caption-trained model like SigLIP, whose distances bunch up. Its training pushed pictures in different styles apart, which is a likely reason.",
 };
 
 /** `DISTANCE_RANGE`, with the gallery's own numbers once they're measured. */
@@ -107,6 +126,8 @@ function distanceRange(mode: EmbeddingMetric, s: Spread | undefined): string {
       return `DINOv2 spreads them wider, with most pairs between ${most} and its least alike getting close to 1.`;
     case "embedding-gram":
       return `Most Gram pairs fall between ${most}, and ${percent(s.overOne)} are past 1, so a typical pair sits near 1, at right angles. PCA centres the arrows on the gallery's average style, so two panels that differ from that average in opposite ways point in roughly opposite directions.`;
+    case "embedding-csd":
+      return `CSD spreads its distances about as wide as DINOv2: most pairs fall between ${most}, and ${s.overOne < 0.01 ? "almost none" : percent(s.overOne)} pass 1. That's despite starting from CLIP, a caption-trained model like SigLIP, whose distances bunch up. Its training pushed pictures in different styles apart, which is a likely reason.`;
   }
 }
 
@@ -119,7 +140,8 @@ function ModelScales() {
   const siglip = useEmbeddingStats(maps["embedding-siglip"]);
   const dino = useEmbeddingStats(maps["embedding-dino"]);
   const gram = useEmbeddingStats(maps["embedding-gram"]);
-  if (!siglip || !dino || !gram) {
+  const csd = useEmbeddingStats(maps["embedding-csd"]);
+  if (!siglip || !dino || !gram || !csd) {
     return (
       <p>
         Each model spreads its distances differently, so a distance only means something next to other distances
@@ -131,8 +153,8 @@ function ModelScales() {
   return (
     <p>
       Each model spreads its distances differently. Across the gallery, a typical pair of panels sits{" "}
-      <Mono>{fmt(siglip.spread.mid, 2)}</Mono> apart by SigLIP, <Mono>{fmt(dino.spread.mid, 2)}</Mono> by DINOv2
-      and <Mono>{fmt(gram.spread.mid, 2)}</Mono> by the Gram model. So a distance only means something next to
+      <Mono>{fmt(siglip.spread.mid, 2)}</Mono> apart by SigLIP, <Mono>{fmt(dino.spread.mid, 2)}</Mono> by DINOv2,{" "}
+      <Mono>{fmt(gram.spread.mid, 2)}</Mono> by the Gram model and <Mono>{fmt(csd.spread.mid, 2)}</Mono> by CSD. So a distance only means something next to
       other distances from the same model: the same number can be an ordinary pair from one and a close one from
       another.
     </p>
@@ -152,6 +174,7 @@ export const ANGLE_WORDS: Record<EmbeddingMetric, string> = {
   "embedding-siglip": "subject, composition, mood",
   "embedding-dino": "shapes, spatial layout, texture",
   "embedding-gram": "line quality, hatching, ink texture",
+  "embedding-csd": "drawing and coloring style, the artist's hand",
 };
 
 /**
@@ -413,7 +436,7 @@ export function VectorsExplanation(props: WorkedProps) {
         </Layer>
         <Layer>
           <p>
-            SigLIP, DINOv2 and the Gram model all end the same way: each panel becomes a list of numbers, its{" "}
+            SigLIP, DINOv2, the Gram model and CSD all end the same way: each panel becomes a list of numbers, its{" "}
             <Term id="embedding" first>embedding</Term>, and two panels are compared by comparing their lists. The
             examples on this page use SigLIP's {w.dim} numbers for your anchor panel.
           </p>
@@ -491,7 +514,9 @@ export function VectorsExplanation(props: WorkedProps) {
           </NeighbourGuess>
           <p>
             Each model lesson runs this on its own numbers: <GuideLink to="siglip">SigLIP</GuideLink>,{" "}
-            <GuideLink to="dino">DINOv2</GuideLink> and <GuideLink to="gram">the Gram model</GuideLink>.
+            <GuideLink to="dino">DINOv2</GuideLink>, <GuideLink to="gram">the Gram model</GuideLink> and{" "}
+            <GuideLink to="csd">CSD</GuideLink>. <GuideLink to="search">Visual search</GuideLink> does the same with a
+            typed phrase's arrow.
           </p>
         </Layer>
         <Layer>
@@ -509,8 +534,10 @@ export function VectorsExplanation(props: WorkedProps) {
           <NeighbourResult w={w} {...props} />
           <p>
             Each model lesson works the same steps through its own numbers:{" "}
-            <GuideLink to="siglip">SigLIP</GuideLink>, <GuideLink to="dino">DINOv2</GuideLink> and{" "}
-            <GuideLink to="gram">the Gram model</GuideLink>.
+            <GuideLink to="siglip">SigLIP</GuideLink>, <GuideLink to="dino">DINOv2</GuideLink>,{" "}
+            <GuideLink to="gram">the Gram model</GuideLink> and <GuideLink to="csd">CSD</GuideLink>.{" "}
+            <GuideLink to="search">Visual search</GuideLink> measures the same angle between a typed phrase's arrow
+            and every panel's.
           </p>
         </Layer>
       </Section>
@@ -528,8 +555,11 @@ export function EmbeddingExplanation({
   closest,
   furthest,
   anchorPanel,
+  pool,
 }: {
   metric: EmbeddingMetric;
+  /** The panels the Guide compares; CSD's artist test ranks them. */
+  pool?: Panel[];
 } & WorkedProps) {
   const mode = metric;
   const info = METRIC_INFO[mode];
@@ -553,6 +583,8 @@ export function EmbeddingExplanation({
           <PreprocessFigure metric={mode} panel={anchorPanel} />
         </Layer>
       </Section>
+
+      {metric === "embedding-csd" && <CsdStyleSection code={code.patches} />}
 
       {transformer && (
         <Section step="attention" code={code.patches}>
@@ -586,8 +618,18 @@ export function EmbeddingExplanation({
           </p>
         </Layer>
         <Layer>
+          {metric === "embedding-csd" && (
+            <p>
+              After the last layer, CSD takes the numbers of the <Term id="cls">CLS token</Term>, the extra token that
+              gathers a summary of the whole panel, and multiplies them by the{" "}
+              <Term id="style-head" first>style head</Term>: a learned table that turns CLIP's 1,024 numbers into{" "}
+              {w.dim}. The published model also carries a second head for content, which the gallery leaves off.
+            </p>
+          )}
           <p>
-            {transformer ? (
+            {metric === "embedding-csd" ? (
+              `Each panel ends up as ${w.dim} numbers.`
+            ) : transformer ? (
               <>
                 For every panel, the patches' final numbers are <Term id="pooling" first>pooled</Term> into one list
                 of {w.dim}.
@@ -665,12 +707,148 @@ export function EmbeddingExplanation({
           <NeighbourResult w={w} {...props} />
         </Layer>
       </Section>
+
+      {metric === "embedding-csd" && <ArtistTestSection anchorPanel={anchorPanel} pool={pool} />}
     </>
+  );
+}
+
+/**
+ * CSD only, in place of the transformers' attention step: CLIP's image
+ * model, retrained so that pictures in one style point the same way.
+ */
+function CsdStyleSection({ code }: { code: CodeRef | null }) {
+  return (
+    <Section step="style" code={code}>
+      <Layer>
+        <p>
+          CSD began as <Term id="clip">CLIP</Term>, which learned from captions and so groups pictures by subject. It
+          was then <Term id="fine-tuning">retrained</Term> on half a million artworks labeled by artist or style.
+          Pictures sharing a label had their arrows pulled together and the rest were pushed apart (
+          <Term id="contrastive">contrastive learning</Term>), so the subject stopped counting.
+        </p>
+        <StyleTrainingDiagram />
+      </Layer>
+      <Layer>
+        <p>
+          CSD comes from a 2024 study at the University of Maryland on measuring style in pictures made by image
+          generators. Its authors didn't build a new network. They took the image half of CLIP in its large size, a{" "}
+          <Term id="transformer">transformer</Term> with 24 <Term id="layer">layers</Term> and 1,024 numbers per patch:
+          twice as deep as SigLIP and a third wider. It reads the patches the same way, every patch comparing notes
+          with every other in each layer, as the <GuideLink to="siglip" step="attention">SigLIP lesson</GuideLink>{" "}
+          shows.
+        </p>
+        <p>
+          Out of the box, CLIP groups pictures by what they show, because it learned from captions and captions mostly
+          name subjects. So the authors <Term id="fine-tuning" first>fine-tuned</Term> it. They took about 512,000
+          images from LAION, a public collection of web images and their captions, keeping those whose captions named
+          one of 3,840 <Term id="style-tag" first>style tags</Term>: an artist's name, a medium such as watercolor, or
+          a movement such as art nouveau. The training was <Term id="contrastive" first>contrastive</Term>. In each
+          batch, any two pictures sharing a tag had their arrows pulled together, and pictures sharing none were
+          pushed apart.
+        </p>
+        <StyleTrainingDiagram />
+        <p>
+          A second objective needs no tags. Each picture is copied twice, each copy randomly flipped, rotated or
+          resized, and the two copies are pulled together. Those changes move things around without touching how
+          anything is drawn. The authors left out the color shifts and blurs that the standard version of this
+          objective uses, since those would change the style itself.
+        </p>
+        <p>
+          Neither objective rewards knowing what a picture shows. Two pictures by one artist must point the same way
+          whatever their subjects, and two artists' pictures of the same subject must not, so the subject stops being
+          worth anything to the model. The tags come from captions written by whoever posted each image, though, and
+          the paper says some of its labels are wrong. CSD learned style as those captions name it.
+        </p>
+      </Layer>
+    </Section>
+  );
+}
+
+/** The neighbour bench's mean average precision, as run when CSD was added. */
+const BENCH: { name: string; series: string; artist: string; other: string }[] = [
+  { name: "Chance", series: "0.014", artist: "0.013", other: "0.010" },
+  { name: "SigLIP", series: "0.153", artist: "0.158", other: "0.074" },
+  { name: "DINOv2", series: "0.114", artist: "0.114", other: "0.060" },
+  { name: "Gram", series: "0.171", artist: "0.176", other: "0.074" },
+  { name: "CSD", series: "0.277", artist: "0.274", other: "0.134" },
+];
+
+/** CSD only: the gallery's artist credits as a test of every model. */
+function ArtistTestSection({ anchorPanel, pool }: { anchorPanel: Panel; pool?: Panel[] }) {
+  return (
+    <Section step="artists" code={ARTIST_TEST_CODE}>
+      <Layer>
+        <p>
+          The gallery's artist credits make a fair test of a style model. Here are your anchor's five nearest panels
+          by CSD and by SigLIP, with those by the same artist outlined. Across the gallery, CSD ranks an artist's other
+          panels higher than any other model does, and about twice as well when they're from a different series.
+        </p>
+        {pool && <ArtistNeighbours anchor={anchorPanel} pool={pool} />}
+      </Layer>
+      <Layer>
+        <p>
+          Every panel in the gallery is credited to an artist, so a style model can be checked instead of eyeballed.
+          Take each panel in turn, rank every other panel by the model's distance, and see where the panels by the
+          same artist land. <Term id="average-precision" first>Average precision</Term> scores that ranking: 1.0 when
+          all of them come first, near 0 when they're scattered. The figure runs the first part on your anchor.
+        </p>
+        {pool && <ArtistNeighbours anchor={anchorPanel} pool={pool} />}
+        <p>Averaged over the gallery, the scores for each kind of match are:</p>
+        <Wide>
+          <div className="guide-table-wrap">
+            <table className="guide-table">
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Same series</th>
+                  <th scope="col">Same artist</th>
+                  <th scope="col">Same artist, other series</th>
+                </tr>
+              </thead>
+              <tbody>
+                {BENCH.map((r) => (
+                  <tr key={r.name}>
+                    <th scope="row">{r.name}</th>
+                    <td>{r.series}</td>
+                    <td>{r.artist}</td>
+                    <td>{r.other}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Wide>
+        <Caption>
+          Mean average precision from <Mono>scripts/embedding-neighbors.py</Mono>, run on December 5, 2026 over 374
+          panels. Chance is what a random order would score.
+        </Caption>
+        <p>
+          The last column is the hard one. Panels from one series share characters, settings and page layouts, so a
+          model can find an artist's other panels just by recognizing the book. With the anchor's own series hidden
+          (the figure's <Em>Other series only</Em> switch), only the drawing is left to go on, and CSD scores nearly
+          twice what the others do. The Gram model, the gallery's other style method, does no better there than
+          SigLIP.
+        </p>
+        <p>
+          The paper behind CSD found the same on paintings. On WikiArt, asked to pick a painting by the same artist
+          out of about 64,000, CSD's first pick was right 65% of the time, against 59% for the CLIP model it started
+          from and 26% for a VGG Gram matrix. The authors' repository warns that the released weights don't exactly
+          reproduce the paper's numbers, so the gallery's own test is the better guide here.
+        </p>
+        <p>
+          The scores are still far from 1. CSD finds a panel's series about as well as its artist, since a series
+          usually keeps one art team, and it only sees the center square, so whatever an artist does at the ends of a
+          wide panel never counts.
+        </p>
+      </Layer>
+    </Section>
   );
 }
 
 /** What the overview's comparison table says about each embedding model. */
 export const EMBEDDING_FACTS: Record<EmbeddingMetric, { looksAt: string; range: string }> = {
+  "embedding-csd": { looksAt: ANGLE_WORDS["embedding-csd"], range: DISTANCE_RANGE["embedding-csd"] },
   "embedding-siglip": { looksAt: ANGLE_WORDS["embedding-siglip"], range: DISTANCE_RANGE["embedding-siglip"] },
   "embedding-dino": { looksAt: ANGLE_WORDS["embedding-dino"], range: DISTANCE_RANGE["embedding-dino"] },
   "embedding-gram": { looksAt: ANGLE_WORDS["embedding-gram"], range: DISTANCE_RANGE["embedding-gram"] },

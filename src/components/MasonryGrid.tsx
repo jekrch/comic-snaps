@@ -285,6 +285,8 @@ interface MasonryGridProps {
   allPanels: Panel[];
   sortMode: SortMode;
   onSort: (mode: SortMode) => void;
+  /** A visual search is running, so the Match sort can be picked. */
+  matchAvailable?: boolean;
   filters: Filters;
   onFiltersChange: (filters: Filters) => void;
   onInfoOpen?: () => void;
@@ -304,6 +306,7 @@ export default function MasonryGrid({
   allPanels,
   sortMode,
   onSort,
+  matchAvailable,
   filters,
   onFiltersChange,
   onInfoOpen,
@@ -615,6 +618,7 @@ export default function MasonryGrid({
             <SortControl
               activeSort={sortMode}
               onSort={onSort}
+              matchAvailable={matchAvailable}
               onInfoOpen={onInfoOpen}
               onViewOptions={() => setViewOptionsOpen(true)}
               viewOptionsOn={viewOptions.details || viewOptions.owner || viewOptions.age}

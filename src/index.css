@@ -4178,6 +4178,94 @@ button,
     border-color: rgba(232, 93, 58, 0.5);
   }
 
+  /* CSD lesson: the style-training sketch */
+  .guide-sketch-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    margin: 8px 0 4px;
+    padding: 0;
+    list-style: none;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-ink-muted);
+  }
+
+  .guide-sketch-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .guide-sketch-swatch {
+    display: inline-block;
+    width: 14px;
+    height: 2px;
+  }
+
+  /* CSD lesson: the artist test */
+  .guide-artist-test {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 12px 0;
+  }
+
+  .guide-artist-test-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .guide-artist-name {
+    color: var(--color-ink);
+  }
+
+  .guide-artist-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .guide-artist-cards {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .guide-artist-cards .guide-compare-card {
+    padding: 4px;
+  }
+
+  .guide-compare-card.is-match {
+    border-color: var(--color-accent, #e97d62);
+  }
+
+  .dd-prose .guide-artist-cards .guide-caption {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 10px;
+  }
+
+  .guide-compare-card.is-match .guide-caption {
+    color: var(--color-accent, #e97d62);
+  }
+
+  .guide-chip[aria-checked="true"] {
+    color: var(--color-ink);
+    border-color: var(--color-accent, #e97d62);
+    background: rgba(232, 93, 58, 0.12);
+  }
+
+  button.guide-chip {
+    cursor: pointer;
+  }
+
   .dd-prose .guide-compare-card .guide-caption {
     margin: 0;
     overflow: hidden;

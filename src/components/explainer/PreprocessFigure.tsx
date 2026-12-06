@@ -7,7 +7,7 @@ import { viewerIcons } from "../viewerIcons";
 import { GUIDE_OVERLAY_Z, STOP_EVENTS, useOverlay } from "../guide/overlayStack";
 import { loadImage, renderStage, type StageSpec } from "./renderModelInput";
 
-type EmbeddingMetric = "embedding-siglip" | "embedding-dino" | "embedding-gram";
+type EmbeddingMetric = "embedding-siglip" | "embedding-dino" | "embedding-gram" | "embedding-csd";
 
 /** Longest side of each figure, in CSS px. Two fit across a phone; three across the Guide's column. */
 const BOX = 148;
@@ -22,6 +22,15 @@ const DINO_PATCH = 14;
 const GRAM_SHORT_SIDE = 448;
 const GRAM_MAX_SIDE = 1024;
 const SCRAMBLE_TILES = 6; // per side, for the Gram illustration
+const CSD_SIZE = 224; // short side to 224, then the centre 224 × 224 square
+const CSD_PATCH = 14; // CLIP ViT-L/14
+
+const MODEL_NAME: Record<EmbeddingMetric, string> = {
+  "embedding-siglip": "SigLIP",
+  "embedding-dino": "DINOv2",
+  "embedding-gram": "VGG-16",
+  "embedding-csd": "CSD",
+};
 
 /** Python's round(): ties go to the even neighbour. */
 function roundHalfEven(x: number): number {
@@ -87,6 +96,8 @@ interface Stage extends StageCaption {
   viewerDetail: string;
   /** How to render the zoomable version; null shows the stored image itself. */
   spec: StageSpec | null;
+  /** Stored panel only: outline the centre square the model keeps. */
+  showCrop?: boolean;
 }
 
 type TriggerProps = ReturnType<ReturnType<typeof useLightbox>["triggerProps"]>;
@@ -182,8 +193,9 @@ function Arrow() {
 /**
  * The anchor panel as stored, next to exactly what one model is given:
  * SigLIP's squashed square and patch grid, DINOv2's whole-panel patch
- * grid, or VGG-16's whole panel at 448 px plus an illustration of the one
- * thing a Gram matrix forgets (where each mark was).
+ * grid, VGG-16's whole panel at 448 px plus an illustration of the one
+ * thing a Gram matrix forgets (where each mark was), or CSD's centre
+ * square, outlined on the stored panel, and its patch grid.
  *
  * Every figure opens in a zoom viewer. The model inputs there are real
  * renders at the model's own resolution (see renderModelInput), so zooming
@@ -226,6 +238,26 @@ export function PreprocessFigure({ metric, panel }: { metric: EmbeddingMetric; p
           detail: `${SQUARE} × ${SQUARE} px · ${siglipSide} × ${siglipSide} patches`,
           viewerDetail: `Squashed to ${SQUARE} × ${SQUARE} px, ${siglipSide} × ${siglipSide} patches of ${SIGLIP_PATCH} px. Each block is one pixel the model sees.`,
           spec: { width: SQUARE, height: SQUARE, patch: SIGLIP_PATCH },
+        },
+      ];
+    }
+    if (metric === "embedding-csd") {
+      const side = CSD_SIZE / CSD_PATCH;
+      return [
+        {
+          ...stored,
+          detail: `${w} × ${h} px · center kept`,
+          viewerDetail: `${w} × ${h} px, as photographed and stored. CSD keeps only the center square.`,
+          showCrop: w !== h,
+        },
+        {
+          id: "input",
+          width: BOX,
+          height: BOX,
+          title: "CSD input",
+          detail: `${CSD_SIZE} × ${CSD_SIZE} px · ${side} × ${side} patches`,
+          viewerDetail: `The center square, scaled to ${CSD_SIZE} × ${CSD_SIZE} px, ${side} × ${side} patches of ${CSD_PATCH} px. Each block is one pixel the model sees.`,
+          spec: { width: CSD_SIZE, height: CSD_SIZE, patch: CSD_PATCH, centerCrop: true },
         },
       ];
     }
@@ -338,7 +370,27 @@ export function PreprocessFigure({ metric, panel }: { metric: EmbeddingMetric; p
   );
 
   const thumbnail = (stage: Stage) => {
-    if (stage.id === "stored") return img({ width: stage.width, height: stage.height });
+    if (stage.id === "stored") {
+      if (!stage.showCrop) return img({ width: stage.width, height: stage.height });
+      const side = Math.min(stage.width, stage.height);
+      return (
+        <>
+          {img({ width: stage.width, height: stage.height })}
+          <div
+            className="absolute pointer-events-none"
+            aria-hidden="true"
+            style={{
+              left: (stage.width - side) / 2,
+              top: (stage.height - side) / 2,
+              width: side,
+              height: side,
+              outline: "1px solid var(--color-accent, #e97d62)",
+              boxShadow: "0 0 0 999px rgba(0,0,0,0.6)",
+            }}
+          />
+        </>
+      );
+    }
     if (stage.id === "scramble") {
       const tileW = stage.width / SCRAMBLE_TILES;
       const tileH = stage.height / SCRAMBLE_TILES;
@@ -370,7 +422,7 @@ export function PreprocessFigure({ metric, panel }: { metric: EmbeddingMetric; p
     const patch = stage.spec?.patch;
     return (
       <>
-        {img({ width: stage.width, height: stage.height, objectFit: "fill" })}
+        {img({ width: stage.width, height: stage.height, objectFit: stage.spec?.centerCrop ? "cover" : "fill" })}
         {patch && stage.spec && (
           <PatchGrid cols={stage.spec.width / patch} rows={stage.spec.height / patch} />
         )}
@@ -383,9 +435,7 @@ export function PreprocessFigure({ metric, panel }: { metric: EmbeddingMetric; p
       <div
         className="flex flex-wrap items-start justify-center gap-x-2 gap-y-3"
         role="group"
-        aria-label={`${panel.title} as stored, and as ${
-          metric === "embedding-siglip" ? "SigLIP" : metric === "embedding-dino" ? "DINOv2" : "VGG-16"
-        } receives it`}
+        aria-label={`${panel.title} as stored, and as ${MODEL_NAME[metric]} receives it`}
       >
         {stages.map((stage, i) => (
           <div key={stage.id} className="contents">

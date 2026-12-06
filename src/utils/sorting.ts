@@ -1,6 +1,7 @@
 import type { Panel } from "../types";
 
 export type SortMode =
+  | "match"
   | "newest"
   | "oldest"
   | "ahash"
@@ -28,6 +29,10 @@ export function isEmbeddingMode(mode: string): mode is EmbeddingMode {
 }
 
 export const SORT_OPTIONS: { value: SortMode; label: string }[] = [
+  // Visual search's results by how closely each panel fits the phrase. Only
+  // live while a visual search is (there's nothing to rank by otherwise), and
+  // picked for the reader when one starts; see App.
+  { value: "match", label: "MATCH" },
   { value: "newest", label: "NEWEST" },
   { value: "oldest", label: "OLDEST" },
   //{ value: "ahash", label: "AHASH" },
@@ -527,6 +532,11 @@ export function sortPanels(panels: Panel[], mode: SortMode): Panel[] {
 
     case "color":
       return sortByColor(sorted);
+
+    // The scores live with visual search, not here: App orders by them
+    // (orderByVisualScore). Without a search to score, it reads as newest.
+    case "match":
+      return sortPanels(sorted, "newest");
 
     // embedding sorts are async — this synchronous fallback returns
     // unsorted if called directly. use sortPanelsAsync instead.

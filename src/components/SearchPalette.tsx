@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { VisualSearchNote, VisualSearchToggle, useSearchPlaceholder } from "./VisualSearch";
-import { warmUp } from "../visualSearch/client";
+import { getState, warmUp } from "../visualSearch/client";
 
 /** The way out, shared by the CSS (`.search-palette.is-leaving`) and the unmount. */
 const EXIT_MS = 170;
@@ -149,7 +149,8 @@ export default function SearchPalette({ open, query, onQueryChange, onClose, res
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      // While visual search's ask is up, Escape is the dialog's.
+      if (e.key === "Escape" && !getState().asking) {
         e.preventDefault();
         flush();
         onClose();

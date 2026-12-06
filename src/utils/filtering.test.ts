@@ -355,10 +355,10 @@ describe("search with visual matches", () => {
     expect(applyFilters(panels, filters({ searchQuery: "a car" }), visual).map((p) => p.id)).toEqual(["shown"]);
   });
 
-  it("still finds a name, but only as whole words", () => {
-    const ids = applyFilters(panels, filters({ searchQuery: "denis kitchen" }), visual).map((p) => p.id);
-    expect(ids).toEqual(["kitchen", "shown"]);
-    // "car" inside "Carter" is a plain-search match, not a visual-search one.
+  it("leaves word matches out entirely: one kind of search or the other", () => {
+    // Visual on: a name in the query finds nothing the model didn't pick.
+    expect(applyFilters(panels, filters({ searchQuery: "denis kitchen" }), visual).map((p) => p.id)).toEqual(["shown"]);
+    // Visual off: the plain word search, matching inside words.
     expect(applyFilters(panels, filters({ searchQuery: "car" })).map((p) => p.id)).toEqual(["carter"]);
   });
 

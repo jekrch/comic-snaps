@@ -15,15 +15,18 @@ export interface CodeRef {
 const EMB = "scripts/compute-embeddings.py";
 const MAPS = "scripts/compute-patch-maps.py";
 const META = "scripts/metadata/image_metadata.py";
+const BENCH = "scripts/embedding-neighbors.py";
 const SORTING = "src/utils/sorting.ts";
 const NEIGHBORS = "src/utils/similarityUtils.ts";
 const PATCH_TS = "src/components/explainer/patchMaps.ts";
 
 const SIGLIP_MODEL = { label: "SigLIP on Hugging Face", href: "https://huggingface.co/google/siglip-base-patch16-224" };
 const DINO_MODEL = { label: "DINOv2 on Hugging Face", href: "https://huggingface.co/facebook/dinov2-with-registers-small" };
+const CSD_MODEL = { label: "CSD-ViT-L on Hugging Face", href: "https://huggingface.co/tomg-group-umd/CSD-ViT-L" };
+const CSD_PAPER = { label: "The CSD paper (arXiv)", href: "https://arxiv.org/abs/2404.01292" };
 const VGG_DOCS = { label: "VGG-16 in torchvision", href: "https://pytorch.org/vision/stable/models/generated/torchvision.models.vgg16.html" };
 
-type Embedding = "embedding-siglip" | "embedding-dino" | "embedding-gram";
+type Embedding = "embedding-siglip" | "embedding-dino" | "embedding-gram" | "embedding-csd";
 
 /** Shared by every embedding: ranking the gallery by distance to the anchor. */
 const RANK: SnippetSpec = {
@@ -179,6 +182,71 @@ export const EMBEDDING_CODE: Record<Embedding, Record<"prepare" | "patches" | "d
     angle: { title: "Measure the angle between arrows", snippets: [COSINE] },
     distance: { title: "From similarity to distance", snippets: [COSINE, RANK] },
   },
+  "embedding-csd": {
+    prepare: {
+      title: "Prepare the image",
+      snippets: [
+        {
+          file: EMB,
+          symbol: "CSD_SIZE",
+          through: "CSD_TRANSFORM",
+          note: "CLIP's own preprocessing, which CSD was trained with: short side to 224 pixels, then the center 224 × 224 square, then CLIP's color normalization.",
+        },
+      ],
+      links: [CSD_MODEL],
+    },
+    // The CSD lesson's "style" step: what the published model is made of.
+    patches: {
+      title: "Teach it style, not subject",
+      snippets: [
+        {
+          file: EMB,
+          symbol: "_slim_csd_checkpoint",
+          from: "state = {",
+          to: "if not k.startswith",
+          note: "The published checkpoint holds the fine-tuned CLIP backbone, a style head and a content head. Only the backbone and the style head are kept.",
+        },
+        {
+          file: EMB,
+          symbol: "CSDStyle",
+          to: 'self.register_buffer("style_proj"',
+          note: "Rebuilds CLIP ViT-L/14 (24 layers, 1,024 numbers per patch) from the checkpoint and keeps the style head as a 1,024 × 768 table.",
+        },
+      ],
+      links: [CSD_PAPER, CSD_MODEL],
+    },
+    direction: {
+      title: "Turn each image into a direction",
+      snippets: [
+        {
+          file: EMB,
+          symbol: "CSDStyle",
+          from: "def forward",
+          note: "The CLS token after the last layer, times the style head, scaled to length 1.",
+        },
+      ],
+      links: [CSD_MODEL],
+    },
+    angle: { title: "Measure the angle between arrows", snippets: [COSINE] },
+    distance: { title: "From similarity to distance", snippets: [COSINE, RANK] },
+  },
+};
+
+/** The CSD lesson's last step: the gallery's artist credits as a test of every model. */
+export const ARTIST_TEST_CODE: CodeRef = {
+  title: "Check it against the artist credits",
+  snippets: [
+    {
+      file: BENCH,
+      symbol: "average_precision",
+      note: "One panel's score: how near the top of its ranking the panels sharing its label sit. 1.0 puts every one of them first.",
+    },
+    {
+      file: BENCH,
+      symbol: "score",
+      note: "Ranks every other panel by cosine similarity for each panel in turn, optionally hiding its own series, and averages the scores.",
+    },
+  ],
 };
 
 export const COLOR_CODE: Record<"lab" | "palette" | "split" | "hue" | "distance", CodeRef> = {
@@ -282,6 +350,93 @@ export const PHASH_CODE: Record<"hash" | "distance", CodeRef> = {
         file: SORTING,
         symbol: "hammingDistanceHex",
         note: "In the browser: compares two hashes hex digit by hex digit and counts the bits that differ.",
+      },
+    ],
+  },
+};
+
+const SCORING = "src/visualSearch/scoring.ts";
+const WORKER = "src/visualSearch/worker.ts";
+const FILTERING = "src/utils/filtering.ts";
+const TRANSFORMERS_JS = { label: "Transformers.js", href: "https://huggingface.co/docs/transformers.js" };
+
+export const SEARCH_CODE: Record<"typing" | "towers" | "phrase" | "angle" | "cutoff", CodeRef> = {
+  typing: {
+    title: "Type a description, find panels",
+    snippets: [
+      {
+        file: FILTERING,
+        symbol: "passesSearch",
+        note: "One search or the other: with the phrase's scores in hand, only the panels it matched pass; without them, the word search.",
+      },
+      {
+        file: SCORING,
+        symbol: "orderByVisualScore",
+        note: "The Match sort: the matches in order, best first. Starting a search picks it; any other sort can still be picked over the results.",
+      },
+    ],
+  },
+  towers: {
+    title: "One model, two halves",
+    snippets: [
+      {
+        file: EMB,
+        symbol: "compute_embeddings_siglip_batch",
+        note: "The image half, run once per panel in CI: every arrow scaled to length 1 and kept in embeddings.json.",
+      },
+      {
+        file: WORKER,
+        symbol: "embed",
+        note: "The text half, run in the browser for each phrase, into the same 768-number space.",
+      },
+    ],
+    links: [SIGLIP_MODEL],
+  },
+  phrase: {
+    title: "Your phrase becomes an arrow",
+    snippets: [
+      {
+        file: SCORING,
+        symbol: "normalizeQuery",
+        note: "Lowercase, no punctuation, single spaces: what the Python tokenizer does on its own and transformers.js doesn't.",
+      },
+      {
+        file: WORKER,
+        symbol: "embed",
+        note: "Pad to all 64 slots, run the text half, and scale the result to length 1.",
+      },
+      {
+        file: WORKER,
+        symbol: "pickDevice",
+        note: "The graphics card through WebGPU when it can do 16-bit math, the processor through WebAssembly otherwise.",
+      },
+    ],
+    links: [SIGLIP_MODEL, TRANSFORMERS_JS],
+  },
+  angle: {
+    title: "Measure the angle",
+    snippets: [
+      {
+        file: SCORING,
+        symbol: "scoreVisualMatches",
+        to: "const n = cos.length",
+        note: "One dot product per panel: both arrows are length 1, so each is the cosine.",
+      },
+    ],
+  },
+  cutoff: {
+    title: "Stand out from the gallery",
+    snippets: [
+      {
+        file: SCORING,
+        symbol: "MIN_Z",
+        through: "MIN_HITS",
+        note: "How far above the gallery's average a panel must sit, and how many always come back.",
+      },
+      {
+        file: SCORING,
+        symbol: "scoreVisualMatches",
+        note: "Every panel's cosine, turned into a z-score against the whole gallery's, and kept from the top down.",
       },
     ],
   },

@@ -12,12 +12,12 @@ import { EXPLAINER_EXCLUDED_PANELS, explainerNeighbors, type NeighborInfo } from
  * similarity graph hands in the panel it's centred on.
  */
 
-export type EmbeddingMetric = "embedding-siglip" | "embedding-dino" | "embedding-gram";
+export type EmbeddingMetric = "embedding-siglip" | "embedding-dino" | "embedding-gram" | "embedding-csd";
 
-export const EMBEDDING_METRICS: EmbeddingMetric[] = ["embedding-siglip", "embedding-dino", "embedding-gram"];
+export const EMBEDDING_METRICS: EmbeddingMetric[] = ["embedding-siglip", "embedding-dino", "embedding-gram", "embedding-csd"];
 
 export function isEmbeddingMetric(m: MetricKey | undefined): m is EmbeddingMetric {
-  return m === "embedding-siglip" || m === "embedding-dino" || m === "embedding-gram";
+  return m === "embedding-siglip" || m === "embedding-dino" || m === "embedding-gram" || m === "embedding-csd";
 }
 
 /** Panels the Guide may use as an anchor or show as a neighbour. */
@@ -91,7 +91,7 @@ export function useEmbeddings(metric: MetricKey | undefined): EmbeddingMap | nul
   return peekEmbeddings(mode) ?? (loaded?.mode === mode ? loaded.map : null);
 }
 
-/** All three embedding files, each null until it lands. */
+/** Every embedding file, each null until it lands. */
 export function useAllEmbeddings(enabled: boolean): Record<EmbeddingMetric, EmbeddingMap | null> {
   const [, bump] = useState(0);
   useEffect(() => {
@@ -110,10 +110,11 @@ export function useAllEmbeddings(enabled: boolean): Record<EmbeddingMetric, Embe
   const siglip = peekEmbeddings("embedding-siglip");
   const dino = peekEmbeddings("embedding-dino");
   const gram = peekEmbeddings("embedding-gram");
+  const csd = peekEmbeddings("embedding-csd");
   // Stable until a file lands, so whatever is computed from it isn't redone.
   return useMemo(
-    () => ({ "embedding-siglip": siglip, "embedding-dino": dino, "embedding-gram": gram }),
-    [siglip, dino, gram]
+    () => ({ "embedding-siglip": siglip, "embedding-dino": dino, "embedding-gram": gram, "embedding-csd": csd }),
+    [siglip, dino, gram, csd]
   );
 }
 

@@ -390,6 +390,78 @@ export const SOURCES: Record<LessonId, LessonSourceList> = {
     ],
   },
 
+  csd: {
+    start: [
+      NEURAL_NETWORKS,
+      {
+        cite: "Radford et al. (2021)",
+        title: "CLIP: Connecting text and images",
+        venue: "OpenAI",
+        url: "https://openai.com/index/clip/",
+        note: "The announcement of CLIP, the model CSD starts from. The opening explains caption training plainly, which is why CLIP groups pictures by subject before CSD retrains it.",
+      },
+      {
+        cite: "Chen & Hinton (2020)",
+        title: "Advancing Self-Supervised and Semi-Supervised Learning with SimCLR",
+        venue: "Google Research blog",
+        url: "https://research.google/blog/advancing-self-supervised-and-semi-supervised-learning-with-simclr/",
+        note: "Contrastive learning in plain prose, with a diagram of two altered copies of one picture being pulled together: the label-free half of how CSD was trained.",
+      },
+      {
+        cite: "Weng (2021)",
+        title: "Contrastive Representation Learning",
+        venue: "Lil'Log",
+        url: "https://lilianweng.github.io/posts/2021-05-31-contrastive/",
+        note: "A tour of contrastive training methods, including the supervised kind CSD uses. Read the opening sections for the idea; the rest is a survey.",
+      },
+    ],
+    papers: [
+      {
+        cite: "Somepalli et al. (2024)",
+        title: "Measuring Style Similarity in Diffusion Models",
+        venue: "arXiv preprint",
+        url: ARXIV("2404.01292"),
+        note: "The CSD paper: the style-tagged training set, the two contrastive objectives and the comparisons with CLIP, DINO and Gram matrices on WikiArt.",
+      },
+      {
+        cite: "Khosla et al. (2020)",
+        title: "Supervised Contrastive Learning",
+        venue: "NeurIPS 2020",
+        url: ARXIV("2004.11362"),
+        note: "Contrastive training with labels, where every picture sharing a label is pulled together. CSD's main objective extends it to pictures with several style tags.",
+      },
+      {
+        cite: "Chen, Kornblith, Norouzi & Hinton (2020)",
+        title: "A Simple Framework for Contrastive Learning of Visual Representations",
+        venue: "ICML 2020",
+        url: ARXIV("2002.05709"),
+        note: "SimCLR, the label-free objective CSD adds: two altered copies of one picture pulled together. CSD keeps only alterations that leave the style alone.",
+      },
+      {
+        cite: "Radford et al. (2021)",
+        title: "Learning Transferable Visual Models From Natural Language Supervision",
+        venue: "ICML 2021",
+        url: ARXIV("2103.00020"),
+        note: "The CLIP paper, whose large image model (ViT-L/14) CSD fine-tunes.",
+      },
+      {
+        cite: "Schuhmann et al. (2022)",
+        title: "LAION-5B: An Open Large-Scale Dataset for Training Next Generation Image-Text Models",
+        venue: "NeurIPS 2022, Datasets and Benchmarks",
+        url: ARXIV("2210.08402"),
+        note: "The public collection of web images and captions that CSD's style-tagged training pictures were drawn from.",
+      },
+      VIT,
+      {
+        cite: "Tom Goldstein's lab, University of Maryland",
+        title: "tomg-group-umd/CSD-ViT-L",
+        venue: "Hugging Face model card",
+        url: "https://huggingface.co/tomg-group-umd/CSD-ViT-L",
+        note: "The exact weights the gallery runs, under CC BY 4.0.",
+      },
+    ],
+  },
+
   gram: {
     start: [
       {
@@ -463,6 +535,76 @@ export const SOURCES: Record<LessonId, LessonSourceList> = {
         venue: "Philosophical Transactions of the Royal Society A 374(2065), 20150202",
         url: DOI("10.1098/rsta.2015.0202"),
         note: "An open-access review of PCA, which compresses the raw Gram numbers to 30.",
+      },
+    ],
+  },
+
+  search: {
+    start: [
+      {
+        cite: "Willison (2023)",
+        title: "Embeddings: What they are and why they matter",
+        venue: "simonwillison.net (from a PyBay 2023 talk)",
+        url: "https://simonwillison.net/2023/Oct/23/embeddings/",
+        note: "A plain tour of embeddings. Its section on CLIP is a text-to-image search like this one, with a faucet catalogue searched by phrases like \"gold purple\"; the rest goes into tools you can skip.",
+      },
+      {
+        cite: "Pinecone",
+        title: "Multi-modal ML with OpenAI's CLIP",
+        venue: "Pinecone Learn, Embedding Methods for Image Search",
+        url: "https://www.pinecone.io/learn/series/image-search/clip/",
+        note: "The two halves, the shared space and text-to-image search explained in its first half, with a dog-photo search as the example. The second half is code.",
+      },
+      {
+        cite: "Radford et al. (2021)",
+        title: "CLIP: Connecting text and images",
+        venue: "OpenAI",
+        url: "https://openai.com/index/clip/",
+        note: "The announcement of CLIP, the caption training SigLIP refines. The opening explains the idea plainly.",
+      },
+    ],
+    papers: [
+      {
+        cite: "Zhai, Mustafa, Kolesnikov & Beyer (2023)",
+        title: "Sigmoid Loss for Language Image Pre-Training",
+        venue: "ICCV 2023",
+        url: ARXIV("2303.15343"),
+        note: "The SigLIP paper: the yes-or-no loss on every picture-caption square, the starting bias of −10, and how it compares with CLIP's at each batch size.",
+      },
+      {
+        cite: "Radford et al. (2021)",
+        title: "Learning Transferable Visual Models From Natural Language Supervision",
+        venue: "ICML 2021",
+        url: ARXIV("2103.00020"),
+        note: "The CLIP paper, whose row-by-row loss SigLIP replaces.",
+      },
+      {
+        cite: "Liang, Zhang, Kwon, Yeung & Zou (2022)",
+        title: "Mind the Gap: Understanding the Modality Gap in Multi-modal Contrastive Representation Learning",
+        venue: "NeurIPS 2022",
+        url: ARXIV("2203.02053"),
+        note: "Why image arrows and text arrows end up in separate cones, and why training keeps them apart: the reason even the best match scores near zero.",
+      },
+      {
+        cite: "Kudo & Richardson (2018)",
+        title: "SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing",
+        venue: "EMNLP 2018 (demo track)",
+        url: ARXIV("1808.06226"),
+        note: "The tokenizer behind SigLIP's word pieces, and the ▁ that marks the start of a word.",
+      },
+      {
+        cite: "Hugging Face",
+        title: "Transformers.js",
+        venue: "Hugging Face documentation",
+        url: "https://huggingface.co/docs/transformers.js",
+        note: "The library that runs SigLIP's text half in the browser, on WebGPU or WebAssembly.",
+      },
+      {
+        cite: "Google",
+        title: "google/siglip-base-patch16-224",
+        venue: "Hugging Face model card",
+        url: "https://huggingface.co/google/siglip-base-patch16-224",
+        note: "The exact model both halves come from.",
       },
     ],
   },

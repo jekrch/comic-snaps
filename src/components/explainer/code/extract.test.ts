@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { extractSnippet } from "./extract";
-import { COLOR_CODE, EMBEDDING_CODE, PHASH_CODE, type CodeRef } from "./snippets";
+import { COLOR_CODE, EMBEDDING_CODE, PHASH_CODE, SEARCH_CODE, type CodeRef } from "./snippets";
 import { SOURCES } from "./sources";
 
 const PY = `import os
@@ -85,6 +85,7 @@ describe("the explainers' code references", () => {
     ...Object.values(EMBEDDING_CODE).flatMap((m) => Object.values(m)),
     ...Object.values(COLOR_CODE),
     ...Object.values(PHASH_CODE),
+    ...Object.values(SEARCH_CODE),
   ].filter((r): r is CodeRef => r !== null);
 
   for (const ref of refs) {

@@ -68,6 +68,7 @@ For entries still missing details after the Wikipedia pass, the script falls bac
 
 The gallery supports several sort modes exploring different notions of visual ordering:
 
+- **Match** — a visual search's results by how closely each panel fits the phrase, best first (see [Visual search](#visual-search)). Only available while a visual search is running, and picked automatically when one starts; the other sorts still work on the results. Greyed out otherwise, with a ? that explains how to search.
 - **Newest / Oldest** — chronological by date added
 - **pHash** — nearest-neighbor chain by Hamming distance on perceptual hashes. Groups panels with similar coarse luminance structure. Good for spotting near-duplicates but insensitive to content or style.
 - **Color** — hue-angle walk through dominant colors, with chromatic panels separated from achromatic ones. Produces a visible spectrum sweep.
@@ -89,7 +90,7 @@ The search box (and the Ctrl/⌘+F palette) has an opt-in second mode, switched 
 It's SigLIP's text tower running in the browser. The panels' SigLIP image vectors (`embeddings.json`) already sit in the space SigLIP shares between images and text, so a typed phrase embedded by the text half can be compared with them directly. [transformers.js](https://huggingface.co/docs/transformers.js) runs `Xenova/siglip-base-patch16-224`'s q4f16 ONNX export in a Web Worker, on WebGPU where the adapter supports half-precision shaders and WASM otherwise. Nothing runs on a server and the query never leaves the browser.
 
 - **Opt-in.** The first press of the button explains the feature and the ~110 MB download (the 99 MB model plus the ONNX runtime, from the Hugging Face CDN and jsDelivr) and asks. The choice is kept per device in localStorage and isn't in the URL. Files land in the browser's Cache Storage, so it's downloaded once.
-- **Matching.** Raw cosines between comic panels and text are small and vary by phrase, so each panel's score is standardised against the whole gallery for that phrase, and a panel matches at 2 standard deviations above the mean (at least the top 3 always come back). Panels whose fields contain every non-filler word of the query as whole words are included too, so names still work. Results are ordered by score, overriding the sort while the search is on.
+- **Matching.** Raw cosines between comic panels and text are small and vary by phrase, so each panel's score is standardised against the whole gallery for that phrase, and a panel matches at 2 standard deviations above the mean (at least the top 3 always come back). It replaces the word search while it's on, so titles, artists and tags aren't matched; until the model has loaded and scored a phrase, the search falls back to words. Starting a search switches the gallery to the **Match** sort, which orders results by that score; it's only the starting point, so any other sort can be picked over the results, and clearing the search puts back the sort it took over from.
 - **Fidelity.** The query is lower-cased and stripped of punctuation the way the Python SigLIP tokenizer does (transformers.js doesn't), and padded to 64 tokens as SigLIP was trained. Against the fp32 PyTorch text model on 30 test phrases, the q4f16 vectors kept a mean cosine of 0.994 and 9.3 of each phrase's top 10 panels (the int8 export: 0.967 and 8.5, and larger).
 
 ## Development

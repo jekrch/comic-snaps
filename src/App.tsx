@@ -34,9 +34,10 @@ import GuideHost from "./components/guide/GuideHost";
 import { getGuideState } from "./components/guide/useGuideRoute";
 import type { MetricKey } from "./components/graph/similarityConfig";
 import SearchPalette from "./components/SearchPalette";
-import { useVisualScores } from "./visualSearch/useVisualSearch";
+import { VisualSearchConsent } from "./components/VisualSearch";
+import { useVisualScores, useVisualSearch } from "./visualSearch/useVisualSearch";
 import { needsScoring } from "./visualSearch/client";
-import { orderByVisualScore } from "./visualSearch/scoring";
+import { normalizeQuery, orderByVisualScore } from "./visualSearch/scoring";
 import VizLaunchModal from "./components/viz/VizLaunchModal";
 //import VizThought from "./components/viz/VizThought";
 import type { VizLaunchOptions } from "./components/viz/VizLaunchModal";
@@ -811,14 +812,39 @@ export default function App() {
     return () => { cancelled = true; };
   }, []);
 
-  // With visual search on, the query also matches panels by what they show
-  // (src/visualSearch). The scores are for the query the results are built
-  // from; null or undefined reads as word search.
+  // With visual search on, the query matches panels by what they show
+  // (src/visualSearch) instead of by their words. The scores are for the
+  // query the results are built from; null or undefined reads as word search.
   const resultScores = useVisualScores(resultFilters.searchQuery);
   const filteredPanels = useMemo(
     () => applyFilters(panels, resultFilters, resultScores ?? undefined),
     [panels, resultFilters, resultScores]
   );
+
+  // The Match sort ranks a visual search's results, so it's only on offer
+  // while one is running: visual search switched on, with a phrase to score.
+  const { enabled: visualSearchOn } = useVisualSearch();
+  const matchAvailable = visualSearchOn && normalizeQuery(resultFilters.searchQuery) !== "";
+
+  // A search by description reads best by relevance, so starting one picks
+  // the Match sort; it's only the starting point, and any other sort can be
+  // picked over the results. Ending the search hands back the sort it took
+  // over from. A page that loads with a search already running keeps the
+  // sort its URL names.
+  const matchWasAvailableRef = useRef(matchAvailable);
+  const sortBeforeMatchRef = useRef<SortMode | null>(null);
+  useEffect(() => {
+    const was = matchWasAvailableRef.current;
+    matchWasAvailableRef.current = matchAvailable;
+    if (matchAvailable && !was) {
+      if (sortMode === "match") return;
+      sortBeforeMatchRef.current = sortMode;
+      handleSortChange("match");
+    } else if (!matchAvailable && sortMode === "match") {
+      handleSortChange(sortBeforeMatchRef.current ?? "newest");
+      sortBeforeMatchRef.current = null;
+    }
+  }, [matchAvailable, sortMode, handleSortChange]);
 
   useEffect(() => {
     // Not scored yet, but about to be (useVisualScores is on it): hold the
@@ -829,10 +855,9 @@ export default function App() {
     let cancelled = false;
     sortPanelsAsync(filteredPanels, sortMode).then((result) => {
       if (cancelled) return;
-      // A search by description reads best by relevance, so it overrides the
-      // sort while it's on; the panels that only matched as words follow in
-      // the sort's order.
-      setSortedPanels(resultScores ? orderByVisualScore(result, resultScores) : result);
+      // Match orders by the phrase's scores. Until they're in (the model
+      // still loading) or if it can't score, it reads as newest.
+      setSortedPanels(sortMode === "match" && resultScores ? orderByVisualScore(result, resultScores) : result);
     });
     return () => { cancelled = true; };
   }, [filteredPanels, sortMode, resultScores, resultFilters.searchQuery]);
@@ -1108,6 +1133,7 @@ export default function App() {
                   allPanels={panels}
                   sortMode={sortMode}
                   onSort={handleSortChange}
+                  matchAvailable={matchAvailable}
                   filters={filters}
                   onFiltersChange={handleFiltersChange}
                   onInfoOpen={() => handleOpenInfo("sorts")}
@@ -1182,6 +1208,7 @@ export default function App() {
         onClose={handleCloseSearch}
         resultCount={searchCount}
       />
+      <VisualSearchConsent />
 
       {showInfo && (
         <InfoModal

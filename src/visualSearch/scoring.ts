@@ -85,8 +85,10 @@ export function scoreVisualMatches(
 }
 
 /**
- * The search results in order: visual matches by score, then panels that
- * only matched as text, in the order they came in (the active sort's).
+ * The Match sort: the search results in order, best match first. With
+ * visual search on, the filter keeps only visual matches, so every panel
+ * here has a score; any that somehow doesn't keeps the order it came in,
+ * after the rest.
  */
 export function orderByVisualScore<T extends { id: string }>(panels: T[], scores: VisualScores): T[] {
   const visual = panels.filter((p) => scores.has(p.id));

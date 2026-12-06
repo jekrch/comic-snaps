@@ -1,10 +1,11 @@
 import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { X, Github, ChevronDown, ExternalLink, Info, GitGraph, Bird } from "lucide-react";
+import { X, Github, ChevronDown, ExternalLink, Info, GitGraph, Bird, ScanEye } from "lucide-react";
 import type { Panel } from "../types";
 import type { MetricKey } from "./graph/similarityConfig";
 import { openGuide } from "./guide/useGuideRoute";
 import { GUIDE_NAME, lessonForMetric } from "./guide/lessons";
 import { hasOverlays } from "./guide/overlayStack";
+import { DOWNLOAD_MB } from "../visualSearch/protocol";
 
 // Lazy so the charting library only loads when the Stats tab is opened
 const StatsTab = lazy(() => import("./stats/StatsTab"));
@@ -367,6 +368,17 @@ const SORT_DESCRIPTIONS: {
       ),
       link: { text: "pHash.org", href: "https://www.phash.org/" },
       metricKey: "phash",
+    },
+    {
+      label: "MATCH",
+      body: (
+        <p className="m-0">
+          This one only shows up when you run a visual search (below). It orders the results by how
+          closely each panel fits what you typed, best match first, and it's picked for you as soon
+          as the search starts. You can still switch to any other sort to reorder the matches, and
+          clearing the search puts back whatever sort you had before.
+        </p>
+      ),
     }
   ];
 
@@ -745,7 +757,7 @@ export default function InfoModal({ onClose, initialTab = "about", onTabChange, 
                              transition-opacity duration-150 opacity-80 hover:opacity-100"
                   style={{ fontFamily: "var(--font-display)", color: "var(--color-accent, #e97d62)" }}
                 >
-                  Read {GUIDE_NAME.toLowerCase()} to all five →
+                  Read {GUIDE_NAME.toLowerCase()} to all six →
                 </button>
 
                 <div className="flex flex-col gap-6">
@@ -809,6 +821,55 @@ export default function InfoModal({ onClose, initialTab = "about", onTabChange, 
                     </span>{" "}
                     button in the bottom bar to open it.
                   </p>
+                </div>
+
+                {/* Visual search callout */}
+                <div
+                  className="mt-7 pt-5 border-t"
+                  style={{ borderColor: "var(--color-border, rgba(74,71,69,0.25))" }}
+                >
+                  <div className="flex items-baseline gap-2 mb-1">
+                    <h3
+                      className="text-[12px] tracking-[0.06em] text-ink m-0 shrink-0"
+                      style={{ fontFamily: "var(--font-display)" }}
+                    >
+                      VISUAL SEARCH
+                    </h3>
+                  </div>
+                  <p
+                    className="text-[12px] leading-relaxed m-0"
+                    style={{ color: "var(--color-ink-muted, rgba(160,155,150,0.7))" }}
+                  >
+                    SigLIP has a second half that reads text into the same space as the panels, so the search box can
+                    also find panels by what they show: type <em>a car at night</em> and get panels of one, tagged or
+                    not. It's opt-in, because it downloads the text half (about {DOWNLOAD_MB} MB) and runs it in your browser.
+                    Tap the{" "}
+                    <span
+                      className="inline-flex items-center justify-center align-middle
+                                 rounded-md mx-0.5"
+                      style={{
+                        width: 22,
+                        height: 22,
+                        background: "rgba(255,255,255,0.08)",
+                        border: "1px solid rgba(255,255,255,0.12)",
+                        verticalAlign: "middle",
+                      }}
+                      aria-label="Visual search button"
+                    >
+                      <ScanEye size={12} strokeWidth={1.5} style={{ color: "rgba(255,255,255,0.6)" }} />
+                    </span>{" "}
+                    button in the search field to switch it on. The results come in the Match sort, best fit first.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => openGuide({ page: "search" })}
+                    className="bg-transparent border-none cursor-pointer p-0 mt-3
+                               inline-flex items-center gap-1.5 text-[11px] tracking-[0.04em]
+                               transition-opacity duration-150 opacity-80 hover:opacity-100"
+                    style={{ fontFamily: "var(--font-display)", color: "var(--color-accent, #e97d62)" }}
+                  >
+                    How visual search works →
+                  </button>
                 </div>
               </div>
             </TabPanel>
