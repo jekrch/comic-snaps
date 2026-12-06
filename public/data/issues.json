@@ -7997,6 +7997,66 @@
       ]
     },
     {
+      "id": "mind-mgmt-new-improved-6",
+      "series": "mind-mgmt-new-improved",
+      "issue": 6,
+      "credits": [
+        {
+          "artistId": "matt-kindt",
+          "name": "Matt Kindt",
+          "roles": [
+            "Writer",
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "laura-p-rez",
+          "name": "Laura P\u00e9rez",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "sierra-hahn",
+          "name": "Sierra Hahn",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "joelena-despard",
+          "name": "Joelena Despard",
+          "roles": [
+            "Assistant Editor"
+          ]
+        },
+        {
+          "artistId": "winston-gambro",
+          "name": "Winston Gambro",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "melanie-ujimori",
+          "name": "Melanie Ujimori",
+          "roles": [
+            "Production"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/mind-mgmt-new-improved-2026-6/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "minor-arcana-14",
       "series": "minor-arcana",
       "issue": 14,
@@ -11759,6 +11819,110 @@
         {
           "name": "Metron",
           "url": "https://metron.cloud/issue/the-demon-2026-2/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
+      "id": "the-demon-3",
+      "series": "the-demon",
+      "issue": 3,
+      "credits": [
+        {
+          "artistId": "james-harren",
+          "name": "James Harren",
+          "roles": [
+            "Writer",
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "dave-stewart",
+          "name": "Dave Stewart",
+          "roles": [
+            "Colorist"
+          ]
+        },
+        {
+          "artistId": "clayton-cowles",
+          "name": "Clayton Cowles",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "brad-walker",
+          "name": "Brad Walker",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "jim-mahfood",
+          "name": "Jim Mahfood",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "stephen-green",
+          "name": "Stephen Green",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "trish-mulvihill",
+          "name": "Trish Mulvihill",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "andrew-marino",
+          "name": "Andrew Marino",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "sabrina-futch",
+          "name": "Sabrina Futch",
+          "roles": [
+            "Associate Editor"
+          ]
+        },
+        {
+          "artistId": "marie-javins",
+          "name": "Marie Javins",
+          "roles": [
+            "Editor in Chief"
+          ]
+        },
+        {
+          "artistId": "brittany-holzherr",
+          "name": "Brittany Holzherr",
+          "roles": [
+            "Senior Editor"
+          ]
+        },
+        {
+          "artistId": "jim-lee",
+          "name": "Jim Lee",
+          "roles": [
+            "President",
+            "Publisher",
+            "Chief Creative Officer"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/the-demon-2026-3/"
         }
       ],
       "sources": [

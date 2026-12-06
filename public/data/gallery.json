@@ -12,7 +12,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-06T19:27:15.415Z"
+      "addedAt": "2026-12-06T19:27:15.415Z",
+      "width": 668,
+      "height": 1280,
+      "dominantColors": [
+        [
+          69.9,
+          5.4,
+          -3.5
+        ],
+        [
+          52.3,
+          4.3,
+          -4.4
+        ],
+        [
+          26.4,
+          2.7,
+          -6.0
+        ]
+      ],
+      "dominantWeights": [
+        0.554,
+        0.355,
+        0.09
+      ],
+      "colorfulness": 9.2,
+      "chromaShare": 0.248,
+      "keyColor": [
+        63.7,
+        0.9,
+        22.3
+      ],
+      "phash": "dfafd08ac2350b54",
+      "ahash": "ffff0287ff998ccc",
+      "dhash": "294e564e6171541c"
     },
     {
       "seq": 386,
@@ -26,7 +60,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-06T19:25:26.260Z"
+      "addedAt": "2026-12-06T19:25:26.260Z",
+      "width": 1280,
+      "height": 806,
+      "dominantColors": [
+        [
+          55.5,
+          31.7,
+          -1.9
+        ],
+        [
+          20.4,
+          10.9,
+          6.3
+        ],
+        [
+          45.3,
+          32.1,
+          19.1
+        ]
+      ],
+      "dominantWeights": [
+        0.345,
+        0.331,
+        0.324
+      ],
+      "colorfulness": 18.3,
+      "chromaShare": 0.806,
+      "keyColor": [
+        47.9,
+        33.8,
+        7.8
+      ],
+      "phash": "d5834cdcc13c6ed4",
+      "ahash": "f86e266efe909212",
+      "dhash": "a1ca4cdac83436f6"
     },
     {
       "seq": 385,
@@ -40,12 +108,46 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-06T19:24:57.378Z"
+      "addedAt": "2026-12-06T19:24:57.378Z",
+      "width": 637,
+      "height": 1280,
+      "dominantColors": [
+        [
+          69.0,
+          5.6,
+          -8.2
+        ],
+        [
+          22.3,
+          8.5,
+          -3.6
+        ],
+        [
+          66.4,
+          -10.1,
+          15.8
+        ]
+      ],
+      "dominantWeights": [
+        0.505,
+        0.4,
+        0.095
+      ],
+      "colorfulness": 15.1,
+      "chromaShare": 0.466,
+      "keyColor": [
+        62.9,
+        -4.2,
+        -24.8
+      ],
+      "phash": "b2c1b96a66b1c1ce",
+      "ahash": "ffffff0f00000300",
+      "dhash": "c53bd2bc65c3bf3c"
     },
     {
       "seq": 384,
       "id": "mom-s-homemade-comics-3-1795978185",
-      "title": "Mom’s Homemade Comics",
+      "title": "Mom\u2019s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -95,7 +197,7 @@
     {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom’s Homemade Comics",
+      "title": "Mom\u2019s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -6002,7 +6104,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6441,7 +6543,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ibáñez",
+      "artist": "Victor Ib\u00e1\u00f1ez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -10921,7 +11023,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It’s Jeff: Brand New Week",
+      "title": "It\u2019s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,

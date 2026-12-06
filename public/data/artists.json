@@ -1797,6 +1797,30 @@
       ]
     },
     {
+      "id": "brad-walker",
+      "name": "Brad Walker",
+      "description": "Brad Walker is an artist that has worked for both DC and Marvel.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/64770/1713886-bradwalker.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/503/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/brad-walker/4040-45239/"
+        }
+      ],
+      "country": "United States",
+      "aliases": [
+        "Bradley Walker"
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "brahm-revel",
       "name": "Brahm Revel",
       "description": "Brahm Revel is an American cartoonist, born and raised in San Francisco, who moved to New York at 17 to attend the Cooper Union.\r\n\r\nHis first professional comic was an adaptation of Larry Fessenden's film Wendigo, and he wrote and drew Guerillas, about a squad of specially trained chimpanzees in the Vietnam War, for Image Comics in 2008. He has also illustrated for Supreme skateboards and independent filmmakers, and in 2026 drew Dennis Hopeless's family fantasy Just Brutal for Ignition Press.",
@@ -9574,6 +9598,22 @@
       "country": "United States"
     },
     {
+      "id": "laura-p-rez",
+      "name": "Laura P\u00e9rez",
+      "description": "",
+      "imageUrl": null,
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/5973/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "lauren-herda",
       "name": "Lauren Herda",
       "description": "",
@@ -14548,6 +14588,26 @@
       ]
     },
     {
+      "id": "stephen-green",
+      "name": "Stephen Green",
+      "description": "Artist who resides in Savannah, Georgia.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6320374-3318690650-Steph.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/1242/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/stephen-green/4040-77053/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "stevan-subi",
       "name": "Stevan Subi\u0107",
       "description": "",
@@ -15741,6 +15801,30 @@
       "sources": [
         "metron",
         "comicvine"
+      ]
+    },
+    {
+      "id": "trish-mulvihill",
+      "name": "Trish Mulvihill",
+      "description": "Patricia 'Trish' Mulvihill is a New York City-based colorist who has worked in the comics industry, working on Batman, 100 Bullets, Wonder Woman, and many other comics. In 2004, she won the Eisner Award for Best Colorist. Mulvihill started in comics at the age of 28. Mulvihill's first job for DC Comics was on Wonder Woman.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/0/1812/92804-66037-patricia-mulvihill.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/445/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/trish-mulvihill/4040-20722/"
+        }
+      ],
+      "country": "United States",
+      "aliases": [
+        "Patricia Mulvihill"
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
       ]
     },
     {
