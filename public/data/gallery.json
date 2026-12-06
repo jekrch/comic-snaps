@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 386,
+      "id": "the-demon-3-1796585123",
+      "title": "The Demon",
+      "slug": "the-demon",
+      "issue": 3,
+      "year": 2026,
+      "artist": "James Harren",
+      "image": "images/the-demon/issue-3-1796585123.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-06T19:25:26.260Z"
+    },
+    {
       "seq": 385,
       "id": "the-demon-3-1796585094",
       "title": "The Demon",
