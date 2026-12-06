@@ -4214,6 +4214,100 @@
       ]
     },
     {
+      "id": "did-you-hear-about-mimi-green-2",
+      "series": "did-you-hear-about-mimi-green",
+      "issue": 2,
+      "credits": [
+        {
+          "artistId": "connor-goldsmith",
+          "name": "Connor Goldsmith",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "joshua-cornillon",
+          "name": "Joshua Cornillon",
+          "roles": [
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "ariana-maher",
+          "name": "Ariana Maher",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "daniel-chabon",
+          "name": "Daniel Chabon",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "konner-knudsen",
+          "name": "Konner Knudsen",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "foster-r-kupbens",
+          "name": "Foster R. Kupbens",
+          "roles": [
+            "Assistant Editor"
+          ]
+        },
+        {
+          "artistId": "chuck-howitt",
+          "name": "Chuck Howitt",
+          "roles": [
+            "Associate Editor"
+          ]
+        },
+        {
+          "artistId": "hannah-noble",
+          "name": "Hannah Noble",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "alex-buckland",
+          "name": "Alex Buckland",
+          "roles": [
+            "Color Assists"
+          ]
+        },
+        {
+          "artistId": "conley-presler",
+          "name": "Conley Presler",
+          "roles": [
+            "Digital Art Technician"
+          ]
+        },
+        {
+          "artistId": "mike-richardson",
+          "name": "Mike Richardson",
+          "roles": [
+            "Publisher"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/did-you-hear-about-mimi-green-2026-2/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "dracula-vlad-the-impaler-1",
       "series": "dracula-vlad-the-impaler",
       "issue": 1,

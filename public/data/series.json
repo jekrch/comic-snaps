@@ -1342,7 +1342,7 @@
       "startYear": 2026,
       "publisher": "Dark Horse Comics",
       "publisherId": "dark-horse-comics",
-      "issueCount": 1,
+      "issueCount": 2,
       "sources": [
         "comicvine",
         "metron",
@@ -1350,15 +1350,20 @@
       ],
       "coverSources": {
         "metron": [
-          1
+          1,
+          2
         ],
         "comicvine": [
           1
         ]
       },
       "coverImages": [
-        "data/covers/did-you-hear-about-mimi-green/d192cd7aaa08.jpg"
-      ]
+        "data/covers/did-you-hear-about-mimi-green/d192cd7aaa08.jpg",
+        "data/covers/did-you-hear-about-mimi-green/d478ce22f5dd.jpg",
+        "data/covers/did-you-hear-about-mimi-green/167fa8a8df9e.jpg",
+        "data/covers/did-you-hear-about-mimi-green/f48eb89b5481.jpg"
+      ],
+      "issueCountInferred": true
     },
     {
       "id": "dracula-vlad-the-impaler",
