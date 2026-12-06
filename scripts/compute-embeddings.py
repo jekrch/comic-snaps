@@ -576,24 +576,28 @@ def _slim_csd_checkpoint(dest: Path) -> None:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
-def openai_vit_to_hf(state: dict[str, torch.Tensor], prefix: str = "backbone.") -> dict[str, torch.Tensor]:
+def openai_vit_to_hf(
+    state: dict[str, torch.Tensor], prefix: str = "backbone.", root: str = "vision_model."
+) -> dict[str, torch.Tensor]:
     """Rename an OpenAI CLIP image tower's weights to transformers' CLIPVisionModel.
 
     The two are the same network; OpenAI packs each block's q, k and v into
-    one in_proj matrix, transformers keeps three.
+    one in_proj matrix, transformers keeps three. `root` is where
+    CLIPVisionModel keeps the tower: under `vision_model.` in older
+    transformers, at the top level in newer ones.
     """
     out: dict[str, torch.Tensor] = {
-        "vision_model.embeddings.class_embedding": state[f"{prefix}class_embedding"],
-        "vision_model.embeddings.position_embedding.weight": state[f"{prefix}positional_embedding"],
-        "vision_model.embeddings.patch_embedding.weight": state[f"{prefix}conv1.weight"],
+        f"{root}embeddings.class_embedding": state[f"{prefix}class_embedding"],
+        f"{root}embeddings.position_embedding.weight": state[f"{prefix}positional_embedding"],
+        f"{root}embeddings.patch_embedding.weight": state[f"{prefix}conv1.weight"],
     }
     for ours, theirs in (("ln_pre", "pre_layrnorm"), ("ln_post", "post_layernorm")):
         for p in ("weight", "bias"):
-            out[f"vision_model.{theirs}.{p}"] = state[f"{prefix}{ours}.{p}"]
+            out[f"{root}{theirs}.{p}"] = state[f"{prefix}{ours}.{p}"]
     i = 0
     while f"{prefix}transformer.resblocks.{i}.ln_1.weight" in state:
         src = f"{prefix}transformer.resblocks.{i}."
-        dst = f"vision_model.encoder.layers.{i}."
+        dst = f"{root}encoder.layers.{i}."
         for p in ("weight", "bias"):
             q, k, v = state[f"{src}attn.in_proj_{p}"].chunk(3, dim=0)
             out[f"{dst}self_attn.q_proj.{p}"] = q
@@ -627,13 +631,14 @@ class CSDStyle(nn.Module):
             hidden_act="quick_gelu",
             layer_norm_eps=1e-5,
         ))
-        self.vision.load_state_dict(openai_vit_to_hf(state), strict=False)
-        missing = [
-            k for k in self.vision.state_dict()
-            if k not in openai_vit_to_hf(state) and not k.endswith("position_ids")
-        ]
-        if missing:
-            raise RuntimeError(f"CSD weights left {len(missing)} tensors unset, e.g. {missing[:3]}")
+        root = "vision_model." if hasattr(self.vision, "vision_model") else ""
+        result = self.vision.load_state_dict(openai_vit_to_hf(state, root=root), strict=False)
+        missing = [k for k in result.missing_keys if not k.endswith("position_ids")]
+        if missing or result.unexpected_keys:
+            raise RuntimeError(
+                f"CSD weights don't fit CLIPVisionModel: {len(missing)} unset, e.g. {missing[:3]}; "
+                f"{len(result.unexpected_keys)} unused, e.g. {result.unexpected_keys[:3]}"
+            )
         self.register_buffer("style_proj", state["last_layer_style"])
 
     def forward(self, pixel_values: torch.Tensor) -> torch.Tensor:
