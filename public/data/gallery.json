@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 392,
+      "id": "the-princess-murders-1-1797750501",
+      "title": "The Princess Murders",
+      "slug": "the-princess-murders",
+      "issue": 1,
+      "year": 2026,
+      "artist": "Tim Seeley",
+      "image": "images/the-princess-murders/issue-1-1797750501.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-20T07:08:25.440Z"
+    },
+    {
       "seq": 391,
       "id": "crowbound-4-1797750362",
       "title": "Crowbound",
