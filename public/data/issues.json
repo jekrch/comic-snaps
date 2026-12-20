@@ -7888,6 +7888,73 @@
       ]
     },
     {
+      "id": "lobo-10",
+      "series": "lobo",
+      "issue": 10,
+      "credits": [
+        {
+          "artistId": "alan-grant",
+          "name": "Alan Grant",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "val-semeiks",
+          "name": "Val Semeiks",
+          "roles": [
+            "Penciller",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "john-dell",
+          "name": "John Dell",
+          "roles": [
+            "Inker"
+          ]
+        },
+        {
+          "artistId": "gloria-vasquez",
+          "name": "Gloria Vasquez",
+          "roles": [
+            "Colorist"
+          ]
+        },
+        {
+          "artistId": "bill-oakley",
+          "name": "Bill Oakley",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "dan-raspler",
+          "name": "Dan Raspler",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "peter-j-tomasi",
+          "name": "Peter J. Tomasi",
+          "roles": [
+            "Editor"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/lobo-10-preacher-wars-part-the-first/4000-107719/"
+        }
+      ],
+      "sources": [
+        "metron",
+        "comicvine"
+      ]
+    },
+    {
       "id": "love-and-rockets-1",
       "series": "love-and-rockets",
       "issue": 1,

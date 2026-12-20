@@ -1637,6 +1637,29 @@
       ]
     },
     {
+      "id": "bill-oakley",
+      "name": "Bill Oakley",
+      "description": "Letterer for DC, Marvel and others, including working on Alan Moore's League of Extraordinary Gentlemen. Oakley died at the age of 39 from cancer after being refused Health Insurance.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/64770/1649623-billoakley.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/bill-oakley/4040-9997/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/1530/"
+        }
+      ],
+      "birthYear": 1964,
+      "deathYear": 2004,
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "bill-sienkiewicz",
       "name": "Bill Sienkiewicz",
       "description": "Boleslav William Felix Robert Sienkiewicz better known as Bill Sienkiewicz, is an American artist known for his work in comic books\u2014particularly for Marvel Comics' The New Mutants, Moon Knight, and Elektra: Assassin. Sienkiewicz's work in the 1980's was considered revolutionary in mainstream US comics, due to his highly stylized art that verged on abstraction and made use of oil painting, photorealism, collage, mimeograph, and other forms generally uncommon in comic books.",
@@ -3229,6 +3252,33 @@
           "name": "Comic Vine",
           "url": "https://comicvine.gamespot.com/dan-parent/4040-1703/"
         }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
+      "id": "dan-raspler",
+      "name": "Dan Raspler",
+      "description": "Editor and writer for DC who was 1997's Eisner Award winner for Best Editor for his work on Kingdom Come, Hitman, the Spectre, and Sergio Aragones Destroys the DC Universe.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/64770/2185517-dan_raspler.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/dan-raspler/4040-42515/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/1740/"
+        }
+      ],
+      "birthYear": 1963,
+      "country": "United States",
+      "aliases": [
+        "Daniel A. Raspler",
+        "Daniel Raspler",
+        "Rusty Wells"
       ],
       "sources": [
         "comicvine",
@@ -5730,6 +5780,27 @@
       ]
     },
     {
+      "id": "gloria-vasquez",
+      "name": "Gloria Vasquez",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/64770/1691481-gloriavasquez.png",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/gloria-vasquez/4040-18552/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/2758/"
+        }
+      ],
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "gmb-chomichuk",
       "name": "Gmb Chomichuk",
       "description": "GMB Chomichuk is a Winnipeg writer, illustrator and graphic novelist whose work has appeared in film, television, theatre, books and comics. He founded Alchemical Press and spent about a decade teaching while publishing a book or two a year before turning to art full time.\r\n\r\nHis books include The Automatic Age, Red Earth, Arena City, Midnight City, The Eye Collector, the all-ages Cassie and Tonk with Justin Currie, and Apocrypha: The Legend of Babymetal, and he illustrated Will I See?, a graphic novel about Winnipeg's missing and murdered Indigenous women. He has been the University of Winnipeg's Carol Shields Writer-in-Residence and hosts the podcast Super Pulp Science, about how genre gets made.",
@@ -8030,6 +8101,29 @@
       "aliases": [
         "Jon Costa",
         "John Constanza"
+      ]
+    },
+    {
+      "id": "john-dell",
+      "name": "John Dell",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/0/229/143504-38601-john-dell.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/john-dell/4040-2257/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/814/"
+        }
+      ],
+      "aliases": [
+        "John Dell III"
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
       ]
     },
     {
@@ -12404,6 +12498,27 @@
       ]
     },
     {
+      "id": "peter-j-tomasi",
+      "name": "Peter J. Tomasi",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/10/100647/2721157-peter_tomasi_2_576.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/peter-j-tomasi/4040-41853/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/746/"
+        }
+      ],
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "peter-loft",
       "name": "Peter Loft",
       "description": "",
@@ -15936,6 +16051,28 @@
       ],
       "aliases": [
         "Kenneth V. Marion"
+      ]
+    },
+    {
+      "id": "val-semeiks",
+      "name": "Val Semeiks",
+      "description": "Val Semeiks is an American comic book artist. Both a penciller and an inker, he has worked for both Marvel and DC.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/0/229/399644-12768-val-semeiks.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/val-semeiks/4040-13465/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/3316/"
+        }
+      ],
+      "birthYear": 1955,
+      "country": "United States of America",
+      "sources": [
+        "comicvine",
+        "metron"
       ]
     },
     {
