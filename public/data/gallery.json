@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 393,
+      "id": "lobo-10-1797752734",
+      "title": "Lobo",
+      "slug": "lobo",
+      "issue": 10,
+      "year": 2026,
+      "artist": "Jim Mahfood",
+      "image": "images/lobo/issue-10-1797752734.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-20T07:45:37.723Z"
+    },
+    {
       "seq": 392,
       "id": "the-princess-murders-1-1797750501",
       "title": "The Princess Murders",
@@ -17,13 +31,13 @@
       "height": 901,
       "dominantColors": [
         [
-          22.0,
+          22,
           6.8,
           -3.5
         ],
         [
           49.8,
-          12.0,
+          12,
           -11.7
         ],
         [
@@ -42,7 +56,7 @@
       "keyColor": [
         37.5,
         16.6,
-        -11.0
+        -11
       ],
       "phash": "935d49b99d52254b",
       "ahash": "0808243effff7c3c",
@@ -65,7 +79,7 @@
       "height": 1280,
       "dominantColors": [
         [
-          84.0,
+          84,
           9.8,
           -0.3
         ],
@@ -75,9 +89,9 @@
           2.6
         ],
         [
-          33.0,
+          33,
           13.5,
-          3.0
+          3
         ]
       ],
       "dominantWeights": [
@@ -387,7 +401,7 @@
     {
       "seq": 384,
       "id": "mom-s-homemade-comics-3-1795978185",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -437,7 +451,7 @@
     {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -6344,7 +6358,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -6783,7 +6797,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -11263,7 +11277,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
