@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 391,
+      "id": "crowbound-4-1797750362",
+      "title": "Crowbound",
+      "slug": "crowbound",
+      "issue": 4,
+      "year": 2026,
+      "artist": "Dustin Nguyen",
+      "image": "images/crowbound/issue-4-1797750362.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-20T07:06:04.016Z"
+    },
+    {
       "seq": 390,
       "id": "crowbound-4-1797750283",
       "title": "Crowbound",
