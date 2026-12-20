@@ -12,7 +12,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-20T07:08:25.440Z"
+      "addedAt": "2026-12-20T07:08:25.440Z",
+      "width": 1280,
+      "height": 901,
+      "dominantColors": [
+        [
+          22.0,
+          6.8,
+          -3.5
+        ],
+        [
+          49.8,
+          12.0,
+          -11.7
+        ],
+        [
+          22.9,
+          10.8,
+          -21.7
+        ]
+      ],
+      "dominantWeights": [
+        0.693,
+        0.163,
+        0.144
+      ],
+      "colorfulness": 10.3,
+      "chromaShare": 0.369,
+      "keyColor": [
+        37.5,
+        16.6,
+        -11.0
+      ],
+      "phash": "935d49b99d52254b",
+      "ahash": "0808243effff7c3c",
+      "dhash": "da68696cb89ac9f9"
     },
     {
       "seq": 391,
@@ -26,7 +60,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-20T07:06:04.016Z"
+      "addedAt": "2026-12-20T07:06:04.016Z",
+      "width": 857,
+      "height": 1280,
+      "dominantColors": [
+        [
+          84.0,
+          9.8,
+          -0.3
+        ],
+        [
+          65.1,
+          13.7,
+          2.6
+        ],
+        [
+          33.0,
+          13.5,
+          3.0
+        ]
+      ],
+      "dominantWeights": [
+        0.52,
+        0.309,
+        0.171
+      ],
+      "colorfulness": 5.9,
+      "chromaShare": 0.654,
+      "keyColor": [
+        65.4,
+        14.8,
+        2.9
+      ],
+      "phash": "899016e9067dd47f",
+      "ahash": "ff5fdff9f9f90100",
+      "dhash": "f0f3319393d37363"
     },
     {
       "seq": 390,
@@ -40,7 +108,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-20T07:04:45.567Z"
+      "addedAt": "2026-12-20T07:04:45.567Z",
+      "width": 1032,
+      "height": 1280,
+      "dominantColors": [
+        [
+          75.4,
+          18.5,
+          9.4
+        ],
+        [
+          52.1,
+          30.7,
+          18.9
+        ],
+        [
+          6.9,
+          5.7,
+          2.7
+        ]
+      ],
+      "dominantWeights": [
+        0.583,
+        0.263,
+        0.154
+      ],
+      "colorfulness": 13.2,
+      "chromaShare": 0.486,
+      "keyColor": [
+        56.8,
+        28.8,
+        16.9
+      ],
+      "phash": "d59d6a39640f601f",
+      "ahash": "00fefefefe8e0a00",
+      "dhash": "5a5244565e5a5ac6"
     },
     {
       "seq": 389,

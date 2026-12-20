@@ -3985,6 +3985,73 @@
       ]
     },
     {
+      "id": "crowbound-4",
+      "series": "crowbound",
+      "issue": 4,
+      "credits": [
+        {
+          "artistId": "jeff-lemire",
+          "name": "Jeff Lemire",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "steve-wands",
+          "name": "Steve Wands",
+          "roles": [
+            "Letterer",
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "dustin-nguyen",
+          "name": "Dustin Nguyen",
+          "roles": [
+            "Illustrator",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "jeffrey-alan-love",
+          "name": "Jeffrey Alan Love",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "jorge-forn-s",
+          "name": "Jorge Forn\u00e9s",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "michael-del-mundo",
+          "name": "Michael Del Mundo",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "eric-harburn",
+          "name": "Eric Harburn",
+          "roles": [
+            "Editor"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/crowbound-2026-4/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "dark-spaces-wildfire-1",
       "series": "dark-spaces-wildfire",
       "issue": 1,
@@ -13241,6 +13308,86 @@
       "references": [],
       "sources": [
         "comicvine"
+      ]
+    },
+    {
+      "id": "the-princess-murders-1",
+      "series": "the-princess-murders",
+      "issue": 1,
+      "credits": [
+        {
+          "artistId": "tim-seeley",
+          "name": "Tim Seeley",
+          "roles": [
+            "Writer",
+            "Penciller",
+            "Inker",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "tony-fleecs",
+          "name": "Tony Fleecs",
+          "roles": [
+            "Writer",
+            "Layouts",
+            "Letterer",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "kelly-mcmahon",
+          "name": "Kelly McMahon",
+          "roles": [
+            "Artist",
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "allen-passalaqua",
+          "name": "Allen Passalaqua",
+          "roles": [
+            "Colorist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "brian-reber",
+          "name": "Brian Reber",
+          "roles": [
+            "Colorist"
+          ]
+        },
+        {
+          "artistId": "jenny-frison",
+          "name": "Jenny Frison",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "suspiria-vilchez",
+          "name": "Suspiria Vilchez",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "erika-schnatz",
+          "name": "Erika Schnatz",
+          "roles": [
+            "Designer"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/the-princess-murders-2026-1/"
+        }
+      ],
+      "sources": [
+        "metron"
       ]
     },
     {

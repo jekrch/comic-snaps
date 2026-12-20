@@ -7299,6 +7299,27 @@
       ]
     },
     {
+      "id": "jenny-frison",
+      "name": "Jenny Frison",
+      "description": "Boom! Studios\r\n\r\n- 2019-2022: Something Is Killing the Children #1, 6, 11, 16, 21-25\r\n\r\nImage\r\n\r\nCovers\r\n\r\n- 2012-2017: Revival #1-11, 13-40, 42-47 Dynamite Entertainment\r\n\r\nCovers\r\n\r\n- 2013-2015: Red Sonja Vol. 2 #1-18 - 2014-2015: Vampirella Vol. 2 #1-13 DC Comics\r\n\r\nCovers\r\n\r\n- 2016-2020: Wonder Woman Vol. 5 #7-33, 36-61, 69-79, 82, 83, 750-752 (TOT 70) - 2020-2022: Catwoman Vol. 5 #26-46 (TOT 21) Vertigo\r\n\r\n- 2015-2017: Clean Room #1-18",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/66303/2848424-frison.jpeg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/301/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/jenny-frison/4040-55822/"
+        }
+      ],
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "jeremy-bastian",
       "name": "Jeremy Bastian",
       "description": "Jeremy Bastian\u2019 whole life has led up to Cursed Pirate Girl.\r\n\r\nHe had the perfect childhood, growing up in a small Midwestern town, which afforded him the opportunity to develop his artistic skills early in life. He claims to have started drawing pirates, along with ghosts, knights and other \u201cheroic archetypes\u201d when he was in the 3 grade. Although he didn\u2019t actually play pirate when he was a kid, he did bury a treasure of costume jewelry once. Jeremy\u2019s creativity was also evident in his \u201cmaking potions.\u201d\r\n\r\nWhen asked about his influences, he has credited Mike Mignola, Arthur Adams, Guy Davis (which is abundantly obvious), Travis Charest and Yoshitaka Amano, along with Gustove Dore and Arthur Rackham (Charles Vess\u2019 personal favorite) among others.",
@@ -9236,6 +9257,22 @@
       "country": "United States",
       "aliases": [
         "Keith A. Wood"
+      ]
+    },
+    {
+      "id": "kelly-mcmahon",
+      "name": "Kelly McMahon",
+      "description": "",
+      "imageUrl": null,
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/6770/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
       ]
     },
     {
@@ -15474,6 +15511,27 @@
           "url": "https://comicvine.gamespot.com/tim-daniel/4040-62554/"
         }
       ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
+      "id": "tim-seeley",
+      "name": "Tim Seeley",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11118/111187046/6948484-d2rpprpwkaaomgi.jpg%20orig.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/tim-seeley/4040-7660/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/453/"
+        }
+      ],
+      "country": "United States of America",
       "sources": [
         "comicvine",
         "metron"

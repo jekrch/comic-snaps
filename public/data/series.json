@@ -1175,7 +1175,7 @@
       "startYear": 2026,
       "publisher": "Image Comics",
       "publisherId": "image-comics",
-      "issueCount": 3,
+      "issueCount": 4,
       "sources": [
         "comicvine",
         "metron",
@@ -4842,6 +4842,44 @@
       },
       "coverImages": [
         "data/covers/the-oddball-s-odyssey/7061c06fecfa.jpg"
+      ]
+    },
+    {
+      "id": "the-princess-murders",
+      "name": "The Princess Murders",
+      "parentSeries": null,
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11161/111615891/10255300-cover.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/the-princess-murders/4050-178885/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/series/17837/"
+        }
+      ],
+      "startYear": 2026,
+      "publisher": "Image Comics",
+      "publisherId": "image-comics",
+      "issueCount": 1,
+      "sources": [
+        "comicvine",
+        "metron",
+        "metron-publisher"
+      ],
+      "coverSources": {
+        "metron": [
+          1
+        ],
+        "comicvine": [
+          1
+        ]
+      },
+      "coverImages": [
+        "data/covers/the-princess-murders/1866cc629d48.jpg",
+        "data/covers/the-princess-murders/ff9f4564a865.jpg"
       ]
     },
     {
