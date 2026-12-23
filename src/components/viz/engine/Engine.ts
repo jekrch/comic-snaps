@@ -183,6 +183,8 @@ export class VizEngine {
   private climbCapUntil = 0;
   private climbHold = GOVERNOR_HOLD;
   private lastClimb = -Infinity;
+  /** Whether the last frame drew the Julia set: see `governQuality`. */
+  private fractal = false;
   /** Real time of the last *drawn* frame, for the pacing cap. Separate from
    *  `lastFrameTime`, which a skipped frame deliberately does not advance. */
   private lastDrawTime = 0;
@@ -468,6 +470,7 @@ export class VizEngine {
 
     const frame = this.director.update(this.clock, dt);
     this.lastShardCount = drawCount(frame);
+    this.fractal = frame.post.julia > 0;
     this.backend.render(frame);
     this.watch();
 
@@ -557,6 +560,15 @@ export class VizEngine {
       this.climbCap = next;
       this.climbCapUntil = seconds + this.climbHold;
       this.setRenderScale(next, fps);
+      return;
+    }
+
+    // Never up while the fractal is on screen. Its filaments are finer than a
+    // pixel, so a new resolution resolves them differently and the figure jumps
+    // by more than several frames of its own motion. A drop is still worth that,
+    // since the alternative is a stutter; a sharper picture is not.
+    if (this.fractal) {
+      this.governorGood = 0;
       return;
     }
 

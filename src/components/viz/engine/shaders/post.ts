@@ -839,8 +839,13 @@ vec2 distortFold(vec2 uv) {
     float drive = 0.0;
     if (uJuliaBind > 0.0) {
       // Named around near/far, which some drivers still treat as spoken for.
-      vec3 pageNear = textureLod(uScene, uv, 4.0).rgb;
-      vec3 pageFar = textureLod(uScene, uv, 7.0).rgb;
+      // Levels counted from the device ceiling, not from the live resolution. A
+      // mip level is a number of pixels, so a fixed one read a different size of
+      // feature after every governor step, and this moves the trap: the whole
+      // figure shifted onto new crops at each step.
+      float grain = log2(uResolution.y / uFacetRes);
+      vec3 pageNear = textureLod(uScene, uv, max(0.0, 4.0 + grain)).rgb;
+      vec3 pageFar = textureLod(uScene, uv, max(0.0, 7.0 + grain)).rgb;
       drive = clamp((dot(pageNear, LUMA) - dot(pageFar, LUMA)) * 3.0, -1.0, 1.0) * uJuliaBind;
     }
     vec2 m = uJuliaM;
