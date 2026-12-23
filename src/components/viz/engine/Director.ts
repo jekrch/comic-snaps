@@ -9,7 +9,7 @@ import { SafetyGovernor } from "./safety";
 import { Stage, stageResidency } from "./Stage";
 import { Wander } from "./Wander";
 import { JULIA_WRAP, juliaEfoldsPerTurn } from "./julia";
-import { POND_CYCLE } from "./shaders/post";
+import { BUBBLE_WRAP, POND_CYCLE } from "./shaders/post";
 import type {
   DrawShard,
   PostParams,
@@ -223,6 +223,8 @@ const CLEARED_MAPS: readonly (keyof PostParams)[] = [
   "deck",
   "dials",
   "glass",
+  "weave",
+  "bubbles",
 ];
 
 /** Hermite ramp between two edges, the shader's own. */
@@ -268,6 +270,8 @@ function openingPhases(rng: Rng): VizPhases {
     dials: 0,
     glass: 0,
     echo: 0,
+    weave: 0,
+    strata: 0,
     // Cycles of ring travel, and a whole POND_CYCLE of them is the round trip
     // the wrap is taken against.
     pond: rng.range(0, POND_CYCLE),
@@ -289,6 +293,8 @@ function openingPhases(rng: Rng): VizPhases {
     travel: rng.range(0, 22),
     orbit: rng.range(0, TAU),
     swell: rng.range(0, TAU),
+    // Drawn last, so the phases above open where they always have.
+    bubbles: rng.range(0, BUBBLE_WRAP),
   };
 }
 
@@ -1154,6 +1160,9 @@ export class Director {
     this.phases.dials = (this.phases.dials + post.dialsRate * clockDt) % TAU;
     this.phases.glass = (this.phases.glass + post.glassRate * clockDt) % TAU;
     this.phases.echo = (this.phases.echo + post.echoRate * clockDt) % 1;
+    this.phases.weave = (this.phases.weave + post.weaveRate * clockDt) % TAU;
+    this.phases.strata = (this.phases.strata + post.strataRate * clockDt) % TAU;
+    this.phases.bubbles = (this.phases.bubbles + post.bubblesRate * clockDt) % BUBBLE_WRAP;
     /*
      * The pond's rings, wrapped — and unusually, wrapped against something
      * other than one.
@@ -1661,6 +1670,8 @@ export class Director {
     post.juliaSpin = this.tempo.rate(post.juliaSpin);
     post.dialsRate = this.tempo.rate(post.dialsRate);
     post.glassRate = this.tempo.rate(post.glassRate);
+    post.weaveRate = this.tempo.rate(post.weaveRate);
+    post.strataRate = this.tempo.rate(post.strataRate);
   }
 
   private lfo(time: number, index: number): number {

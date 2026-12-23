@@ -1509,6 +1509,47 @@ export interface PostParams {
   echoHues: number;
   /** Turns of the wheel per clock second. */
   echoRate: number;
+
+  /**
+   * The page woven from paper ribbons, over and under, each sliding along its
+   * own length. A translation again, and a wave of it, so the cloth is always
+   * mostly in register.
+   */
+  weave: number;
+  /** Ribbons down the height of the frame. */
+  weaveCount: number;
+  /** Furthest a ribbon slides, in frame heights. */
+  weaveSlide: number;
+  weaveTint: number;
+  /** Radians per clock second. */
+  weaveRate: number;
+
+  /**
+   * Bubbles rising over an untouched page, each holding a small copy of all of
+   * it. The amount is their size, so they grow in and shrink away.
+   */
+  bubbles: number;
+  /** Cells down the height of the frame for the nearest layer. */
+  bubblesScale: number;
+  /** How much of the page each one holds, 1 being its full height. */
+  bubblesHold: number;
+  /** Colour of the soap film. */
+  bubblesFilm: number;
+  /** Cells risen per clock second. */
+  bubblesRate: number;
+
+  /**
+   * The page as sheets of cut paper stacked by tone, ink nearest, seen from a
+   * point that circles. With the eye at rest and no tint it is the page.
+   */
+  strata: number;
+  /** Furthest the nearest and furthest sheets part, in frame heights. */
+  strataDepth: number;
+  /** Turns of the colour wheel from the front sheet to the back. */
+  strataHues: number;
+  strataTint: number;
+  /** Radians per clock second. */
+  strataRate: number;
 }
 
 /**
@@ -1532,6 +1573,11 @@ export interface VizPhases {
   glass: number;
   /** Turns of the colour wheel the ink echo has travelled, 0..1. */
   echo: number;
+  /** The ribbons' wave and the eye circling the strata, radians. */
+  weave: number;
+  strata: number;
+  /** Cells the bubbles have risen, wrapped against BUBBLE_WRAP. */
+  bubbles: number;
   /** How far the pond's rings have travelled, in cycles. Wrapped against
    *  POND_CYCLE — the sine takes whole cycles, and so does the packet age the
    *  burst reading is built on, so only a multiple of both may be discarded. */

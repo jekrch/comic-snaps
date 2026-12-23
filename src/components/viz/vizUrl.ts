@@ -128,6 +128,10 @@ const PINNED_PATHS: readonly string[] = [
   "post.dials", "post.dialsCount", "post.dialsSwing", "post.dialsRate",
   "post.glass", "post.glassScale", "post.glassSpread", "post.glassTint", "post.glassRate",
   "post.echo", "post.echoDepth", "post.echoHues", "post.echoRate",
+  // The weave, the bubbles and the cut paper.
+  "post.weave", "post.weaveCount", "post.weaveSlide", "post.weaveTint", "post.weaveRate",
+  "post.bubbles", "post.bubblesScale", "post.bubblesHold", "post.bubblesFilm", "post.bubblesRate",
+  "post.strata", "post.strataDepth", "post.strataHues", "post.strataTint", "post.strataRate",
 ];
 
 /**

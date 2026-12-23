@@ -1240,6 +1240,7 @@ const EFFECTS: PsychEffect[] = [
     family: "colour",
     weight: 0.6,
     ramp: 1.5,
+    exclusive: "stack",
     partners: ["bloom", "melt"],
     init: (rng) => [rng.range(0.15, 0.45), rng.range(0.5, 1.2), rng.range(0.02, 0.06)],
     apply: (post, k, _time, [depth, hues, rate]) => {
@@ -1248,6 +1249,54 @@ const EFFECTS: PsychEffect[] = [
       post.echoDepth = depth;
       post.echoHues = hues;
       post.echoRate = rate;
+    },
+  },
+  {
+    id: "weave",
+    family: "geometric",
+    weight: 0.5,
+    ramp: 2,
+    exclusive: "cut",
+    partners: ["relief", "sheen"],
+    init: (rng) => [rng.pick([6, 8, 10, 12]), rng.range(0.05, 0.16), rng.range(0.15, 0.5)],
+    apply: (post, k, _time, [count, slide, tint]) => {
+      if (k <= post.weave) return;
+      if (post.weave <= 0) post.weaveCount = count;
+      post.weave = k;
+      post.weaveSlide = slide;
+      post.weaveTint = tint;
+    },
+  },
+  {
+    id: "bubbles",
+    family: "geometric",
+    weight: 0.55,
+    ramp: 2,
+    exclusive: "cut",
+    partners: ["caustics", "melt"],
+    init: (rng) => [rng.range(1.2, 2.2), rng.range(0.5, 1)],
+    apply: (post, k, _time, [scale, film]) => {
+      if (k <= post.bubbles) return;
+      if (post.bubbles <= 0) post.bubblesScale = scale;
+      post.bubbles = k;
+      post.bubblesFilm = film;
+    },
+  },
+  {
+    // Exclusive with the echo: both stack copies of the page behind itself.
+    id: "strata",
+    family: "geometric",
+    weight: 0.55,
+    ramp: 2,
+    exclusive: "stack",
+    partners: ["bloom", "wake"],
+    init: (rng) => [rng.range(0.025, 0.06), rng.range(0.4, 1.1), rng.range(0.25, 0.6)],
+    apply: (post, k, _time, [depth, hues, tint]) => {
+      if (k <= post.strata) return;
+      post.strata = k;
+      post.strataDepth = depth;
+      post.strataHues = hues;
+      post.strataTint = tint;
     },
   },
   {

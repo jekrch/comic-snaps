@@ -7,7 +7,14 @@ import { TexturePool } from "../TexturePool";
 import { FULLSCREEN_VERT } from "../shaders/common";
 import { HANDOVER_FRAGMENT } from "../shaders/handover";
 import { compositeFragment } from "../shaders/layer";
-import { FOLD_ITERS, POST_FRAGMENT, POST_FRAGMENT_CUTS, POST_FRAGMENT_PLAIN, QUASI_WAVES } from "../shaders/post";
+import {
+  FOLD_ITERS,
+  POST_FRAGMENT,
+  POST_FRAGMENT_CUTS,
+  POST_FRAGMENT_PAPER,
+  POST_FRAGMENT_PLAIN,
+  QUASI_WAVES,
+} from "../shaders/post";
 import { SpatialPass } from "./SpatialPass";
 import { FieldPass } from "./FieldPass";
 import { copyTexture, deleteProgram, deleteTarget } from "./gpu";
@@ -20,7 +27,12 @@ import { DIALS_MAX, fillDials } from "../dials";
 
 type Vec2 = [number, number];
 /** The post programs past the plain one: see `POST_FRAGMENT`. */
-type PostVariant = "cuts" | "full";
+type PostVariant = "cuts" | "paper" | "full";
+const VARIANT_FRAGMENTS: Record<PostVariant, string> = {
+  cuts: POST_FRAGMENT_CUTS,
+  paper: POST_FRAGMENT_PAPER,
+  full: POST_FRAGMENT,
+};
 type Vec4 = [number, number, number, number];
 
 const TAU = Math.PI * 2;
@@ -135,6 +147,7 @@ export class WebGLBackend implements VizBackend {
     () => this.spatial?.warmSurface(),
     () => this.spatial?.warmShell(),
     () => this.warmPost("cuts"),
+    () => this.warmPost("paper"),
     () => this.warmPost("full"),
   ];
   /** Frames drawn, counted only until the warm queue is empty. */
@@ -396,6 +409,21 @@ export class WebGLBackend implements VizBackend {
         uEchoHues: { value: 0.8 },
         uEchoPhase: { value: 0 },
         uEchoFrom: { value: [0.5, 0.5] },
+        uWeave: { value: 0 },
+        uWeaveCount: { value: 8 },
+        uWeaveSlide: { value: 0.12 },
+        uWeaveTint: { value: 0.4 },
+        uWeavePhase: { value: 0 },
+        uBubbles: { value: 0 },
+        uBubblesScale: { value: 1.5 },
+        uBubblesHold: { value: 0.9 },
+        uBubblesFilm: { value: 0.7 },
+        uBubblesPhase: { value: 0 },
+        uStrata: { value: 0 },
+        uStrataHues: { value: 0.8 },
+        uStrataTint: { value: 0.5 },
+        uStrataPhase: { value: 0 },
+        uStrataLook: { value: [0, 0] },
         uDisperse: { value: 0 },
         uBlur: { value: 0 },
         uBlurSpin: { value: 0 },
@@ -682,7 +710,11 @@ export class WebGLBackend implements VizBackend {
       frame.post.julia > 0 ||
         frame.post.melt > 0 ||
         frame.post.keyplate > 0 ||
-        frame.post.relief > 0
+        frame.post.relief > 0 ||
+        // The copies in the bubbles are small, and the strata are cut on a
+        // softened page.
+        frame.post.bubbles > 0 ||
+        frame.post.strata > 0
     );
     // Between the scene and post, so the buffers post reads are this frame's
     // rather than the last one's — the reaction in particular is seeded from the
@@ -788,7 +820,7 @@ export class WebGLBackend implements VizBackend {
     if (built) return built;
     const program = new Program(this.gl, {
       vertex: FULLSCREEN_VERT,
-      fragment: kind === "full" ? POST_FRAGMENT : POST_FRAGMENT_CUTS,
+      fragment: VARIANT_FRAGMENTS[kind],
       depthTest: false,
       depthWrite: false,
       uniforms: this.postProgram.uniforms,
@@ -815,11 +847,13 @@ export class WebGLBackend implements VizBackend {
   private postMeshFor(post: VizFrame["post"]): Mesh {
     const warming = this.postWarming;
     this.postWarming = null;
-    if (post.julia > 0 || warming === "full") return this.ensurePost("full");
-    if (post.dials > 0 || post.glass > 0 || post.echo > 0 || warming === "cuts") {
-      return this.ensurePost("cuts");
-    }
-    return this.postMesh;
+    const cuts = post.dials > 0 || post.glass > 0 || post.echo > 0;
+    const paper = post.weave > 0 || post.bubbles > 0 || post.strata > 0;
+    if (post.julia > 0 || (cuts && paper)) return this.ensurePost("full");
+    if (warming === "full") return this.ensurePost("full");
+    if (cuts) return this.ensurePost("cuts");
+    if (paper) return this.ensurePost("paper");
+    return warming ? this.ensurePost(warming) : this.postMesh;
   }
 
   private ensureHandover(): Program | null {
@@ -1207,6 +1241,24 @@ export class WebGLBackend implements VizBackend {
     const echoFrom = post.uEchoFrom.value;
     echoFrom[0] = 0.5 + 0.28 * Math.sin(frame.time * 0.061);
     echoFrom[1] = 0.5 + 0.24 * Math.sin(frame.time * 0.083 + 1.3);
+    post.uWeave.value = frame.post.weave;
+    post.uWeaveCount.value = frame.post.weaveCount;
+    post.uWeaveSlide.value = frame.post.weaveSlide;
+    post.uWeaveTint.value = frame.post.weaveTint;
+    post.uWeavePhase.value = frame.phases.weave;
+    post.uBubbles.value = frame.post.bubbles;
+    post.uBubblesScale.value = frame.post.bubblesScale;
+    post.uBubblesHold.value = frame.post.bubblesHold;
+    post.uBubblesFilm.value = frame.post.bubblesFilm;
+    post.uBubblesPhase.value = frame.phases.bubbles;
+    post.uStrata.value = frame.post.strata;
+    post.uStrataHues.value = frame.post.strataHues;
+    post.uStrataTint.value = frame.post.strataTint;
+    post.uStrataPhase.value = frame.phases.strata;
+    const look = post.uStrataLook.value;
+    const parting = frame.post.strata * frame.post.strataDepth;
+    look[0] = (parting * Math.cos(frame.phases.strata)) / this.aspect;
+    look[1] = parting * 0.7 * Math.sin(frame.phases.strata);
     post.uDisperse.value = frame.post.disperse;
     post.uBlur.value = frame.post.blur;
     post.uBlurSpin.value = frame.post.blurSpin;

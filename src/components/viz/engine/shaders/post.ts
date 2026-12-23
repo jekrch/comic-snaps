@@ -31,6 +31,10 @@ export const QUASI_WAVES = 5;
  */
 export const POND_CYCLE = 8;
 
+/** Cells the bubbles rise before their pattern repeats. Shared with the director,
+ *  which wraps the phase here so that nothing is seen to jump. */
+export const BUBBLE_WRAP = 64;
+
 /**
  * Iterations of the Julia orbit.
  *
@@ -54,7 +58,8 @@ export const JULIA_ITERS = 40;
  * The whole chain, fractal included.
  *
  * The Julia branch sits behind POST_NO_FRACTAL, and the dials, the glass and the
- * ink echo behind POST_NO_CUTS. The two fragments at the foot of this file are
+ * ink echo behind POST_NO_CUTS, and the weave, the bubbles and the strata behind
+ * POST_NO_PAPER. The fragments at the foot of this file are
  * the same source with those defined.
  */
 export const POST_FRAGMENT = `#version 300 es
@@ -245,6 +250,23 @@ uniform float uEchoHues;
 uniform float uEchoPhase;
 /** The point the echoes recede to, in frame uv. */
 uniform vec2 uEchoFrom;
+uniform float uWeave;
+uniform float uWeaveCount;
+uniform float uWeaveSlide;
+uniform float uWeaveTint;
+uniform float uWeavePhase;
+uniform float uBubbles;
+uniform float uBubblesScale;
+uniform float uBubblesHold;
+uniform float uBubblesFilm;
+/** Cells risen, wrapped at BUBBLE_WRAP. */
+uniform float uBubblesPhase;
+uniform float uStrata;
+uniform float uStrataHues;
+uniform float uStrataTint;
+uniform float uStrataPhase;
+/** Where the eye has moved to, in frame uv, depth and amount included. */
+uniform vec2 uStrataLook;
 uniform float uDisperse;
 uniform float uBlur;
 uniform float uBlurSpin;
@@ -398,6 +420,11 @@ const float POND_CORE = 1.2;
 const int BLUR_TAPS = 6;
 /** Copies of the ink behind the page. */
 const int ECHO_COPIES = 7;
+/** Depths of bubble, far to near. */
+const int BUBBLE_LAYERS = 3;
+const float BUBBLE_WRAP = ${BUBBLE_WRAP}.0;
+/** Sheets of cut paper the page is separated into. */
+const int STRATA_SHEETS = 6;
 /** Two, not the three this would want on its own. Dispersion re-runs the whole
  *  coordinate chain per channel, so every octave here is paid for three times
  *  over — and the domain warp below supplies far more of the fine structure
@@ -442,10 +469,12 @@ vec2 cdiv(vec2 a, vec2 b) {
  */
 float gSceneLod = 0.0;
 
-/** Ink drawn along the cuts the dials and the glass make, and the stain on the
- *  pane. Found with the geometry, applied once there is a colour to apply to. */
+/** Ink drawn along the cuts the dials and the glass make, and the stain on a
+ *  pane, a ribbon or a bubble. Found with the geometry, applied once there is a colour to apply to. */
 float gSeam = 0.0;
 vec3 gStain = vec3(1.0);
+/** Light lying on the surface of a bubble. */
+vec3 gGlint = vec3(0.0);
 
 /** Value noise. Cheap on purpose — the fBm below calls it twelve times a
  *  pixel, so a gradient noise here would cost more than everything else in the
@@ -798,6 +827,74 @@ vec2 distortFold(vec2 uv) {
     // Brightest channel held at one: glass takes light away and never adds it.
     jewel /= max(max(jewel.r, jewel.g), jewel.b);
     gStain = mix(vec3(1.0), 0.25 + 0.75 * jewel, uGlassTint * uGlass);
+  }
+
+#endif
+
+#ifndef POST_NO_PAPER
+  if (uWeave > 0.0) {
+    vec2 p = toStage(uv) * uWeaveCount;
+    vec2 cell = floor(p);
+    vec2 f = p - cell - 0.5;
+    // A twill: two over, two under, stepping along by one each row, so the
+    // ribbon on top runs long enough to carry some of the drawing.
+    bool upright = mod(cell.x + cell.y, 4.0) < 1.5;
+    vec2 run = upright ? vec2(0.0, 1.0) : vec2(1.0, 0.0);
+    float along = dot(f, run);
+    float across = dot(f, run.yx);
+    vec2 next = cell + run * (along < 0.0 ? -1.0 : 1.0);
+    bool dives = (mod(next.x + next.y, 4.0) < 1.5) != upright;
+    float shade = 0.25 * smoothstep(0.36, 0.5, abs(across));
+    if (dives) shade = max(shade, 0.6 * smoothstep(0.2, 0.5, abs(along)));
+
+    // A wave passes through the ribbons rather than each going its own way, so
+    // neighbours nearly agree and the drawing survives across them. Cubed, so
+    // most of the cloth is in register at any moment.
+    float ribbon = dot(cell, run.yx);
+    float slide = sin(uWeavePhase + ribbon * 0.5 + (upright ? 0.0 : 2.1));
+    uv = mirrorUv(uv + run * slide * slide * slide * uWeaveSlide * uWeave / vec2(uAspect, 1.0));
+
+    vec3 dye = 0.5 + 0.5 * cos(TAU * (ribbon * 0.05 + (upright ? 0.0 : 0.22)) + uWeavePhase + vec3(0.0, 2.0944, 4.1888));
+    dye /= max(max(dye.r, dye.g), dye.b);
+    gStain *= mix(vec3(1.0), 0.25 + 0.75 * dye, uWeaveTint * uWeave) * (1.0 - shade * uWeave);
+  }
+
+  if (uBubbles > 0.0) {
+    vec2 st = toStage(uv);
+    // Far to near, each layer painting over the last.
+    for (int i = 0; i < BUBBLE_LAYERS; i++) {
+      float layer = float(i);
+      float scale = uBubblesScale * (2.6 - 0.8 * layer);
+      vec2 p = st * scale + vec2(layer * 0.37, 0.0);
+      float column = floor(p.x);
+      p.y += hash21(vec2(column, layer + 3.7)) - uBubblesPhase;
+      vec2 id = vec2(column + layer * 19.0, mod(floor(p.y), BUBBLE_WRAP));
+      float h = hash21(id + 5.3);
+      // Some cells are empty, or the rise reads as a grid.
+      if (h < 0.35) continue;
+      float k = hash21(id + 71.9);
+      // Grown from nothing by the amount, and never wider than its own cell.
+      float r = mix(0.24, 0.42, k) * uBubbles;
+      float room = 0.46 - r;
+      vec2 at = vec2(0.5 + room * sin(uTime * 0.23 + h * 40.0), 0.5 + room * (2.0 * fract(h * 17.0) - 1.0));
+      vec2 q = (fract(p) - at) / r;
+      float d2 = dot(q, q);
+      if (d2 >= 1.0) continue;
+
+      // The page whole, small, and bulging as it would in a round of glass.
+      float hold = 0.5 * uBubblesHold * min(1.0, uAspect);
+      vec2 lens = rot(q, 0.25 * sin(uTime * 0.17 + k * TAU)) * mix(0.72, 1.0, d2);
+      uv = mirrorUv(fromStage(lens * hold));
+      gSceneLod = log2(max(1.0, hold * scale / r));
+
+      float rim = smoothstep(0.5, 1.0, d2);
+      vec3 film = 0.5 + 0.5 * cos(TAU * (d2 * 1.6 + q.y * 0.35 + uTime * 0.04 + h) + vec3(0.0, 2.0944, 4.1888));
+      gSeam = 0.0;
+      gStain = mix(vec3(1.0), film, 0.18 * uBubblesFilm) * (1.0 - 0.75 * rim);
+      gGlint = film * rim * 0.85 * uBubblesFilm;
+      vec2 lamp = (q - vec2(-0.42, 0.5)) * vec2(1.0, 1.6);
+      gGlint += 0.7 * (1.0 - smoothstep(0.008, 0.035, dot(lamp, lamp)));
+    }
   }
 #endif
 
@@ -2020,6 +2117,51 @@ void main() {
     col = mix(col, vec3(slow.r, col.g, quick.b), uWake);
   }
 
+#ifndef POST_NO_PAPER
+  if (uStrata > 0.0) {
+    /*
+     * The page separated by tone into sheets, ink nearest and paper furthest,
+     * and looked at from a point that moves. Walked front to back; each sheet is
+     * the page itself seen through its own shift, cut where the tone says.
+     *
+     * The cut is found on a softened copy. Print grain would otherwise be cut
+     * out too, and the sheets would be confetti.
+     */
+    float open = 1.0;
+    vec3 stack = vec3(0.0);
+    for (int i = 0; i < STRATA_SHEETS; i++) {
+      float back = float(i) / float(STRATA_SHEETS - 1);
+      float cut = 0.16 + 0.8 * back;
+      vec2 at = mirrorUv(suvG + uStrataLook * (back - 0.35));
+      float solid = 1.0;
+      if (i < STRATA_SHEETS - 1) {
+        float soft = dot(textureLod(uScene, at, lod + 1.5).rgb, LUMA);
+        solid = 1.0 - smoothstep(cut - 0.03, cut + 0.03, soft);
+      }
+      // Nearly every pixel is one sheet or two, so the rest of a sheet is only
+      // read where some of it shows.
+      if (solid <= 0.0) continue;
+      vec3 sheet = textureLod(uScene, at, lod).rgb;
+      float tone = dot(sheet, LUMA);
+      if (i > 0) {
+        // What the sheet in front throws on this one.
+        float front = cut - 0.8 / float(STRATA_SHEETS - 1);
+        vec2 lamp = at + vec2(-0.008 / uAspect, 0.012) * uStrata;
+        float over = dot(textureLod(uScene, lamp, lod + 2.5).rgb, LUMA);
+        sheet *= 1.0 - 0.6 * uStrata * (1.0 - smoothstep(front - 0.08, front + 0.08, over));
+      }
+      vec3 dye = 0.5 + 0.5 * cos(TAU * back * uStrataHues - uStrataPhase + vec3(0.0, 2.0944, 4.1888));
+      dye /= max(max(dye.r, dye.g), dye.b);
+      sheet = mix(sheet, sheet * (0.2 + 0.8 * dye) + dye * 0.16 * (1.0 - tone), uStrataTint * uStrata);
+      stack += sheet * solid * open;
+      open *= 1.0 - solid;
+      if (open <= 0.0) break;
+    }
+    col = mix(col, stack, smoothstep(0.0, 0.25, uStrata));
+  }
+
+#endif
+
 #ifndef POST_NO_CUTS
   if (uEcho > 0.0) {
     /*
@@ -2046,6 +2188,15 @@ void main() {
   }
 
   if (uDials > 0.0 || uGlass > 0.0) col *= gStain * (1.0 - 0.92 * gSeam);
+#endif
+
+#ifndef POST_NO_PAPER
+  // Skipped where the line above has already done it. Both only run together in
+  // the program that has everything.
+  if (uWeave > 0.0 || uBubbles > 0.0) {
+    if (uDials <= 0.0 && uGlass <= 0.0) col *= gStain * (1.0 - 0.92 * gSeam);
+    col += gGlint;
+  }
 #endif
 
   if (uFeedbackAmount > 0.0) {
@@ -2269,8 +2420,8 @@ void main() {
 `;
 
 /**
- * The chain without the fractal, the dials, the glass or the echo, which is what
- * nearly every frame runs.
+ * The chain without the fractal, the cuts or the paper, which is what nearly every
+ * frame runs.
  *
  * A uniform branch not taken is not free. The compiler allocates registers for
  * the worst path through the program, and the Julia orbit is by far the worst,
@@ -2280,12 +2431,17 @@ void main() {
  */
 export const POST_FRAGMENT_PLAIN = POST_FRAGMENT.replace(
   "#version 300 es\n",
-  "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_CUTS\n"
+  "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_CUTS\n#define POST_NO_PAPER\n"
 );
 
-/** Everything but the fractal: for frames running the dials, the glass or the
- *  echo without it. */
+/** For frames whose only extras are the dials, the glass or the echo. */
 export const POST_FRAGMENT_CUTS = POST_FRAGMENT.replace(
   "#version 300 es\n",
-  "#version 300 es\n#define POST_NO_FRACTAL\n"
+  "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_PAPER\n"
+);
+
+/** For frames whose only extras are the weave, the bubbles or the strata. */
+export const POST_FRAGMENT_PAPER = POST_FRAGMENT.replace(
+  "#version 300 es\n",
+  "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_CUTS\n"
 );
