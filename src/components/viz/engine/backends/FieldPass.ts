@@ -4,6 +4,7 @@ import { FULLSCREEN_VERT } from "../shaders/common";
 import { BLOOM_BLUR_FRAGMENT, BLOOM_THRESHOLD_FRAGMENT } from "../shaders/bloom";
 import { FLOW_FRAGMENT, REACT_FRAGMENT } from "../shaders/fields";
 import type { PostParams } from "../types";
+import { referenceFrames } from "../pacing";
 import { copyTexture, deleteProgram, deleteTarget } from "./gpu";
 
 /**
@@ -57,6 +58,17 @@ const HISTORY_TILE_SCALE = 0.25;
  * gets near this.
  */
 const HISTORY_SPAN = 24 / 60;
+/**
+ * Least time between two captures, real seconds.
+ *
+ * Without it a fast display filled the ring in a fraction of the span: at 144Hz
+ * the slit-scan reached back a sixth of a second where 60Hz reached 0.4, and
+ * paid for more than twice the blits to get there. Set under the 60Hz interval
+ * so ordinary jitter there does not skip a frame.
+ */
+const HISTORY_MIN_GAP = 0.75 / 60;
+/** How far the flow field reads back along itself, in uv, per reference frame. */
+const FLOW_ADVECT = 0.004;
 
 /** Flow and reaction buffer size, relative to the frame. */
 const FIELD_SCALE = 0.25;
@@ -210,9 +222,9 @@ export class FieldPass {
   }
 
   /** Advance every buffer the frame asks for. Call before the post pass. */
-  update(post: PostParams, scene: Texture, flowAngle: number, time: number): void {
+  update(post: PostParams, scene: Texture, flowAngle: number, time: number, dt: number): void {
     if (post.bloom > 0) this.renderBloom(post, scene);
-    if (post.flow > 0) this.renderFlow(post, flowAngle, time);
+    if (post.flow > 0) this.renderFlow(post, flowAngle, time, dt);
     if (post.react > 0) this.renderReact(post, scene);
   }
 
@@ -345,12 +357,14 @@ export class FieldPass {
 
   // --- flow -----------------------------------------------------------------
 
-  private renderFlow(post: PostParams, flowAngle: number, time: number): void {
+  private renderFlow(post: PostParams, flowAngle: number, time: number, dt: number): void {
+    const frames = referenceFrames(dt);
     const pass = (this.flow ??= this.makeFlow());
     const uniforms = pass.program.uniforms;
     uniforms.uPrev.value = pass.targets[pass.read].texture;
     uniforms.uHeading.value = [Math.cos(flowAngle), Math.sin(flowAngle)];
-    uniforms.uDecay.value = Math.min(0.999, Math.max(0, post.flowDecay));
+    uniforms.uDecay.value = Math.pow(Math.min(0.999, Math.max(0, post.flowDecay)), frames);
+    uniforms.uAdvect.value = FLOW_ADVECT * frames;
     uniforms.uScale.value = post.flowScale;
     uniforms.uTime.value = time;
     uniforms.uAspect.value = this.aspect;
@@ -368,6 +382,7 @@ export class FieldPass {
         uPrev: { value: this.blank },
         uHeading: { value: [1, 0] },
         uDecay: { value: 0.97 },
+        uAdvect: { value: FLOW_ADVECT },
         uScale: { value: 2.6 },
         uTime: { value: 0 },
         uAspect: { value: 1 },
@@ -453,6 +468,7 @@ export class FieldPass {
     const gl = this.gl as unknown as WebGL2RenderingContext;
     this.ensureHistory();
     if (!this.historyFbo) return;
+    if (this.filled > 0 && now - this.stamps[this.cursor] < HISTORY_MIN_GAP) return;
 
     this.cursor = (this.cursor + 1) % HISTORY_SLOTS;
     this.filled = Math.min(HISTORY_SLOTS, this.filled + 1);

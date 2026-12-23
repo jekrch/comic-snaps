@@ -1537,6 +1537,10 @@ export interface VizHandover {
 /** Everything a backend needs for one frame. */
 export interface VizFrame {
   time: number;
+  /** Real seconds this frame covers, clamped by the engine. What anything that
+   *  advances once per draw is paced by, so it runs at one speed on every
+   *  display. See `pacing.ts`. */
+  dt: number;
   shards: DrawShard[];
   /**
    * The spatial scene, when one is running. Null is the flat path, and the two

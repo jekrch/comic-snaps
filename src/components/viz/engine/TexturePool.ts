@@ -16,6 +16,14 @@ const MAX_CONCURRENT_DECODES = 2;
  * and the frame that wanted it has already gone on without it.
  */
 const MAX_DECODE_ATTEMPTS = 3;
+/**
+ * Milliseconds before a failed panel is asked for again, by failures so far.
+ *
+ * `request` runs every frame, so with no wait all three attempts went out within
+ * a few frames of each other and a one-second dropout cost the run that panel
+ * for good.
+ */
+const RETRY_DELAY_MS = [1000, 5000];
 
 /**
  * Anisotropic taps on the panel textures, where the device offers them.
@@ -88,7 +96,7 @@ export class TexturePool {
   private readonly queue: Panel[] = [];
   private readonly pinned = new Set<string>();
   /** Failed decodes per panel — see `MAX_DECODE_ATTEMPTS`. */
-  private readonly failures = new Map<string, number>();
+  private readonly failures = new Map<string, { count: number; retryAt: number }>();
   private inflight = 0;
   private clock = 0;
   private disposed = false;
@@ -126,7 +134,10 @@ export class TexturePool {
     if (this.disposed) return;
     if (this.entries.has(panel.id) || this.pending.has(panel.id)) return;
     if (this.staged.has(panel.id)) return;
-    if ((this.failures.get(panel.id) ?? 0) >= MAX_DECODE_ATTEMPTS) return;
+    const failure = this.failures.get(panel.id);
+    if (failure && (failure.count >= MAX_DECODE_ATTEMPTS || performance.now() < failure.retryAt)) {
+      return;
+    }
     if (this.queue.some((p) => p.id === panel.id)) return;
     this.queue.push(panel);
     this.pump();
@@ -189,7 +200,9 @@ export class TexturePool {
         .catch(() => {
           // A panel that will not decode is skipped by every frame that wants
           // it, and asked for a couple more times before being given up on.
-          this.failures.set(panel.id, (this.failures.get(panel.id) ?? 0) + 1);
+          const count = (this.failures.get(panel.id)?.count ?? 0) + 1;
+          const delay = RETRY_DELAY_MS[Math.min(count, RETRY_DELAY_MS.length) - 1];
+          this.failures.set(panel.id, { count, retryAt: performance.now() + delay });
         })
         .finally(() => {
           this.pending.delete(panel.id);

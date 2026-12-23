@@ -830,6 +830,7 @@ export class Director {
       const post = this.safety.apply(this.config.post, dt);
       return {
         time,
+        dt,
         shards: [],
         stage: null,
         handover: this.handover(time),
@@ -848,6 +849,7 @@ export class Director {
       const phases = this.advancePhases(post, clockDt);
       return {
         time,
+        dt,
         shards: [],
         stage: this.stage.update(
           time,
@@ -904,6 +906,7 @@ export class Director {
     const post = this.safety.apply(this.modulatePost(time, clockDt), dt);
     return {
       time,
+      dt,
       // Each layer carries its own id into the pulse, so the stack answers the
       // music as a wave through it rather than as one sheet moving at once.
       shards: this.shards.map((shard) => this.pulse(resolveShard(shard, time), shard.id)),

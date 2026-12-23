@@ -49,6 +49,12 @@ export const POND_CYCLE = 8;
  */
 export const JULIA_ITERS = 40;
 
+/**
+ * The whole chain, fractal included.
+ *
+ * The Julia branch sits behind POST_NO_FRACTAL, and `POST_FRAGMENT_PLAIN` below
+ * is the same source with that defined.
+ */
 export const POST_FRAGMENT = `#version 300 es
 precision highp float;
 
@@ -737,6 +743,7 @@ vec2 distortFold(vec2 uv) {
    * most of the frame — so the full iteration count is only paid where the set
    * actually is.
    */
+#ifndef POST_NO_FRACTAL
   if (uJulia > 0.0) {
     // Three, because the stage is a unit high — half a unit either side of the
     // centre — and a Julia set of this family lives inside about a radius of
@@ -1372,6 +1379,7 @@ vec2 distortFold(vec2 uv) {
       gSceneLod *= 1.0 - plate;
     }
   }
+#endif
 
   return uv;
 }
@@ -1954,7 +1962,10 @@ void main() {
     }
     vec3 prev = texture(uFeedback, clamp(f, 0.0, 1.0)).rgb;
     // max() rather than mix(): trails stay bright instead of greying the frame
-    col = max(col, prev * uFeedbackAmount);
+    // The bias is half a level of an 8-bit buffer. Without it a dim trail rounds
+    // back to the value it had and never finishes fading, and the closer the
+    // per-frame amount is to 1 (a fast display) the brighter it sticks.
+    col = max(col, max(prev * uFeedbackAmount - 0.5 / 255.0, 0.0));
   }
 
   if (uNeon > 0.0) {
@@ -2146,3 +2157,17 @@ void main() {
   fragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
+
+/**
+ * The chain without the fractal, which is what nearly every frame runs.
+ *
+ * A uniform branch not taken is not free. The compiler allocates registers for
+ * the worst path through the program, and the Julia orbit is by far the worst,
+ * so every preset was drawn by a shader sized for an effect that one preset and
+ * an occasional pulse use. Identical output wherever uJulia is 0, so the backend
+ * can move between the two on any frame.
+ */
+export const POST_FRAGMENT_PLAIN = POST_FRAGMENT.replace(
+  "#version 300 es\n",
+  "#version 300 es\n#define POST_NO_FRACTAL\n"
+);

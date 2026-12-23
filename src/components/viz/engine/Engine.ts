@@ -7,6 +7,7 @@ import { WebGLBackend } from "./backends/WebGLBackend";
 import { CssBackend } from "./backends/CssBackend";
 import type { VizBackend, VizFrame } from "./types";
 import { CAST_MAX } from "./cast";
+import { FrameMeter } from "./pacing";
 import type { AudioFrame, AudioReactor } from "./AudioReactor";
 import type { AudioProbe } from "./audioTrace";
 
@@ -162,7 +163,10 @@ export class VizEngine {
   private clock = 0;
   private running = false;
   private disposed = false;
-  private fps = 60;
+  /** Smoothed frame interval, for the debug readout only. */
+  private interval = 1 / 60;
+  /** What the governor decides on: the last window's rate, measured whole. */
+  private readonly meter = new FrameMeter();
   private lastShardCount = 0;
   private castIds: string[] = [];
   private nextFeatureCheck = 0;
@@ -412,6 +416,7 @@ export class VizEngine {
     // a backgrounded tab and a still capture all read as a stalled frame rate.
     this.governorNext = 0;
     this.governorGood = 0;
+    this.meter.reset();
     this.frameHandle = this.view.requestAnimationFrame(this.tick);
   }
 
@@ -445,9 +450,10 @@ export class VizEngine {
     // `dt` stays real: the safety governor's limits are wall-clock limits.
     this.clock += dt * this.timeScale;
 
-    // Smoothed, so the debug readout is legible rather than a strobe.
-    if (raw > 0) this.fps += (1 / raw - this.fps) * 0.08;
-    this.governQuality(seconds);
+    // Smoothed, so the debug readout is legible rather than a strobe. The
+    // interval and not its reciprocal, which over-reads when frames are uneven.
+    if (raw > 0) this.interval += (raw - this.interval) * 0.08;
+    this.governQuality(seconds, raw);
 
     // Pulled here rather than pushed on a timer of its own, so the analysis
     // advances on exactly the frames the composition is drawn on. `dt` and not
@@ -523,20 +529,25 @@ export class VizEngine {
    * minutes is not the device that started it, and a fixed scale chosen for
    * either one is wrong for the other.
    */
-  private governQuality(seconds: number): void {
+  private governQuality(seconds: number, interval: number): void {
     if (!this.backend?.setRenderScale || this.governorPinned) return;
     if (this.governorNext === 0) {
       this.governorNext = seconds + GOVERNOR_GRACE;
       return;
     }
+    // Only the last interval before a decision is measured, so the frames inside
+    // a grace period never reach it.
+    if (seconds > this.governorNext - GOVERNOR_INTERVAL) this.meter.add(interval);
     if (seconds < this.governorNext) return;
     this.governorNext = seconds + GOVERNOR_INTERVAL;
+    const fps = this.meter.take();
+    if (fps === null) return;
 
     const target = this.caps.maxFps > 0 ? this.caps.maxFps : 60;
     const floor = this.caps.minRenderScale;
     const ceiling = this.caps.maxRenderScale;
 
-    if (this.fps < target * GOVERNOR_DROP && this.renderScale > floor) {
+    if (fps < target * GOVERNOR_DROP && this.renderScale > floor) {
       this.governorGood = 0;
       const next = Math.max(floor, this.renderScale - GOVERNOR_STEP_DOWN);
       const failedClimb = seconds - this.lastClimb < GOVERNOR_FAILED_CLIMB;
@@ -545,24 +556,24 @@ export class VizEngine {
         : GOVERNOR_HOLD;
       this.climbCap = next;
       this.climbCapUntil = seconds + this.climbHold;
-      this.setRenderScale(next);
+      this.setRenderScale(next, fps);
       return;
     }
 
     const cap = seconds < this.climbCapUntil ? Math.min(ceiling, this.climbCap) : ceiling;
-    if (this.fps > target * GOVERNOR_RAISE && this.renderScale < cap - 1e-4) {
+    if (fps > target * GOVERNOR_RAISE && this.renderScale < cap - 1e-4) {
       if (++this.governorGood < GOVERNOR_RAISE_SAMPLES) return;
       this.governorGood = 0;
       this.lastClimb = seconds;
-      this.setRenderScale(Math.min(cap, this.renderScale + GOVERNOR_STEP_UP));
+      this.setRenderScale(Math.min(cap, this.renderScale + GOVERNOR_STEP_UP), fps);
       return;
     }
 
     this.governorGood = 0;
   }
 
-  private setRenderScale(scale: number): void {
-    this.log(`res ${(this.renderScale * 100).toFixed(0)}→${(scale * 100).toFixed(0)}% @${this.fps.toFixed(0)}fps`);
+  private setRenderScale(scale: number, fps: number): void {
+    this.log(`res ${(this.renderScale * 100).toFixed(0)}→${(scale * 100).toFixed(0)}% @${fps.toFixed(0)}fps`);
     this.renderScale = scale;
     this.backend?.setRenderScale?.(scale);
     // The step itself reallocates every target, which is a stall — and one that
@@ -651,7 +662,7 @@ export class VizEngine {
   get stats(): EngineStats {
     const backendStats = this.backend?.stats ?? { resident: 0, pending: 0 };
     return {
-      fps: this.fps,
+      fps: 1 / this.interval,
       shards: this.lastShardCount,
       resident: backendStats.resident,
       pending: backendStats.pending,

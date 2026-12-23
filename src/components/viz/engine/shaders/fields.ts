@@ -67,6 +67,8 @@ uniform sampler2D uPrev;
 /** Unit vector, the direction the composition is drifting. */
 uniform vec2 uHeading;
 uniform float uDecay;
+/** Length of the backward step, scaled to how long this frame lasted. */
+uniform float uAdvect;
 uniform float uScale;
 uniform float uTime;
 uniform float uAspect;
@@ -76,7 +78,7 @@ void main() {
   vec2 here = texture(uPrev, vUv).rg * 2.0 - 1.0;
   // Semi-Lagrangian advection: read the field from where this parcel came from.
   // One backward step is what turns a standing push into a smear that travels.
-  vec2 back = clamp(vUv - here * 0.004, 0.0, 1.0);
+  vec2 back = clamp(vUv - here * uAdvect, 0.0, 1.0);
   vec2 prev = texture(uPrev, back).rg * 2.0 - 1.0;
 
   vec2 q = vUv * vec2(uAspect, 1.0) * uScale;

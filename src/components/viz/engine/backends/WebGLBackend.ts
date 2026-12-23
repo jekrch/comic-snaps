@@ -7,7 +7,7 @@ import { TexturePool } from "../TexturePool";
 import { FULLSCREEN_VERT } from "../shaders/common";
 import { HANDOVER_FRAGMENT } from "../shaders/handover";
 import { compositeFragment } from "../shaders/layer";
-import { FOLD_ITERS, POST_FRAGMENT, QUASI_WAVES } from "../shaders/post";
+import { FOLD_ITERS, POST_FRAGMENT, POST_FRAGMENT_PLAIN, QUASI_WAVES } from "../shaders/post";
 import { SpatialPass } from "./SpatialPass";
 import { FieldPass } from "./FieldPass";
 import { copyTexture, deleteProgram, deleteTarget } from "./gpu";
@@ -15,6 +15,7 @@ import type { DeviceCaps } from "../../vizConfig";
 import { juliaFrame } from "../julia";
 import { fillPondUniforms, makePondUniforms } from "../pond";
 import type { PondInput } from "../pond";
+import { referenceFrames, trailStep } from "../pacing";
 
 type Vec2 = [number, number];
 type Vec4 = [number, number, number, number];
@@ -85,8 +86,17 @@ export class WebGLBackend implements VizBackend {
   private readonly pool: TexturePool;
   private readonly compositeProgram: Program;
   private readonly compositeMesh: Mesh;
+  /** The post chain without the fractal: what draws nearly every frame. */
   private readonly postProgram: Program;
   private readonly postMesh: Mesh;
+  /** The whole chain, for frames running the Julia set. Shares `postProgram`'s
+   *  uniforms, so whichever draws reads the same values. */
+  private fractalProgram: Program | null = null;
+  private fractalMesh: Mesh | null = null;
+  /** Draw the next frame with the fractal program whether it needs it or not:
+   *  see `warmFractal`. */
+  private fractalWarming = false;
+  private readonly trail = { amount: 0, scale: 1, rotate: 0 };
   private targets: [RenderTarget, RenderTarget];
   private feedback: Texture;
   /** Which of `targets` the shard path last composited into, so the crossing can
@@ -122,6 +132,7 @@ export class WebGLBackend implements VizBackend {
     () => this.ensureSpatial(),
     () => this.spatial?.warmSurface(),
     () => this.spatial?.warmShell(),
+    () => this.warmFractal(),
   ];
   /** Frames drawn, counted only until the warm queue is empty. */
   private frames = 0;
@@ -238,7 +249,7 @@ export class WebGLBackend implements VizBackend {
 
     this.postProgram = new Program(this.gl, {
       vertex: FULLSCREEN_VERT,
-      fragment: POST_FRAGMENT,
+      fragment: POST_FRAGMENT_PLAIN,
       depthTest: false,
       depthWrite: false,
       uniforms: {
@@ -595,7 +606,7 @@ export class WebGLBackend implements VizBackend {
     // rather than the last one's — the reaction in particular is seeded from the
     // composite, and a frame late would have it chasing a picture that has
     // already moved on.
-    this.fields.update(frame.post, composed, frame.flowAngle, frame.time);
+    this.fields.update(frame.post, composed, frame.flowAngle, frame.time, frame.dt);
     this.renderPost(frame, composed);
     // Last, so a compile that overruns lands after this frame has been handed
     // over rather than in front of it.
@@ -688,6 +699,36 @@ export class WebGLBackend implements VizBackend {
     }
 
     return composed;
+  }
+
+  private ensureFractal(): Mesh {
+    if (!this.fractalMesh) {
+      this.fractalProgram = new Program(this.gl, {
+        vertex: FULLSCREEN_VERT,
+        fragment: POST_FRAGMENT,
+        depthTest: false,
+        depthWrite: false,
+        uniforms: this.postProgram.uniforms,
+      });
+      this.fractalMesh = new Mesh(this.gl, {
+        geometry: this.geometry,
+        program: this.fractalProgram,
+      });
+    }
+    return this.fractalMesh;
+  }
+
+  /**
+   * Build the fractal program and have it draw the next frame.
+   *
+   * Drawn and not only linked, because many drivers put off the real compile
+   * until a program's first draw. The two programs agree wherever the fractal
+   * is off, so the frame it draws is the one that was coming anyway.
+   */
+  private warmFractal(): void {
+    if (this.fractalMesh) return;
+    this.ensureFractal();
+    this.fractalWarming = true;
   }
 
   private ensureHandover(): Program | null {
@@ -917,12 +958,13 @@ export class WebGLBackend implements VizBackend {
     post.uFieldResolution.value = this.fields.fieldResolution;
     post.uAspect.value = this.aspect;
     post.uTime.value = frame.time;
-    post.uFeedbackAmount.value = frame.post.feedbackAmount;
-    post.uFeedbackScale.value = frame.post.feedbackScale;
-    post.uFeedbackRotate.value = frame.post.feedbackRotate;
+    const trail = trailStep(frame.post, referenceFrames(frame.dt), this.trail);
+    post.uFeedbackAmount.value = trail.amount;
+    post.uFeedbackScale.value = trail.scale;
+    post.uFeedbackRotate.value = trail.rotate;
     const feedbackTurn = post.uFeedbackTurn.value;
-    feedbackTurn[0] = Math.cos(frame.post.feedbackRotate);
-    feedbackTurn[1] = Math.sin(frame.post.feedbackRotate);
+    feedbackTurn[0] = Math.cos(trail.rotate);
+    feedbackTurn[1] = Math.sin(trail.rotate);
     post.uFeedbackDroste.value = frame.post.feedbackDroste;
     post.uHalftone.value = frame.post.halftone;
     // Screen frequency derives from the render resolution, not from pixels, so
@@ -1127,7 +1169,12 @@ export class WebGLBackend implements VizBackend {
     post.uPaper.value = frame.post.paper;
 
     // No target: straight to the default framebuffer.
-    this.renderer.render({ scene: this.postMesh, frustumCull: false });
+    const fractal = frame.post.julia > 0 || this.fractalWarming;
+    this.fractalWarming = false;
+    this.renderer.render({
+      scene: fractal ? this.ensureFractal() : this.postMesh,
+      frustumCull: false,
+    });
 
     if (frame.post.feedbackAmount > 0) this.captureFeedback();
     // Both readers of the ring keep it live, and the wake needs it far more
@@ -1260,6 +1307,9 @@ export class WebGLBackend implements VizBackend {
     this.mipped.clear();
     deleteProgram(this.gl, this.compositeProgram);
     deleteProgram(this.gl, this.postProgram);
+    deleteProgram(this.gl, this.fractalProgram);
+    this.fractalProgram = null;
+    this.fractalMesh = null;
     deleteProgram(this.gl, this.handoverProgram);
     this.handoverProgram = null;
     this.handoverMesh = null;
