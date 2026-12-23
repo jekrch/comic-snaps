@@ -1467,6 +1467,48 @@ export interface PostParams {
 
   /** Tone fold: highlights invert, mid-tones peak. */
   solarize: number;
+
+  /**
+   * The frame cut into concentric rings, each turned rigidly and all of them
+   * periodically back in line. Nothing inside a ring is bent or scaled, so what
+   * is on screen is always the panel at its own size. See `dials.ts`.
+   */
+  dials: number;
+  /** Rings from the centre to the corner. Whole numbers. */
+  dialsCount: number;
+  /** Furthest any ring turns, radians. */
+  dialsSwing: number;
+  /** Radians of the shared phase per clock second. The panel is whole every
+   *  pi of it. */
+  dialsRate: number;
+
+  /**
+   * Stained glass: drifting cells with ink leading between them, each showing
+   * the page slid by its own small offset. A translation and nothing else, for
+   * the same reason as the dials.
+   */
+  glass: number;
+  /** Panes down the height of the frame. */
+  glassScale: number;
+  /** Furthest a pane slides, in frame heights. */
+  glassSpread: number;
+  glassTint: number;
+  /** Radians per clock second. Panes run out of step with each other, so some
+   *  are always near register. */
+  glassRate: number;
+
+  /**
+   * The page's ink repeated behind it in colour, receding to a point. Drawn only
+   * where the page is light and under its own ink, so the drawing in front is
+   * untouched.
+   */
+  echo: number;
+  /** How much smaller the furthest copy is. */
+  echoDepth: number;
+  /** Turns of the colour wheel from the nearest copy to the furthest. */
+  echoHues: number;
+  /** Turns of the wheel per clock second. */
+  echoRate: number;
 }
 
 /**
@@ -1485,6 +1527,11 @@ export interface VizPhases {
   mobius: number;
   /** Where the relief's light has orbited to, radians. */
   relief: number;
+  /** The dials' shared phase and the glass panes', radians. */
+  dials: number;
+  glass: number;
+  /** Turns of the colour wheel the ink echo has travelled, 0..1. */
+  echo: number;
   /** How far the pond's rings have travelled, in cycles. Wrapped against
    *  POND_CYCLE — the sine takes whole cycles, and so does the packet age the
    *  burst reading is built on, so only a multiple of both may be discarded. */

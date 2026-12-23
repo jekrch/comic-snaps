@@ -124,6 +124,10 @@ const PINNED_PATHS: readonly string[] = [
   // The stretches where the decoration stands down. Appended, on the rule this
   // list states at the top: only the end of it is free.
   "clearing", "clearingInterval",
+  // The dials, the stained glass and the ink echo.
+  "post.dials", "post.dialsCount", "post.dialsSwing", "post.dialsRate",
+  "post.glass", "post.glassScale", "post.glassSpread", "post.glassTint", "post.glassRate",
+  "post.echo", "post.echoDepth", "post.echoHues", "post.echoRate",
 ];
 
 /**

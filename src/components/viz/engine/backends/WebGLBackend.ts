@@ -7,7 +7,7 @@ import { TexturePool } from "../TexturePool";
 import { FULLSCREEN_VERT } from "../shaders/common";
 import { HANDOVER_FRAGMENT } from "../shaders/handover";
 import { compositeFragment } from "../shaders/layer";
-import { FOLD_ITERS, POST_FRAGMENT, POST_FRAGMENT_PLAIN, QUASI_WAVES } from "../shaders/post";
+import { FOLD_ITERS, POST_FRAGMENT, POST_FRAGMENT_CUTS, POST_FRAGMENT_PLAIN, QUASI_WAVES } from "../shaders/post";
 import { SpatialPass } from "./SpatialPass";
 import { FieldPass } from "./FieldPass";
 import { copyTexture, deleteProgram, deleteTarget } from "./gpu";
@@ -16,8 +16,11 @@ import { juliaFrame } from "../julia";
 import { fillPondUniforms, makePondUniforms } from "../pond";
 import type { PondInput } from "../pond";
 import { referenceFrames, trailStep } from "../pacing";
+import { DIALS_MAX, fillDials } from "../dials";
 
 type Vec2 = [number, number];
+/** The post programs past the plain one: see `POST_FRAGMENT`. */
+type PostVariant = "cuts" | "full";
 type Vec4 = [number, number, number, number];
 
 const TAU = Math.PI * 2;
@@ -86,16 +89,15 @@ export class WebGLBackend implements VizBackend {
   private readonly pool: TexturePool;
   private readonly compositeProgram: Program;
   private readonly compositeMesh: Mesh;
-  /** The post chain without the fractal: what draws nearly every frame. */
+  /** The post chain without its heaviest effects: what draws nearly every frame. */
   private readonly postProgram: Program;
   private readonly postMesh: Mesh;
-  /** The whole chain, for frames running the Julia set. Shares `postProgram`'s
-   *  uniforms, so whichever draws reads the same values. */
-  private fractalProgram: Program | null = null;
-  private fractalMesh: Mesh | null = null;
-  /** Draw the next frame with the fractal program whether it needs it or not:
-   *  see `warmFractal`. */
-  private fractalWarming = false;
+  /** The programs that carry the rest, built on first use. They share
+   *  `postProgram`'s uniforms, so whichever draws reads the same values. */
+  private readonly postVariants: Partial<Record<PostVariant, Mesh>> = {};
+  /** Draw the next frame with this program whether it needs it or not: see
+   *  `warmPost`. */
+  private postWarming: PostVariant | null = null;
   private readonly trail = { amount: 0, scale: 1, rotate: 0 };
   private targets: [RenderTarget, RenderTarget];
   private feedback: Texture;
@@ -132,7 +134,8 @@ export class WebGLBackend implements VizBackend {
     () => this.ensureSpatial(),
     () => this.spatial?.warmSurface(),
     () => this.spatial?.warmShell(),
-    () => this.warmFractal(),
+    () => this.warmPost("cuts"),
+    () => this.warmPost("full"),
   ];
   /** Frames drawn, counted only until the warm queue is empty. */
   private frames = 0;
@@ -380,6 +383,19 @@ export class WebGLBackend implements VizBackend {
         uSheen: { value: 0 },
         uSheenBands: { value: 3.5 },
         uSheenDrift: { value: 0.02 },
+        uDials: { value: 0 },
+        uDialsCount: { value: 5 },
+        uDialTurn: { value: new Array<number>(DIALS_MAX).fill(0) },
+        uGlass: { value: 0 },
+        uGlassScale: { value: 3 },
+        uGlassSpread: { value: 0.09 },
+        uGlassTint: { value: 0.5 },
+        uGlassPhase: { value: 0 },
+        uEcho: { value: 0 },
+        uEchoDepth: { value: 0.3 },
+        uEchoHues: { value: 0.8 },
+        uEchoPhase: { value: 0 },
+        uEchoFrom: { value: [0.5, 0.5] },
         uDisperse: { value: 0 },
         uBlur: { value: 0 },
         uBlurSpin: { value: 0 },
@@ -767,34 +783,43 @@ export class WebGLBackend implements VizBackend {
     return composed;
   }
 
-  private ensureFractal(): Mesh {
-    if (!this.fractalMesh) {
-      this.fractalProgram = new Program(this.gl, {
-        vertex: FULLSCREEN_VERT,
-        fragment: POST_FRAGMENT,
-        depthTest: false,
-        depthWrite: false,
-        uniforms: this.postProgram.uniforms,
-      });
-      this.fractalMesh = new Mesh(this.gl, {
-        geometry: this.geometry,
-        program: this.fractalProgram,
-      });
-    }
-    return this.fractalMesh;
+  private ensurePost(kind: PostVariant): Mesh {
+    const built = this.postVariants[kind];
+    if (built) return built;
+    const program = new Program(this.gl, {
+      vertex: FULLSCREEN_VERT,
+      fragment: kind === "full" ? POST_FRAGMENT : POST_FRAGMENT_CUTS,
+      depthTest: false,
+      depthWrite: false,
+      uniforms: this.postProgram.uniforms,
+    });
+    const mesh = new Mesh(this.gl, { geometry: this.geometry, program });
+    this.postVariants[kind] = mesh;
+    return mesh;
   }
 
   /**
-   * Build the fractal program and have it draw the next frame.
+   * Build a post program and have it draw the next frame.
    *
    * Drawn and not only linked, because many drivers put off the real compile
-   * until a program's first draw. The two programs agree wherever the fractal
-   * is off, so the frame it draws is the one that was coming anyway.
+   * until a program's first draw. The programs agree wherever the effects they
+   * differ by are off, so the frame it draws is the one that was coming anyway.
    */
-  private warmFractal(): void {
-    if (this.fractalMesh) return;
-    this.ensureFractal();
-    this.fractalWarming = true;
+  private warmPost(kind: PostVariant): void {
+    if (this.postVariants[kind]) return;
+    this.ensurePost(kind);
+    this.postWarming = kind;
+  }
+
+  /** The smallest program that has everything this frame asks for. */
+  private postMeshFor(post: VizFrame["post"]): Mesh {
+    const warming = this.postWarming;
+    this.postWarming = null;
+    if (post.julia > 0 || warming === "full") return this.ensurePost("full");
+    if (post.dials > 0 || post.glass > 0 || post.echo > 0 || warming === "cuts") {
+      return this.ensurePost("cuts");
+    }
+    return this.postMesh;
   }
 
   private ensureHandover(): Program | null {
@@ -1163,6 +1188,25 @@ export class WebGLBackend implements VizBackend {
     post.uTurbulence.value = frame.post.turbulence;
     post.uTurbulenceScale.value = frame.post.turbulenceScale;
     post.uTurbulenceSpeed.value = frame.post.turbulenceSpeed;
+    post.uDials.value = frame.post.dials;
+    post.uDialsCount.value = Math.min(DIALS_MAX, Math.max(2, Math.round(frame.post.dialsCount)));
+    if (frame.post.dials > 0) {
+      const { dials, dialsSwing } = frame.post;
+      fillDials(post.uDialTurn.value, dials, dialsSwing, frame.phases.dials);
+    }
+    post.uGlass.value = frame.post.glass;
+    post.uGlassScale.value = frame.post.glassScale;
+    post.uGlassSpread.value = frame.post.glassSpread;
+    post.uGlassTint.value = frame.post.glassTint;
+    post.uGlassPhase.value = frame.phases.glass;
+    post.uEcho.value = frame.post.echo;
+    post.uEchoDepth.value = frame.post.echoDepth;
+    post.uEchoHues.value = frame.post.echoHues;
+    post.uEchoPhase.value = frame.phases.echo;
+    // Wanders at two rates that never agree, so the depth keeps changing side.
+    const echoFrom = post.uEchoFrom.value;
+    echoFrom[0] = 0.5 + 0.28 * Math.sin(frame.time * 0.061);
+    echoFrom[1] = 0.5 + 0.24 * Math.sin(frame.time * 0.083 + 1.3);
     post.uDisperse.value = frame.post.disperse;
     post.uBlur.value = frame.post.blur;
     post.uBlurSpin.value = frame.post.blurSpin;
@@ -1235,10 +1279,8 @@ export class WebGLBackend implements VizBackend {
     post.uPaper.value = frame.post.paper;
 
     // Straight to the canvas at the ceiling, or into `output` under it.
-    const fractal = frame.post.julia > 0 || this.fractalWarming;
-    this.fractalWarming = false;
     this.renderer.render({
-      scene: fractal ? this.ensureFractal() : this.postMesh,
+      scene: this.postMeshFor(frame.post),
       target: this.output ?? undefined,
       frustumCull: false,
     });
@@ -1382,9 +1424,7 @@ export class WebGLBackend implements VizBackend {
     this.mipped.clear();
     deleteProgram(this.gl, this.compositeProgram);
     deleteProgram(this.gl, this.postProgram);
-    deleteProgram(this.gl, this.fractalProgram);
-    this.fractalProgram = null;
-    this.fractalMesh = null;
+    for (const mesh of Object.values(this.postVariants)) deleteProgram(this.gl, mesh.program);
     deleteProgram(this.gl, this.handoverProgram);
     this.handoverProgram = null;
     this.handoverMesh = null;

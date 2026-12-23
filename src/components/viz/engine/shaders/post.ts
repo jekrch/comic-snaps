@@ -1,5 +1,6 @@
 import { JULIA_WRAP } from "../julia";
 import { POND_MAX } from "../pond";
+import { DIALS_MAX } from "../dials";
 
 /**
  * The post chain. One shader, every effect gated by its own amount uniform,
@@ -52,8 +53,9 @@ export const JULIA_ITERS = 40;
 /**
  * The whole chain, fractal included.
  *
- * The Julia branch sits behind POST_NO_FRACTAL, and `POST_FRAGMENT_PLAIN` below
- * is the same source with that defined.
+ * The Julia branch sits behind POST_NO_FRACTAL, and the dials, the glass and the
+ * ink echo behind POST_NO_CUTS. The two fragments at the foot of this file are
+ * the same source with those defined.
  */
 export const POST_FRAGMENT = `#version 300 es
 precision highp float;
@@ -228,6 +230,21 @@ uniform float uNeonWidth;
 uniform float uSheen;
 uniform float uSheenBands;
 uniform float uSheenDrift;
+uniform float uDials;
+uniform float uDialsCount;
+/** Each ring's angle, innermost first, amount included. From dials.ts. */
+uniform float uDialTurn[${DIALS_MAX}];
+uniform float uGlass;
+uniform float uGlassScale;
+uniform float uGlassSpread;
+uniform float uGlassTint;
+uniform float uGlassPhase;
+uniform float uEcho;
+uniform float uEchoDepth;
+uniform float uEchoHues;
+uniform float uEchoPhase;
+/** The point the echoes recede to, in frame uv. */
+uniform vec2 uEchoFrom;
 uniform float uDisperse;
 uniform float uBlur;
 uniform float uBlurSpin;
@@ -379,6 +396,8 @@ const float POND_SHARP = 14.0;
  */
 const float POND_CORE = 1.2;
 const int BLUR_TAPS = 6;
+/** Copies of the ink behind the page. */
+const int ECHO_COPIES = 7;
 /** Two, not the three this would want on its own. Dispersion re-runs the whole
  *  coordinate chain per channel, so every octave here is paid for three times
  *  over — and the domain warp below supplies far more of the fine structure
@@ -422,6 +441,11 @@ vec2 cdiv(vec2 a, vec2 b) {
  * the iteration is already carrying it.
  */
 float gSceneLod = 0.0;
+
+/** Ink drawn along the cuts the dials and the glass make, and the stain on the
+ *  pane. Found with the geometry, applied once there is a colour to apply to. */
+float gSeam = 0.0;
+vec3 gStain = vec3(1.0);
 
 /** Value noise. Cheap on purpose — the fBm below calls it twelve times a
  *  pixel, so a gradient noise here would cost more than everything else in the
@@ -723,6 +747,59 @@ vec2 distortFold(vec2 uv) {
   // Tiling is a scale, not a blend: one copy at 0 is the identity, so the grid
   // grows continuously out of an undisturbed frame rather than cutting in.
   if (uTile > 0.0) uv = mirrorUv((uv - 0.5) * (1.0 + uTile * 3.0) + 0.5);
+
+#ifndef POST_NO_CUTS
+  if (uDials > 0.0) {
+    vec2 d = toStage(uv);
+    float width = 0.5 * length(vec2(uAspect, 1.0)) / uDialsCount;
+    float q = length(d) / width;
+    int ring = int(min(q, uDialsCount - 0.5));
+    float f = q - float(ring);
+    int beside = clamp(ring + (f < 0.5 ? -1 : 1), 0, int(uDialsCount) - 1);
+    // The cut is only inked while the two sides of it disagree, so a panel that
+    // has come back together has no lines through it.
+    float slip = smoothstep(0.0, 0.08, abs(uDialTurn[ring] - uDialTurn[beside]));
+    gSeam = slip * (1.0 - smoothstep(0.0025, 0.005, min(f, abs(1.0 - f)) * width));
+    uv = mirrorUv(fromStage(rot(d, uDialTurn[ring])));
+  }
+
+  if (uGlass > 0.0) {
+    vec2 p = toStage(uv) * uGlassScale;
+    vec2 cell = floor(p);
+    vec2 inCell = p - cell;
+    // The nearest two sites: the first is the pane, and the line half way
+    // between them is where its leading runs.
+    vec2 near1 = vec2(9.0);
+    vec2 near2 = vec2(9.0);
+    vec2 id = vec2(0.0);
+    for (int y = -1; y <= 1; y++) {
+      for (int x = -1; x <= 1; x++) {
+        vec2 g = vec2(float(x), float(y));
+        vec2 h = vec2(hash21(cell + g + 11.7), hash21(cell + g + 53.1));
+        vec2 to = g + 0.5 + 0.34 * sin(uTime * 0.05 + TAU * h) - inCell;
+        if (dot(to, to) < dot(near1, near1)) {
+          near2 = near1;
+          near1 = to;
+          id = h;
+        } else if (dot(to, to) < dot(near2, near2)) {
+          near2 = to;
+        }
+      }
+    }
+    float toLead = dot(0.5 * (near1 + near2), normalize(near2 - near1)) / uGlassScale;
+    gSeam = max(gSeam, uGlass * (1.0 - smoothstep(0.004, 0.0075, toLead)));
+
+    float slide = sin(uGlassPhase + id.x * TAU);
+    vec2 heading = vec2(cos(id.y * TAU), sin(id.y * TAU));
+    // Cubed, so a pane spends most of its time near where it belongs.
+    uv = mirrorUv(uv + heading * slide * slide * slide * uGlassSpread * uGlass / vec2(uAspect, 1.0));
+
+    vec3 jewel = 0.5 + 0.5 * cos(TAU * (id.x + id.y) + vec3(0.0, 2.0944, 4.1888));
+    // Brightest channel held at one: glass takes light away and never adds it.
+    jewel /= max(max(jewel.r, jewel.g), jewel.b);
+    gStain = mix(vec3(1.0), 0.25 + 0.75 * jewel, uGlassTint * uGlass);
+  }
+#endif
 
   /*
    * The Julia set, read by orbit trap. Last of the geometric maps, and the only
@@ -1943,6 +2020,34 @@ void main() {
     col = mix(col, vec3(slow.r, col.g, quick.b), uWake);
   }
 
+#ifndef POST_NO_CUTS
+  if (uEcho > 0.0) {
+    /*
+     * The ink again, in colour, receding behind the page. Walked nearest copy
+     * first, each one hiding what is behind it, so the stack has a front and a
+     * back. Weighted to the light parts of the page, which is where there is
+     * nothing drawn for it to get in the way of.
+     */
+    float open = 1.0;
+    vec3 stack = vec3(0.0);
+    for (int i = 1; i <= ECHO_COPIES; i++) {
+      float back = float(i) / float(ECHO_COPIES);
+      vec2 at = uEchoFrom + (suvG - uEchoFrom) * (1.0 + uEchoDepth * back);
+      // Past the edge of the page there is no ink.
+      vec2 inside = step(vec2(0.0), at) * step(at, vec2(1.0));
+      float tone = dot(textureLod(uScene, at, lod).rgb, LUMA);
+      float ink = (1.0 - smoothstep(0.12, 0.36, tone)) * inside.x * inside.y;
+      vec3 hue = 0.5 + 0.5 * cos(TAU * (back * uEchoHues - uEchoPhase) + vec3(0.0, 2.0944, 4.1888));
+      stack += hue * (1.0 - 0.35 * back) * ink * open;
+      open *= 1.0 - ink;
+    }
+    float room = smoothstep(0.22, 0.6, dot(col, LUMA));
+    col = mix(col, stack + col * open, uEcho * room);
+  }
+
+  if (uDials > 0.0 || uGlass > 0.0) col *= gStain * (1.0 - 0.92 * gSeam);
+#endif
+
   if (uFeedbackAmount > 0.0) {
     float ca = uFeedbackTurn.x;
     float sa = uFeedbackTurn.y;
@@ -2164,15 +2269,23 @@ void main() {
 `;
 
 /**
- * The chain without the fractal, which is what nearly every frame runs.
+ * The chain without the fractal, the dials, the glass or the echo, which is what
+ * nearly every frame runs.
  *
  * A uniform branch not taken is not free. The compiler allocates registers for
  * the worst path through the program, and the Julia orbit is by far the worst,
  * so every preset was drawn by a shader sized for an effect that one preset and
- * an occasional pulse use. Identical output wherever uJulia is 0, so the backend
- * can move between the two on any frame.
+ * an occasional pulse use. Identical output wherever those effects are at 0, so
+ * the backend can move between programs on any frame.
  */
 export const POST_FRAGMENT_PLAIN = POST_FRAGMENT.replace(
+  "#version 300 es\n",
+  "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_CUTS\n"
+);
+
+/** Everything but the fractal: for frames running the dials, the glass or the
+ *  echo without it. */
+export const POST_FRAGMENT_CUTS = POST_FRAGMENT.replace(
   "#version 300 es\n",
   "#version 300 es\n#define POST_NO_FRACTAL\n"
 );

@@ -1200,6 +1200,57 @@ const EFFECTS: PsychEffect[] = [
     },
   },
   {
+    // Rings turning against each other and falling back into line. Exclusive
+    // with the glass: two cuttings of one page is a page nobody can read.
+    id: "dials",
+    family: "geometric",
+    weight: 0.55,
+    ramp: 2,
+    exclusive: "cut",
+    partners: ["wake", "disperse"],
+    init: (rng) => [rng.pick([3, 4, 5, 6]), rng.range(0.4, 1.3), rng.range(0.1, 0.2)],
+    apply: (post, k, _time, [count, swing, rate]) => {
+      if (k <= post.dials) return;
+      // The count is whole, so only claimed while there is nothing on screen to
+      // be seen changing. Same rule as the kaleidoscope's wedges.
+      if (post.dials <= 0) post.dialsCount = count;
+      post.dials = k;
+      post.dialsSwing = swing;
+      post.dialsRate = rate;
+    },
+  },
+  {
+    id: "glass",
+    family: "geometric",
+    weight: 0.5,
+    ramp: 2,
+    exclusive: "cut",
+    partners: ["caustics", "sheen"],
+    init: (rng) => [rng.range(2, 4), rng.range(0.04, 0.12), rng.range(0.3, 0.7)],
+    apply: (post, k, _time, [scale, spread, tint]) => {
+      if (k <= post.glass) return;
+      if (post.glass <= 0) post.glassScale = scale;
+      post.glass = k;
+      post.glassSpread = spread;
+      post.glassTint = tint;
+    },
+  },
+  {
+    id: "echo",
+    family: "colour",
+    weight: 0.6,
+    ramp: 1.5,
+    partners: ["bloom", "melt"],
+    init: (rng) => [rng.range(0.15, 0.45), rng.range(0.5, 1.2), rng.range(0.02, 0.06)],
+    apply: (post, k, _time, [depth, hues, rate]) => {
+      if (k <= post.echo) return;
+      post.echo = k;
+      post.echoDepth = depth;
+      post.echoHues = hues;
+      post.echoRate = rate;
+    },
+  },
+  {
     id: "hue-sweep",
     family: "colour",
     weight: 0.9,

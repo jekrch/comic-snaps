@@ -221,6 +221,8 @@ const CLEARED_MAPS: readonly (keyof PostParams)[] = [
   "mobius",
   "julia",
   "deck",
+  "dials",
+  "glass",
 ];
 
 /** Hermite ramp between two edges, the shader's own. */
@@ -262,6 +264,10 @@ function openingPhases(rng: Rng): VizPhases {
     mobius: rng.range(0, TAU),
     // Where the light stands when the run opens.
     relief: rng.range(0, TAU),
+    // Whole. The run opens on the panel and takes it apart from there.
+    dials: 0,
+    glass: 0,
+    echo: 0,
     // Cycles of ring travel, and a whole POND_CYCLE of them is the round trip
     // the wrap is taken against.
     pond: rng.range(0, POND_CYCLE),
@@ -1145,6 +1151,9 @@ export class Director {
     // and a rate the drift is moving bends the circulation instead of jumping it.
     this.phases.mobius += post.mobiusRate * clockDt;
     this.phases.relief += post.reliefRate * clockDt;
+    this.phases.dials = (this.phases.dials + post.dialsRate * clockDt) % TAU;
+    this.phases.glass = (this.phases.glass + post.glassRate * clockDt) % TAU;
+    this.phases.echo = (this.phases.echo + post.echoRate * clockDt) % 1;
     /*
      * The pond's rings, wrapped — and unusually, wrapped against something
      * other than one.
@@ -1650,6 +1659,8 @@ export class Director {
     post.tunnelSpin = this.tempo.rate(post.tunnelSpin);
     post.foldSpin = this.tempo.rate(post.foldSpin);
     post.juliaSpin = this.tempo.rate(post.juliaSpin);
+    post.dialsRate = this.tempo.rate(post.dialsRate);
+    post.glassRate = this.tempo.rate(post.glassRate);
   }
 
   private lfo(time: number, index: number): number {
