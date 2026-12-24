@@ -1751,9 +1751,11 @@ export function shardEnd(shard: Shard): number {
   return Math.min(natural, shard.retiredAt + shard.opacityCurve.fadeOut);
 }
 
-export function resolveShard(shard: Shard, time: number): DrawShard {
+/** `lead` is how far the music has carried the drift ahead of the clock. It
+ *  moves where a shard is along its path and never when it comes and goes. */
+export function resolveShard(shard: Shard, time: number, lead = 0): DrawShard {
   const age = time - shard.bornAt;
-  const raw = Math.min(1, Math.max(0, age / shard.lifetime));
+  const raw = Math.min(1, Math.max(0, (age + lead) / shard.lifetime));
   const t = (shard.ease ?? IDENTITY)(raw);
 
   return {

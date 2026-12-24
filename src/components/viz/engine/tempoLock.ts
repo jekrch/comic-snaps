@@ -114,7 +114,9 @@ function coefficient(dt: number, tau: number): number {
  * against music that did not, and the durations must follow the piece.
  */
 export class TempoLock {
-  /** Clock seconds to the bar. Zero until a lock has been held. */
+  /** Real seconds to the bar. Zero until a lock has been held. */
+  private heard = 0;
+  /** The same bar in clock seconds, at the speed the piece is running at now. */
   private bar = 0;
   /** How far the snap is applied, 0..1. */
   private engaged = 0;
@@ -149,13 +151,11 @@ export class TempoLock {
       frame.bpm > 0;
 
     if (live) {
-      // Real seconds per beat into clock seconds per bar. A run at 2× speed
-      // covers a bar of music in half a bar of clock, so the durations that
-      // should match it are half as long.
-      const wanted = ((60 / frame.bpm) * BEATS_PER_BAR) / Math.max(0.05, timeScale);
+      const wanted = (60 / frame.bpm) * BEATS_PER_BAR;
       // Followed rather than taken, so a tempo estimate that wobbles by a BPM
       // does not retune every duration in the engine several times a second.
-      this.bar = this.bar > 0 ? this.bar + (wanted - this.bar) * coefficient(dt, ENGAGE_TAU) : wanted;
+      this.heard =
+        this.heard > 0 ? this.heard + (wanted - this.heard) * coefficient(dt, ENGAGE_TAU) : wanted;
       /*
        * Taken from the reactor rather than integrated here, and that is the same
        * decision `AudioBinding` makes about `barPhase` for the same reason: only
@@ -166,7 +166,7 @@ export class TempoLock {
        * quantises against it never sees the correction as a skipped boundary.
        */
       this.position = frame.barCount + frame.barPhase;
-    } else if (this.bar > 0) {
+    } else if (this.heard > 0) {
       /*
        * Free-run through the six seconds `engaged` takes to fade, rather than
        * holding the last position the reactor gave.
@@ -177,10 +177,12 @@ export class TempoLock {
        * back. Free-running is what the reactor's own grid does between onsets and
        * for the same reason: a bar with nothing in it is still a bar.
        */
-      // `this.bar` is already a clock duration, so the real `dt` has to become
-      // one too before the two can be divided.
-      this.position += (dt * Math.max(0.05, timeScale)) / this.bar;
+      this.position += dt / this.heard;
     }
+    // At 2x the clock covers two seconds for every one of music, so a bar is
+    // twice as many clock seconds. Taken outside the smoothing above, so moving
+    // the speed control does not put the grid out while the average catches up.
+    this.bar = this.heard * Math.max(0.05, timeScale);
     this.engaged += ((live ? 1 : 0) - this.engaged) * coefficient(dt, ENGAGE_TAU);
   }
 
@@ -283,6 +285,7 @@ export class TempoLock {
   }
 
   reset(): void {
+    this.heard = 0;
     this.bar = 0;
     this.engaged = 0;
     this.position = 0;

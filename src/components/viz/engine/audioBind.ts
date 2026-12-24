@@ -83,6 +83,17 @@ const SPIN_PRESENCE = 0.3;
 const PACE_BASS = 1.2;
 const PACE_PRESENCE = 0.25;
 
+/**
+ * How much faster and slower the bass makes the composition's own drift: the
+ * layers' pans and zooms and every distortion that runs on the plain clock.
+ * Around its usual rate and not on top of it, so a loud track is not simply a
+ * faster one, and never to a standstill.
+ */
+const SWAY_BASS = 3;
+const USUAL_TAU = 4;
+const SWAY_SLOWEST = -0.65;
+const SWAY_FASTEST = 1.4;
+
 /** The flat composition's own camera: a slow wandering path around the centre,
  *  in radians of it per second, idling and with the bass up. */
 const GLIDE_IDLE = 0.16;
@@ -117,6 +128,14 @@ export const HUE_PER_BAR = 0.005;
  */
 export const HUE_RANGE = 0.1;
 const BLOOM_DEPTH = 0.5;
+/** The whole frame's brightness, which is the one that always shows: most
+ *  presets run no bloom to deepen. Taken around its own last few seconds, so
+ *  drums are seen and the picture is no brighter for being played to. A strong
+ *  hit is about a twentieth, half of what counts as a flash, and it passes the
+ *  governor's exposure limit after the limiter on `luma`. The bounds below,
+ *  up by one and down by half of it, keep every swing under that line. */
+const EXPOSURE_DEPTH = 0.4;
+const EXPOSURE_MOST = 0.06;
 const VIGNETTE_DEPTH = 0.08;
 const TRAIL_DEPTH = 0.3;
 
@@ -182,11 +201,13 @@ export interface AudioChannels {
 
 export class AudioBinding {
   private bass = 0;
+  private bassUsual = 0;
   private middle = 0;
   private treble = 0;
   private presence = 0;
   private tide = 0;
   private luma = 0;
+  private lumaUsual = 0;
   private readonly kick = new Drum();
   private readonly snare = new Drum();
 
@@ -300,6 +321,12 @@ export class AudioBinding {
     return 1 + SPIN_PRESENCE * this.presence + SPIN_MIDDLE * this.middle;
   }
 
+  /** How far the drift's rate is from its own just now, as a share of it. */
+  get sway(): number {
+    const wanted = SWAY_BASS * (this.bass - this.bassUsual);
+    return Math.min(SWAY_FASTEST, Math.max(SWAY_SLOWEST, wanted));
+  }
+
   /** Gain on every rate the effects turn and travel at. All of those are
    *  integrated, so a gain on one bends a motion and cannot jump it. */
   get pace(): number {
@@ -335,6 +362,7 @@ export class AudioBinding {
       this.treble > 0.001 ||
       this.tide > 0.001 ||
       this.luma > 0.001 ||
+      this.lumaUsual > 0.001 ||
       this.accent > 0.001 ||
       this.kick.value > 0.001 ||
       this.snare.value > 0.001
@@ -379,6 +407,7 @@ export class AudioBinding {
       ),
       dt
     );
+    this.lumaUsual += (this.luma - this.lumaUsual) * coefficient(dt, USUAL_TAU);
     this.handover += (this.presence - this.handover) * coefficient(dt, HANDOVER_TAU);
   }
 
@@ -389,6 +418,7 @@ export class AudioBinding {
     const drive = (value: number, ratio: number) =>
       follow(value, live ? clamp01(excess(ratio) * travel) : 0, dt, rise, fall);
     this.bass = drive(this.bass, live?.bass ?? 1);
+    this.bassUsual += (this.bass - this.bassUsual) * coefficient(dt, USUAL_TAU);
     this.middle = drive(this.middle, live?.middle ?? 1);
     this.treble = drive(this.treble, live?.treble ?? 1);
 
@@ -515,6 +545,8 @@ export class AudioBinding {
     post.feedbackAmount *= 1 + TRAIL_DEPTH * this.presence;
 
     // Light and colour.
+    const lit = EXPOSURE_DEPTH * (this.luma - this.lumaUsual);
+    post.exposure *= 1 + Math.max(-EXPOSURE_MOST / 2, Math.min(EXPOSURE_MOST, lit));
     post.bloom *= 1 + BLOOM_DEPTH * this.luma;
     post.vignette += VIGNETTE_DEPTH * this.luma;
     post.hueShift += this.hue + HUE_TIDE * this.tide;
@@ -550,11 +582,13 @@ export class AudioBinding {
 
   reset(): void {
     this.bass = 0;
+    this.bassUsual = 0;
     this.middle = 0;
     this.treble = 0;
     this.presence = 0;
     this.tide = 0;
     this.luma = 0;
+    this.lumaUsual = 0;
     this.kick.reset();
     this.snare.reset();
     this.sharp = 1;

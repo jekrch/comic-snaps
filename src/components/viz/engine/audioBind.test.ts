@@ -106,4 +106,37 @@ describe("AudioBinding", () => {
     step({});
     expect(binding.section).toBe(0);
   });
+
+  it("shows a drum in a preset with no bloom, without flashing", () => {
+    const { binding, step } = rig();
+    for (let i = 0; i < 900; i++) step(kick(i));
+    const seen: number[] = [];
+    for (let i = 0; i < 60; i++) {
+      step(kick(i));
+      const post = { ...DEFAULT_POST, bloom: 0 };
+      binding.applyPost(post);
+      seen.push(post.exposure);
+    }
+    const swing = Math.max(...seen) / Math.min(...seen) - 1;
+    expect(swing).toBeGreaterThan(0.02);
+    // The accepted line for a flash is a tenth.
+    expect(swing).toBeLessThan(0.1);
+  });
+
+  it("hurries and slows the drift with the bass, never stopping or reversing it", () => {
+    const { binding, step } = rig();
+    let most = 0;
+    let least = 0;
+    let sum = 0;
+    for (let i = 0; i < 3600; i++) {
+      step(i % 480 < 240 ? kick(i) : {});
+      most = Math.max(most, binding.sway);
+      least = Math.min(least, binding.sway);
+      sum += binding.sway;
+    }
+    expect(most).toBeGreaterThan(0.4);
+    expect(least).toBeLessThan(-0.1);
+    expect(least).toBeGreaterThan(-1);
+    expect(Math.abs(sum / 3600)).toBeLessThan(0.15);
+  });
 });

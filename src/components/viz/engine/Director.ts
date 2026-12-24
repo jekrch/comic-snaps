@@ -120,6 +120,9 @@ const JULIA_DRIFT_RATE = 0.031;
  */
 const SECTION_TURNOVER = 0.6;
 
+/** Clock seconds over which a drift the music carried ahead comes back. */
+const LEAD_LEAK = 12;
+
 /**
  * How long a turnover waits for the page it is turning to, in clock seconds.
  *
@@ -318,6 +321,8 @@ export class Director {
   private spawnCount = 0;
   private nextShardId = 1;
   private lastBeat = -1;
+  /** Clock seconds the music has carried the drift ahead by. See `sway`. */
+  private lead = 0;
   private seeded = false;
   /** Whether the next pick should deliberately cut against what is on screen.
    *  Armed by a structural cue and consumed by the pick it applies to — see
@@ -704,7 +709,7 @@ export class Director {
     if (this.stage.active) return this.stage.cast(time, limit, incumbents);
     const scores = new Map<string, number>();
     for (const shard of this.shards) {
-      const draw = resolveShard(shard, time);
+      const draw = resolveShard(shard, time, this.lead);
       if (draw.opacity <= CAST_FLOOR) continue;
       const area = Math.max(0, draw.dstRect.w * draw.dstRect.h);
       const weight = draw.opacity * Math.sqrt(area);
@@ -817,6 +822,9 @@ export class Director {
       dt,
       this.safety
     );
+    // Leaks back, so it stays a second or two either way and a layer's path is
+    // never used up long before the layer is.
+    this.lead += clockDt * this.audio.sway - this.lead * (1 - Math.exp(-clockDt / LEAD_LEAK));
     this.spendSection();
     // Whatever is waiting on a page to decode, taken on the first frame it can
     // be. Every frame rather than only on the cue: what the wait is for is the
@@ -829,8 +837,8 @@ export class Director {
     /*
      * Real `dt` again, but `timeScale` too: what this holds is a *clock*
      * duration, and the speed control scales every duration in the composition
-     * together. A viewer at 2x covers a bar of music in half a bar of clock, so
-     * the durations that should match the music are half as long.
+     * together. At 2x the clock covers two seconds for every one of music, so
+     * the durations that should match a bar are twice as long.
      */
     this.tempo.update(this.audioFrame, this.config.reactivity, this.timeScale, dt);
     // After the tempo, because both of its corners are put on the bar, and
@@ -842,7 +850,7 @@ export class Director {
     if (this.panels.length === 0) {
       const post = this.safety.apply(this.config.post, dt);
       return {
-        time,
+        time: time + this.lead,
         dt,
         shards: [],
         stage: null,
@@ -861,7 +869,7 @@ export class Director {
       // frame at the last one's position.
       const phases = this.advancePhases(post, clockDt);
       return {
-        time,
+        time: time + this.lead,
         dt,
         shards: [],
         stage: this.stage.update(
@@ -918,11 +926,11 @@ export class Director {
 
     const post = this.safety.apply(this.modulatePost(time, clockDt), dt);
     return {
-      time,
+      time: time + this.lead,
       dt,
       // Each layer carries its own id into the pulse, so the stack answers the
       // music as a wave through it rather than as one sheet moving at once.
-      shards: this.shards.map((shard) => this.pulse(resolveShard(shard, time), shard.id)),
+      shards: this.shards.map((shard) => this.pulse(resolveShard(shard, time, this.lead), shard.id)),
       stage: null,
       handover: this.handover(time),
       background: [0, 0, 0],
@@ -1101,6 +1109,7 @@ export class Director {
     this.shards = [];
     this.seeded = false;
     this.lastBeat = -1;
+    this.lead = 0;
     // A turnover waiting on its page described a composition that no longer
     // exists — the path it was going to turn over has just been emptied.
     this.turnArmedAt = -1;

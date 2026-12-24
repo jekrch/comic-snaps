@@ -1656,11 +1656,17 @@ export class EffectCycler {
       /*
        * And the cue, under the same slot rule and the same interval — a section
        * change moves the next pulse to now rather than adding one, so a piece
-       * answering the music runs no busier than the same piece ignoring it. A
-       * cue that arrives with every slot full is dropped, on the reasoning
-       * above: the composition is already in the middle of changing.
+       * answering the music runs no busier than the same piece ignoring it.
+       * With every slot full, the effect that has been up longest makes way: a
+       * busy preset would otherwise be the one that never answered a new
+       * section. It leaves on its own release, under the arrival.
        */
-      if (this.cued && this.active.length < concurrent) {
+      if (this.cued) {
+        const staying = this.active.filter((pulse) => !pulse.retire);
+        if (staying.length >= concurrent) {
+          const oldest = staying.reduce((a, b) => (b.start < a.start ? b : a));
+          oldest.retire = { at: time, over: this.safety.clampRamp(oldest.release) };
+        }
         this.begin(time, amount, tempo);
         this.nextOnset = this.schedule(time, time, amount, interval, tempo);
       }
