@@ -12,5 +12,8 @@
   },
   "dependencies": {
     "@google/genai": "^2.32.0"
+  },
+  "overrides": {
+    "ws": "^8.23.4"
   }
 }
