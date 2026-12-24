@@ -31,9 +31,9 @@ export const QUASI_WAVES = 5;
  */
 export const POND_CYCLE = 8;
 
-/** Cells the bubbles rise before their pattern repeats. Shared with the director,
+/** Bands before the aura's colours come round again. Shared with the director,
  *  which wraps the phase here so that nothing is seen to jump. */
-export const BUBBLE_WRAP = 64;
+export const AURA_COLOURS = 6;
 
 /**
  * Iterations of the Julia orbit.
@@ -58,8 +58,8 @@ export const JULIA_ITERS = 40;
  * The whole chain, fractal included.
  *
  * The Julia branch sits behind POST_NO_FRACTAL, and the dials, the glass and the
- * ink echo behind POST_NO_CUTS, and the weave, the bubbles and the strata behind
- * POST_NO_PAPER. The fragments at the foot of this file are
+ * ink echo behind POST_NO_CUTS, and the weave, the flip, the strata, the aura and
+ * the mosaic behind POST_NO_PAPER. The fragments at the foot of this file are
  * the same source with those defined.
  */
 export const POST_FRAGMENT = `#version 300 es
@@ -255,12 +255,21 @@ uniform float uWeaveCount;
 uniform float uWeaveSlide;
 uniform float uWeaveTint;
 uniform float uWeavePhase;
-uniform float uBubbles;
-uniform float uBubblesScale;
-uniform float uBubblesHold;
-uniform float uBubblesFilm;
-/** Cells risen, wrapped at BUBBLE_WRAP. */
-uniform float uBubblesPhase;
+uniform float uFlip;
+uniform float uFlipCount;
+uniform float uFlipTint;
+/** Half turns, wrapped at 2. */
+uniform float uFlipPhase;
+uniform float uAura;
+uniform float uAuraBands;
+uniform float uAuraReach;
+/** Bands travelled, wrapped at AURA_COLOURS. */
+uniform float uAuraPhase;
+uniform float uMosaic;
+uniform float uMosaicCount;
+uniform float uMosaicTint;
+/** Levels fallen through, 0..1. */
+uniform float uMosaicPhase;
 uniform float uStrata;
 uniform float uStrataHues;
 uniform float uStrataTint;
@@ -420,9 +429,8 @@ const float POND_CORE = 1.2;
 const int BLUR_TAPS = 6;
 /** Copies of the ink behind the page. */
 const int ECHO_COPIES = 7;
-/** Depths of bubble, far to near. */
-const int BUBBLE_LAYERS = 3;
-const float BUBBLE_WRAP = ${BUBBLE_WRAP}.0;
+/** Bands before the aura's colours come round again. */
+const float AURA_COLOURS = ${AURA_COLOURS}.0;
 /** Sheets of cut paper the page is separated into. */
 const int STRATA_SHEETS = 6;
 /** Two, not the three this would want on its own. Dispersion re-runs the whole
@@ -470,12 +478,10 @@ vec2 cdiv(vec2 a, vec2 b) {
 float gSceneLod = 0.0;
 
 /** Ink drawn along the cuts the dials and the glass make, and the stain on a
- *  pane, a ribbon or a bubble. Found with the geometry, applied once there is a colour to apply to. */
+ *  pane, a ribbon or a tile. Found with the geometry, applied once there is a
+ *  colour to apply to. */
 float gSeam = 0.0;
 vec3 gStain = vec3(1.0);
-/** Light lying on the surface of a bubble. */
-vec3 gGlint = vec3(0.0);
-
 /** Value noise. Cheap on purpose — the fBm below calls it twelve times a
  *  pixel, so a gradient noise here would cost more than everything else in the
  *  chain put together. */
@@ -859,41 +865,42 @@ vec2 distortFold(vec2 uv) {
     gStain *= mix(vec3(1.0), 0.25 + 0.75 * dye, uWeaveTint * uWeave) * (1.0 - shade * uWeave);
   }
 
-  if (uBubbles > 0.0) {
-    vec2 st = toStage(uv);
-    // Far to near, each layer painting over the last.
-    for (int i = 0; i < BUBBLE_LAYERS; i++) {
-      float layer = float(i);
-      float scale = uBubblesScale * (2.6 - 0.8 * layer);
-      vec2 p = st * scale + vec2(layer * 0.37, 0.0);
-      float column = floor(p.x);
-      p.y += hash21(vec2(column, layer + 3.7)) - uBubblesPhase;
-      vec2 id = vec2(column + layer * 19.0, mod(floor(p.y), BUBBLE_WRAP));
-      float h = hash21(id + 5.3);
-      // Some cells are empty, or the rise reads as a grid.
-      if (h < 0.35) continue;
-      float k = hash21(id + 71.9);
-      // Grown from nothing by the amount, and never wider than its own cell.
-      float r = mix(0.24, 0.42, k) * uBubbles;
-      float room = 0.46 - r;
-      vec2 at = vec2(0.5 + room * sin(uTime * 0.23 + h * 40.0), 0.5 + room * (2.0 * fract(h * 17.0) - 1.0));
-      vec2 q = (fract(p) - at) / r;
-      float d2 = dot(q, q);
-      if (d2 >= 1.0) continue;
-
-      // The page whole, small, and bulging as it would in a round of glass.
-      float hold = 0.5 * uBubblesHold * min(1.0, uAspect);
-      vec2 lens = rot(q, 0.25 * sin(uTime * 0.17 + k * TAU)) * mix(0.72, 1.0, d2);
-      uv = mirrorUv(fromStage(lens * hold));
-      gSceneLod = log2(max(1.0, hold * scale / r));
-
-      float rim = smoothstep(0.5, 1.0, d2);
-      vec3 film = 0.5 + 0.5 * cos(TAU * (d2 * 1.6 + q.y * 0.35 + uTime * 0.04 + h) + vec3(0.0, 2.0944, 4.1888));
-      gSeam = 0.0;
-      gStain = mix(vec3(1.0), film, 0.18 * uBubblesFilm) * (1.0 - 0.75 * rim);
-      gGlint = film * rim * 0.85 * uBubblesFilm;
-      vec2 lamp = (q - vec2(-0.42, 0.5)) * vec2(1.0, 1.6);
-      gGlint += 0.7 * (1.0 - smoothstep(0.008, 0.035, dot(lamp, lamp)));
+  if (uFlip > 0.0) {
+    vec2 p = toStage(uv) * uFlipCount;
+    vec2 middle = floor(p) + 0.5;
+    vec2 f = p - middle;
+    float h = hash21(middle + 9.1);
+    // A wave crosses the frame turning the tiles over, and a second one, half a
+    // cycle behind, turns them back.
+    float t = mod(uFlipPhase - dot(middle, vec2(0.62, -0.38)) / uFlipCount * 0.8 - h * 0.12, 2.0);
+    float over = smoothstep(0.0, 0.4, t) - smoothstep(1.0, 1.4, t);
+    // At less than full strength only some of the tiles take part. Each one
+    // eases in, so the amount can move while they are turning.
+    float turn = 3.14159265 * over * smoothstep(h * 0.94, h * 0.94 + 0.06, uFlip);
+    float c = cos(turn);
+    float s = sin(turn);
+    bool tumble = h > 0.5;
+    if (tumble) f = f.yx;
+    // Where this pixel's ray meets the turning tile, nearer edge larger.
+    float den = c - 0.7 * f.x * s;
+    float x = f.x / (abs(den) < 1e-3 ? 1e-3 : den);
+    vec2 on = vec2(x, f.y * (1.0 + 0.7 * x * s));
+    bool face = max(abs(on.x), abs(on.y)) <= 0.5;
+    if (face) {
+      // The back carries the same piece of the page the right way round, so the
+      // drawing is whole whichever way a tile is lying.
+      if (c < 0.0) {
+        on.x = -on.x;
+        vec3 dye = 0.5 + 0.5 * cos(TAU * dot(middle, vec2(0.11, 0.07)) + uFlipPhase * 3.14159265 + vec3(0.0, 2.0944, 4.1888));
+        dye /= max(max(dye.r, dye.g), dye.b);
+        gStain *= mix(vec3(1.0), 0.15 + 0.85 * dye, uFlipTint);
+      }
+      gStain *= 1.0 - 0.45 * s * s;
+      if (tumble) on = on.yx;
+      uv = fromStage((middle + on) / uFlipCount);
+    } else {
+      // Past the edge of a turning tile: the page again, in the dark behind it.
+      gStain *= 0.16;
     }
   }
 #endif
@@ -2160,6 +2167,60 @@ void main() {
     col = mix(col, stack, smoothstep(0.0, 0.25, uStrata));
   }
 
+  if (uMosaic > 0.0) {
+    /*
+     * The page as a grid of itself, and a fall into the middle one. Three levels
+     * a whole grid apart: the one being left, the one being looked at and the
+     * one inside it. Their weights always sum to one, and at the end of a level
+     * each has become the next, so the fall has no seam in it.
+     */
+    // Odd, so there is a tile in the middle to fall into.
+    float across = 2.0 * floor(uMosaicCount * 0.5) + 1.0;
+    vec3 grid = vec3(0.0);
+    for (int k = 0; k < 3; k++) {
+      float level = float(k) - uMosaicPhase;
+      float weight = level < 0.0 ? 0.72 * (1.0 + level) : level < 1.0 ? mix(0.72, 0.28, level) : 0.28 * (2.0 - level);
+      if (weight <= 0.0) continue;
+      float zoom = pow(across, level);
+      vec2 at = 0.5 + (suvG - 0.5) * zoom;
+      vec2 id = floor(at);
+      at -= id;
+      vec3 tile = textureLod(uScene, at, lod + max(0.0, level) * log2(across)).rgb;
+      float small = clamp(level, 0.0, 1.0);
+      vec3 dye = 0.5 + 0.5 * cos(TAU * dot(id, vec2(0.17, 0.29)) + vec3(0.0, 2.0944, 4.1888));
+      dye /= max(max(dye.r, dye.g), dye.b);
+      tile *= mix(vec3(1.0), 0.2 + 0.8 * dye, uMosaicTint * small);
+      vec2 rim = min(at, 1.0 - at) * vec2(uAspect, 1.0) / zoom;
+      tile *= mix(1.0, smoothstep(0.002, 0.005, min(rim.x, rim.y)), smoothstep(0.0, 0.3, level));
+      grid += tile * weight;
+    }
+    // Two pictures laid over each other lose contrast. This puts it back.
+    grid = mix(grid, grid * grid * (3.0 - 2.0 * grid), 0.7);
+    col = mix(col, grid, uMosaic);
+  }
+
+  if (uAura > 0.0) {
+    /*
+     * Bands of flat colour following the shapes of the drawing outward. A page
+     * blurred far enough is a distance from its ink, near enough, and cutting
+     * that into steps gives outlines of outlines. Five taps because one, this
+     * coarse, shows the texels it was read from.
+     */
+    float coarse = max(0.0, log2(uResolution.y * uAuraReach));
+    vec2 e = 0.75 * exp2(coarse) / uResolution;
+    float far = dot(textureLod(uScene, suvG, coarse).rgb, LUMA) * 2.0;
+    far += dot(textureLod(uScene, suvG + e * vec2(0.92, 0.38), coarse).rgb, LUMA);
+    far += dot(textureLod(uScene, suvG + e * vec2(-0.38, 0.92), coarse).rgb, LUMA);
+    far += dot(textureLod(uScene, suvG + e * vec2(-0.92, -0.38), coarse).rgb, LUMA);
+    far += dot(textureLod(uScene, suvG + e * vec2(0.38, -0.92), coarse).rgb, LUMA);
+    float band = far / 6.0 * uAuraBands - uAuraPhase;
+    float step1 = floor(band) + smoothstep(0.88, 1.0, fract(band));
+    vec3 paint = 0.5 + 0.5 * cos(TAU * step1 / AURA_COLOURS + vec3(0.0, 2.0944, 4.1888));
+    float lum = dot(col, LUMA);
+    // The ink stays ink. Only what is lighter than it takes the paint.
+    col = mix(col, paint * (0.3 + 0.75 * lum), uAura * smoothstep(0.12, 0.42, lum));
+  }
+
 #endif
 
 #ifndef POST_NO_CUTS
@@ -2191,11 +2252,10 @@ void main() {
 #endif
 
 #ifndef POST_NO_PAPER
-  // Skipped where the line above has already done it. Both only run together in
+  // Not where the line above has already done it. Both kinds only run together in
   // the program that has everything.
-  if (uWeave > 0.0 || uBubbles > 0.0) {
-    if (uDials <= 0.0 && uGlass <= 0.0) col *= gStain * (1.0 - 0.92 * gSeam);
-    col += gGlint;
+  if ((uWeave > 0.0 || uFlip > 0.0) && uDials <= 0.0 && uGlass <= 0.0) {
+    col *= gStain * (1.0 - 0.92 * gSeam);
   }
 #endif
 
@@ -2440,7 +2500,8 @@ export const POST_FRAGMENT_CUTS = POST_FRAGMENT.replace(
   "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_PAPER\n"
 );
 
-/** For frames whose only extras are the weave, the bubbles or the strata. */
+/** For frames whose only extras are the weave, the flip, the strata, the aura or
+ *  the mosaic. */
 export const POST_FRAGMENT_PAPER = POST_FRAGMENT.replace(
   "#version 300 es\n",
   "#version 300 es\n#define POST_NO_FRACTAL\n#define POST_NO_CUTS\n"

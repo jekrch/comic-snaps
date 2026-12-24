@@ -45,7 +45,7 @@ export const VIZ_PRESETS: VizPreset[] = [
     name: "Zoink",
     blurb: "Everything cycles: fractal folds, tunnels, prismatic warp and solarised colour.",
     overrides: {
-      layerCount: 2,
+      layerCount: 1,
       layerLifetime: 20,
       crossfade: 0.45,
       zoomAmount: 1.35,
@@ -73,6 +73,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       // would find every slot full and be dropped, which spends the variety
       // without showing any of it.
       cycleInterval: 16,
+      collage: 1,
       post: {
         feedbackAmount: 0.42,
         chroma: 0.4,
@@ -168,6 +169,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       tintAmount: 0.3,
       psychedelia: 0.4,
       cycleInterval: 20,
+      collage: 0.7,
       post: {
         kaleido: 0.88,
         kaleidoSegments: 6,
@@ -199,6 +201,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       // two schedules moving the frame at once is what reads as jerky.
       psychedelia: 0.22,
       cycleInterval: 26,
+      collage: 0.6,
       wander: 0.85,
       wanderRate: 1,
       post: {
@@ -681,6 +684,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       rotateAmount: 0.03,
       psychedelia: 0.45,
       cycleInterval: 16,
+      collage: 0.5,
       post: {
         warp: 0.65,
         warpScale: 2.4,
@@ -717,6 +721,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       rotateAmount: 0.02,
       psychedelia: 0.4,
       cycleInterval: 18,
+      collage: 0.4,
       post: {
         pond: 0.8,
         // Four sources, each reaching about a third of the frame's height:
@@ -810,7 +815,13 @@ export const VIZ_PRESETS: VizPreset[] = [
       wander: 0,
       psychedelia: 0.3,
       cycleInterval: 20,
+      collage: 0.5,
       post: {
+        // Rings of dye round the ink, carried off by the same current.
+        aura: 0.3,
+        auraBands: 6,
+        auraReach: 0.06,
+        auraRate: 0.12,
         flow: 0.5,
         flowScale: 2.4,
         flowDecay: 0.975,
@@ -868,6 +879,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       keyBalance: 0.8,
       psychedelia: 0.55,
       cycleInterval: 16,
+      collage: 0.4,
       post: {
         // The slick, deepest of the standing set: it is the one that restates
         // every colour in the frame and the one that cannot cost a value.
@@ -1219,6 +1231,7 @@ export const VIZ_PRESETS: VizPreset[] = [
       // depth, against zoink's eleven and the vault's twenty-five. With three
       // slots that is nearly always two things running and often three.
       cycleInterval: 18,
+      collage: 0.5,
       // Zero, which is the default, and worth stating rather than inheriting:
       // the drift moves the composition's own parameters on a second schedule,
       // and with the cycler this busy that would be two schedules moving the
@@ -1631,38 +1644,6 @@ export const VIZ_PRESETS: VizPreset[] = [
     },
   },
   {
-    id: "fizz",
-    name: "Fizz",
-    blurb: "Soap bubbles drift up over the page, each with the whole of it curled up inside.",
-    overrides: {
-      layerCount: 1,
-      layerLifetime: 42,
-      crossfade: 0.3,
-      layerLifetimeJitter: 0.2,
-      zoomAmount: 1.1,
-      panAmount: 0.03,
-      rotateAmount: 0,
-      layerOpacity: 0.95,
-      keyBalance: 0.9,
-      tintAmount: 0.12,
-      psychedelia: 0.18,
-      cycleInterval: 27,
-      post: {
-        bubbles: 1,
-        bubblesScale: 1.3,
-        bubblesHold: 0.95,
-        bubblesFilm: 0.85,
-        bubblesRate: 0.09,
-        // The page behind them is under water, gently.
-        caustics: 0.3,
-        feedbackAmount: 0.12,
-        feedbackRotate: 0,
-        chroma: 0.1,
-        vignette: 0.35,
-      },
-    },
-  },
-  {
     id: "diorama",
     name: "Diorama",
     blurb: "The page as a paper theatre: ink in front, colour behind, and a viewpoint that sways.",
@@ -1690,6 +1671,96 @@ export const VIZ_PRESETS: VizPreset[] = [
         feedbackRotate: 0,
         chroma: 0.08,
         vignette: 0.4,
+      },
+    },
+  },
+  {
+    id: "flipside",
+    name: "Flipside",
+    blurb: "Waves of tiles turning over, with the same page in another colour on the back.",
+    overrides: {
+      layerCount: 1,
+      layerLifetime: 40,
+      crossfade: 0.3,
+      layerLifetimeJitter: 0.2,
+      zoomAmount: 1.1,
+      panAmount: 0.03,
+      rotateAmount: 0,
+      layerOpacity: 0.95,
+      keyBalance: 0.9,
+      tintAmount: 0.1,
+      psychedelia: 0.18,
+      cycleInterval: 27,
+      post: {
+        flip: 1,
+        flipCount: 5,
+        flipTint: 0.75,
+        flipRate: 0.11,
+        exposure: 1.1,
+        feedbackAmount: 0.15,
+        feedbackRotate: 0,
+        chroma: 0.12,
+        vignette: 0.35,
+      },
+    },
+  },
+  {
+    id: "fillmore",
+    name: "Fillmore",
+    blurb: "A concert poster: bands of loud flat colour radiating from every figure on the page.",
+    overrides: {
+      layerCount: 1,
+      layerLifetime: 38,
+      crossfade: 0.3,
+      layerLifetimeJitter: 0.2,
+      zoomAmount: 1.1,
+      panAmount: 0.03,
+      rotateAmount: 0,
+      layerOpacity: 0.95,
+      keyBalance: 0.9,
+      tintAmount: 0,
+      psychedelia: 0.2,
+      cycleInterval: 27,
+      post: {
+        aura: 0.9,
+        auraBands: 9,
+        auraReach: 0.05,
+        auraRate: 0.22,
+        exposure: 1.2,
+        feedbackAmount: 0.15,
+        feedbackRotate: 0,
+        vignette: 0.25,
+      },
+    },
+  },
+  {
+    id: "multitude",
+    name: "Multitude",
+    blurb: "The page made of a crowd of copies of itself, and an endless fall into one of them.",
+    overrides: {
+      layerCount: 1,
+      layerLifetime: 60,
+      crossfade: 0.3,
+      layerLifetimeJitter: 0.2,
+      zoomAmount: 1.1,
+      panAmount: 0.03,
+      rotateAmount: 0,
+      layerOpacity: 0.95,
+      keyBalance: 0.9,
+      tintAmount: 0.1,
+      psychedelia: 0.15,
+      cycleInterval: 27,
+      post: {
+        mosaic: 1,
+        mosaicCount: 5,
+        mosaicTint: 0.55,
+        // A level every twenty seconds or so.
+        mosaicRate: 0.05,
+        exposure: 1.15,
+        feedbackAmount: 0.12,
+        feedbackRotate: 0,
+        chroma: 0.08,
+        vignette: 0.35,
       },
     },
   },

@@ -64,6 +64,8 @@ interface PsychEffect {
    * turns on, and the reason it costs no concurrency: see `Pulse.mate`.
    */
   partners?: readonly string[];
+  /** One of the effects `VizConfig.collage` favours. */
+  collage?: boolean;
   /** Per-pulse parameters, drawn once at onset so a pulse holds its own shape
    *  for its whole life instead of shimmering between values every frame. */
   init(rng: Rng): number[];
@@ -97,6 +99,9 @@ const MAX_CONCURRENT = 3;
 
 /** Chance a pulse brings one of its companions in with it — see `partners`. */
 const PARTNER_CHANCE = 0.5;
+
+/** What a full `collage` multiplies the weight of the effects it names by. */
+const COLLAGE_FAVOUR = 5;
 
 /**
  * How long the piece stays interested in one family, in seconds.
@@ -1207,6 +1212,7 @@ const EFFECTS: PsychEffect[] = [
     weight: 0.55,
     ramp: 2,
     exclusive: "cut",
+    collage: true,
     partners: ["wake", "disperse"],
     init: (rng) => [rng.pick([3, 4, 5, 6]), rng.range(0.4, 1.3), rng.range(0.1, 0.2)],
     apply: (post, k, _time, [count, swing, rate]) => {
@@ -1225,6 +1231,7 @@ const EFFECTS: PsychEffect[] = [
     weight: 0.5,
     ramp: 2,
     exclusive: "cut",
+    collage: true,
     partners: ["caustics", "sheen"],
     init: (rng) => [rng.range(2, 4), rng.range(0.04, 0.12), rng.range(0.3, 0.7)],
     apply: (post, k, _time, [scale, spread, tint]) => {
@@ -1241,6 +1248,7 @@ const EFFECTS: PsychEffect[] = [
     weight: 0.6,
     ramp: 1.5,
     exclusive: "stack",
+    collage: true,
     partners: ["bloom", "melt"],
     init: (rng) => [rng.range(0.15, 0.45), rng.range(0.5, 1.2), rng.range(0.02, 0.06)],
     apply: (post, k, _time, [depth, hues, rate]) => {
@@ -1257,6 +1265,7 @@ const EFFECTS: PsychEffect[] = [
     weight: 0.5,
     ramp: 2,
     exclusive: "cut",
+    collage: true,
     partners: ["relief", "sheen"],
     init: (rng) => [rng.pick([6, 8, 10, 12]), rng.range(0.05, 0.16), rng.range(0.15, 0.5)],
     apply: (post, k, _time, [count, slide, tint]) => {
@@ -1268,27 +1277,66 @@ const EFFECTS: PsychEffect[] = [
     },
   },
   {
-    id: "bubbles",
+    id: "flip",
     family: "geometric",
-    weight: 0.55,
+    weight: 0.5,
     ramp: 2,
     exclusive: "cut",
-    partners: ["caustics", "melt"],
-    init: (rng) => [rng.range(1.2, 2.2), rng.range(0.5, 1)],
-    apply: (post, k, _time, [scale, film]) => {
-      if (k <= post.bubbles) return;
-      if (post.bubbles <= 0) post.bubblesScale = scale;
-      post.bubbles = k;
-      post.bubblesFilm = film;
+    collage: true,
+    partners: ["wake", "bloom"],
+    init: (rng) => [rng.pick([3, 4, 5, 6, 8]), rng.range(0.4, 0.9), rng.range(0.1, 0.2)],
+    apply: (post, k, _time, [count, tint, rate]) => {
+      // The amount is a share of the tiles, and a handful of them turning on
+      // their own looks like a fault.
+      const share = Math.min(1, k * 1.8);
+      if (share <= post.flip) return;
+      if (post.flip <= 0) post.flipCount = count;
+      post.flip = share;
+      post.flipTint = tint;
+      post.flipRate = rate;
     },
   },
   {
-    // Exclusive with the echo: both stack copies of the page behind itself.
+    id: "aura",
+    family: "colour",
+    weight: 0.55,
+    ramp: 1.5,
+    collage: true,
+    partners: ["ripple", "melt"],
+    init: (rng) => [rng.range(5, 12), rng.range(0.03, 0.08), rng.range(0.1, 0.3)],
+    apply: (post, k, _time, [bands, reach, rate]) => {
+      if (k <= post.aura) return;
+      post.aura = k;
+      post.auraBands = bands;
+      post.auraReach = reach;
+      post.auraRate = rate;
+    },
+  },
+  {
+    id: "mosaic",
+    family: "geometric",
+    weight: 0.45,
+    ramp: 2,
+    exclusive: "stack",
+    collage: true,
+    partners: ["sheen", "caustics"],
+    init: (rng) => [rng.pick([3, 5, 7]), rng.range(0.3, 0.8), rng.range(0.03, 0.06)],
+    apply: (post, k, _time, [count, tint, rate]) => {
+      if (k <= post.mosaic) return;
+      if (post.mosaic <= 0) post.mosaicCount = count;
+      post.mosaic = k;
+      post.mosaicTint = tint;
+      post.mosaicRate = rate;
+    },
+  },
+  {
+    // Exclusive with the echo and the mosaic: all three stack copies of the page.
     id: "strata",
     family: "geometric",
     weight: 0.55,
     ramp: 2,
     exclusive: "stack",
+    collage: true,
     partners: ["bloom", "wake"],
     init: (rng) => [rng.range(0.025, 0.06), rng.range(0.4, 1.1), rng.range(0.25, 0.6)],
     apply: (post, k, _time, [depth, hues, tint]) => {
@@ -1521,6 +1569,7 @@ export class EffectCycler {
   private cued = false;
   /** A turnover asked for by hand — see `advance`. */
   private advancing = false;
+  private collage = 0;
 
   constructor(
     private readonly forkStream: () => Rng,
@@ -1577,8 +1626,10 @@ export class EffectCycler {
     time: number,
     intensity: number,
     interval: number,
-    tempo?: TempoLock
+    tempo?: TempoLock,
+    collage = 0
   ): void {
+    this.collage = clamp(collage, 0, 1);
     const amount = clamp(intensity, 0, 1);
 
     for (let i = this.active.length - 1; i >= 0; i--) {
@@ -1727,8 +1778,10 @@ export class EffectCycler {
     const effect = rng.weightedIndex(
       EFFECTS.map((entry, index) => {
         if (!this.available(index)) return 0;
-        if (!entry.family) return entry.weight;
-        return entry.weight * (entry.family === chapter ? CHAPTER_FAVOUR : CHAPTER_AGAINST);
+        const weight =
+          entry.weight * (entry.collage ? 1 + this.collage * (COLLAGE_FAVOUR - 1) : 1);
+        if (!entry.family) return weight;
+        return weight * (entry.family === chapter ? CHAPTER_FAVOUR : CHAPTER_AGAINST);
       })
     );
 

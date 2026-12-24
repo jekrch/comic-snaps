@@ -1525,18 +1525,33 @@ export interface PostParams {
   weaveRate: number;
 
   /**
-   * Bubbles rising over an untouched page, each holding a small copy of all of
-   * it. The amount is their size, so they grow in and shrink away.
+   * The page on square tiles that a wave turns over, each with the same piece of
+   * it dyed on the back. The amount is how many of them take part.
    */
-  bubbles: number;
-  /** Cells down the height of the frame for the nearest layer. */
-  bubblesScale: number;
-  /** How much of the page each one holds, 1 being its full height. */
-  bubblesHold: number;
-  /** Colour of the soap film. */
-  bubblesFilm: number;
-  /** Cells risen per clock second. */
-  bubblesRate: number;
+  flip: number;
+  /** Tiles down the height of the frame. */
+  flipCount: number;
+  flipTint: number;
+  /** Half turns per clock second. */
+  flipRate: number;
+
+  /** Flat bands of colour following the drawing's shapes outward, in the light
+   *  parts of the page only. */
+  aura: number;
+  /** Bands between black and white. */
+  auraBands: number;
+  /** How far from the ink they spread, in frame heights. */
+  auraReach: number;
+  /** Bands per clock second. */
+  auraRate: number;
+
+  /** The page as a grid of itself with an endless fall into the middle one. */
+  mosaic: number;
+  /** Tiles across and down. Even counts are taken as the odd one above. */
+  mosaicCount: number;
+  mosaicTint: number;
+  /** Levels fallen per clock second. */
+  mosaicRate: number;
 
   /**
    * The page as sheets of cut paper stacked by tone, ink nearest, seen from a
@@ -1576,8 +1591,12 @@ export interface VizPhases {
   /** The ribbons' wave and the eye circling the strata, radians. */
   weave: number;
   strata: number;
-  /** Cells the bubbles have risen, wrapped against BUBBLE_WRAP. */
-  bubbles: number;
+  /** Half turns the tiles have been through, 0..2. */
+  flip: number;
+  /** Bands the aura has travelled, wrapped against AURA_COLOURS. */
+  aura: number;
+  /** Levels the mosaic has fallen, 0..1. */
+  mosaic: number;
   /** How far the pond's rings have travelled, in cycles. Wrapped against
    *  POND_CYCLE — the sine takes whole cycles, and so does the packet age the
    *  burst reading is built on, so only a multiple of both may be discarded. */

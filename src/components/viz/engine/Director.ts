@@ -9,7 +9,7 @@ import { SafetyGovernor } from "./safety";
 import { Stage, stageResidency } from "./Stage";
 import { Wander } from "./Wander";
 import { JULIA_WRAP, juliaEfoldsPerTurn } from "./julia";
-import { BUBBLE_WRAP, POND_CYCLE } from "./shaders/post";
+import { AURA_COLOURS, POND_CYCLE } from "./shaders/post";
 import type {
   DrawShard,
   PostParams,
@@ -223,7 +223,8 @@ const CLEARED_MAPS: readonly (keyof PostParams)[] = [
   "dials",
   "glass",
   "weave",
-  "bubbles",
+  "flip",
+  "mosaic",
 ];
 
 /** Hermite ramp between two edges, the shader's own. */
@@ -270,6 +271,9 @@ function openingPhases(rng: Rng): VizPhases {
     glass: 0,
     echo: 0,
     weave: 0,
+    flip: 0,
+    aura: 0,
+    mosaic: 0,
     strata: 0,
     // Cycles of ring travel, and a whole POND_CYCLE of them is the round trip
     // the wrap is taken against.
@@ -292,8 +296,6 @@ function openingPhases(rng: Rng): VizPhases {
     travel: rng.range(0, 22),
     orbit: rng.range(0, TAU),
     swell: rng.range(0, TAU),
-    // Drawn last, so the phases above open where they always have.
-    bubbles: rng.range(0, BUBBLE_WRAP),
   };
 }
 
@@ -1160,7 +1162,9 @@ export class Director {
     this.phases.echo = (this.phases.echo + post.echoRate * paced) % 1;
     this.phases.weave = (this.phases.weave + post.weaveRate * paced) % TAU;
     this.phases.strata = (this.phases.strata + post.strataRate * paced) % TAU;
-    this.phases.bubbles = (this.phases.bubbles + post.bubblesRate * paced) % BUBBLE_WRAP;
+    this.phases.flip = (this.phases.flip + post.flipRate * clockDt) % 2;
+    this.phases.aura = (this.phases.aura + post.auraRate * paced) % AURA_COLOURS;
+    this.phases.mosaic = (this.phases.mosaic + post.mosaicRate * clockDt) % 1;
     /*
      * The pond's rings, wrapped — and unusually, wrapped against something
      * other than one.
@@ -1674,6 +1678,8 @@ export class Director {
     post.glassRate = this.tempo.rate(post.glassRate);
     post.weaveRate = this.tempo.rate(post.weaveRate);
     post.strataRate = this.tempo.rate(post.strataRate);
+    post.flipRate = this.tempo.rate(post.flipRate);
+    post.mosaicRate = this.tempo.rate(post.mosaicRate);
   }
 
   private lfo(time: number, index: number): number {
@@ -1788,7 +1794,8 @@ export class Director {
       this.tempo.duration(this.config.cycleInterval) / Math.max(0.2, this.audio.autonomy),
       // And the grid it should arrive on — §16. The interval above is how often
       // an effect comes in; this is the far more visible question of when.
-      this.tempo
+      this.tempo,
+      this.config.collage
     );
     this.clearMaps(post);
     // Fourth pass, after the three that decide what the piece is and before the

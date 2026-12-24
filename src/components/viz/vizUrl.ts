@@ -27,6 +27,9 @@ const LAYOUT_MASK = 0b100;
 /** Byte 0, bits 3-6: 0 = the preset's own stage, else STAGE_MODES index + 1. */
 const STAGE_SHIFT = 3;
 const STAGE_BITS = 0b1111;
+/** Byte 0, bit 7: a bitmask token says how many bytes its mask is. Tokens from
+ *  before this was written leave it clear: see `legacyMaskBytes`. */
+const SIZED_MASK = 0b1000_0000;
 
 /**
  * Wire order for the tunables: a field's index here *is* its code in an
@@ -128,10 +131,16 @@ const PINNED_PATHS: readonly string[] = [
   "post.dials", "post.dialsCount", "post.dialsSwing", "post.dialsRate",
   "post.glass", "post.glassScale", "post.glassSpread", "post.glassTint", "post.glassRate",
   "post.echo", "post.echoDepth", "post.echoHues", "post.echoRate",
-  // The weave, the bubbles and the cut paper.
+  // The weave, the bubbles and the cut paper. The bubbles are retired and hold
+  // their slots.
   "post.weave", "post.weaveCount", "post.weaveSlide", "post.weaveTint", "post.weaveRate",
   "post.bubbles", "post.bubblesScale", "post.bubblesHold", "post.bubblesFilm", "post.bubblesRate",
   "post.strata", "post.strataDepth", "post.strataHues", "post.strataTint", "post.strataRate",
+  // The turning tiles, the aura, the mosaic and the cycler's taste for them.
+  "post.flip", "post.flipCount", "post.flipTint", "post.flipRate",
+  "post.aura", "post.auraBands", "post.auraReach", "post.auraRate",
+  "post.mosaic", "post.mosaicCount", "post.mosaicTint", "post.mosaicRate",
+  "collage",
 ];
 
 /**
@@ -235,7 +244,9 @@ export function encodeVizConfig(config: VizConfig, base: VizConfig): string | nu
   // wholesale retune stops paying a byte per field to say which ones moved.
   const useMask = MASK_BYTES < changed.length;
 
-  const bytes: number[] = [VERSION | (useMask ? LAYOUT_MASK : 0) | (stage << STAGE_SHIFT)];
+  const bytes: number[] = [
+    VERSION | (useMask ? LAYOUT_MASK | SIZED_MASK : 0) | (stage << STAGE_SHIFT),
+  ];
 
   const pushValue = (entry: { field: ConfigField; q: number }) => {
     if (isWide(entry.field)) bytes.push(entry.q & 0xff, (entry.q >> 8) & 0xff);
@@ -245,7 +256,7 @@ export function encodeVizConfig(config: VizConfig, base: VizConfig): string | nu
   if (useMask) {
     const mask = new Uint8Array(MASK_BYTES);
     for (const entry of changed) mask[entry.code >> 3] |= 1 << (entry.code & 7);
-    bytes.push(...mask);
+    bytes.push(MASK_BYTES, ...mask);
     for (const entry of changed) pushValue(entry);
   } else {
     for (const entry of changed) {
@@ -255,6 +266,35 @@ export function encodeVizConfig(config: VizConfig, base: VizConfig): string | nu
   }
 
   return toBase64Url(Uint8Array.from(bytes));
+}
+
+/**
+ * How long the mask is in a token that does not say.
+ *
+ * It was as long as the table was on the day the token was made, and the table
+ * has grown since. Only one length normally accounts for every byte of the
+ * token, since each bit of the mask promises a value after it, so that is the
+ * one. 0 when none does.
+ */
+function legacyMaskBytes(bytes: Uint8Array): number {
+  for (let size = MASK_BYTES; size > 0; size--) {
+    let end = 1 + size;
+    if (end > bytes.length) continue;
+    let sound = true;
+    for (let code = 0; code < size * 8 && sound; code++) {
+      if ((bytes[1 + (code >> 3)] & (1 << (code & 7))) === 0) continue;
+      const field = CODEC_FIELDS[code];
+      if (!field) sound = false;
+      else {
+        const wide = isWide(field);
+        const q = bytes[end] | (wide ? bytes[end + 1] << 8 : 0);
+        end += wide ? 2 : 1;
+        sound = end <= bytes.length && q <= stepCount(field);
+      }
+    }
+    if (sound && end === bytes.length) return size;
+  }
+  return 0;
 }
 
 /**
@@ -291,10 +331,13 @@ export function decodeVizConfig(token: string, base: VizConfig): VizConfig | nul
   };
 
   if (header & LAYOUT_MASK) {
-    if (bytes.length < 1 + MASK_BYTES) return null;
-    const mask = bytes.subarray(1, 1 + MASK_BYTES);
-    cursor = 1 + MASK_BYTES;
-    for (let code = 0; code < CODEC_FIELDS.length; code++) {
+    const sized = (header & SIZED_MASK) !== 0;
+    const start = sized ? 2 : 1;
+    const size = sized ? bytes[1] : legacyMaskBytes(bytes);
+    if (!size || size > MASK_BYTES || bytes.length < start + size) return null;
+    const mask = bytes.subarray(start, start + size);
+    cursor = start + size;
+    for (let code = 0; code < Math.min(size * 8, CODEC_FIELDS.length); code++) {
       if ((mask[code >> 3] & (1 << (code & 7))) === 0) continue;
       const field = CODEC_FIELDS[code];
       if (!field || !readValue(field)) return null;

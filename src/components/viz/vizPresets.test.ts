@@ -9,7 +9,7 @@ describe("presets", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it.each(["orrery", "cathedral", "encore", "loom", "fizz", "diorama"])("%s is offered, and every value is on its slider", (id) => {
+  it.each(["orrery", "cathedral", "encore", "loom", "diorama", "flipside", "fillmore", "multitude"])("%s is offered, and every value is on its slider", (id) => {
     expect(findPreset(id).id).toBe(id);
     const config = presetConfig(id);
     for (const field of CONFIG_FIELDS) {
@@ -19,7 +19,7 @@ describe("presets", () => {
     }
   });
 
-  it.each(["post.dials", "post.glass", "post.echo", "post.weave", "post.bubbles", "post.strata"])("%s survives a shared link", (path) => {
+  it.each(["post.dials", "post.glass", "post.echo", "post.weave", "post.strata", "post.flip", "post.aura", "post.mosaic", "collage"])("%s survives a shared link", (path) => {
     const field = CONFIG_FIELDS.find((entry) => entry.path === path)!;
     const base = presetConfig("dissolve");
     const config = presetConfig("dissolve");

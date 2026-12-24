@@ -414,11 +414,18 @@ export class WebGLBackend implements VizBackend {
         uWeaveSlide: { value: 0.12 },
         uWeaveTint: { value: 0.4 },
         uWeavePhase: { value: 0 },
-        uBubbles: { value: 0 },
-        uBubblesScale: { value: 1.5 },
-        uBubblesHold: { value: 0.9 },
-        uBubblesFilm: { value: 0.7 },
-        uBubblesPhase: { value: 0 },
+        uFlip: { value: 0 },
+        uFlipCount: { value: 5 },
+        uFlipTint: { value: 0.7 },
+        uFlipPhase: { value: 0 },
+        uAura: { value: 0 },
+        uAuraBands: { value: 9 },
+        uAuraReach: { value: 0.05 },
+        uAuraPhase: { value: 0 },
+        uMosaic: { value: 0 },
+        uMosaicCount: { value: 5 },
+        uMosaicTint: { value: 0.5 },
+        uMosaicPhase: { value: 0 },
         uStrata: { value: 0 },
         uStrataHues: { value: 0.8 },
         uStrataTint: { value: 0.5 },
@@ -711,9 +718,10 @@ export class WebGLBackend implements VizBackend {
         frame.post.melt > 0 ||
         frame.post.keyplate > 0 ||
         frame.post.relief > 0 ||
-        // The copies in the bubbles are small, and the strata are cut on a
-        // softened page.
-        frame.post.bubbles > 0 ||
+        // The tiles are small copies, and the other two are cut on a softened
+        // page.
+        frame.post.mosaic > 0 ||
+        frame.post.aura > 0 ||
         frame.post.strata > 0
     );
     // Between the scene and post, so the buffers post reads are this frame's
@@ -848,7 +856,8 @@ export class WebGLBackend implements VizBackend {
     const warming = this.postWarming;
     this.postWarming = null;
     const cuts = post.dials > 0 || post.glass > 0 || post.echo > 0;
-    const paper = post.weave > 0 || post.bubbles > 0 || post.strata > 0;
+    const paper =
+      post.weave > 0 || post.flip > 0 || post.strata > 0 || post.aura > 0 || post.mosaic > 0;
     if (post.julia > 0 || (cuts && paper)) return this.ensurePost("full");
     if (warming === "full") return this.ensurePost("full");
     if (cuts) return this.ensurePost("cuts");
@@ -1246,11 +1255,18 @@ export class WebGLBackend implements VizBackend {
     post.uWeaveSlide.value = frame.post.weaveSlide;
     post.uWeaveTint.value = frame.post.weaveTint;
     post.uWeavePhase.value = frame.phases.weave;
-    post.uBubbles.value = frame.post.bubbles;
-    post.uBubblesScale.value = frame.post.bubblesScale;
-    post.uBubblesHold.value = frame.post.bubblesHold;
-    post.uBubblesFilm.value = frame.post.bubblesFilm;
-    post.uBubblesPhase.value = frame.phases.bubbles;
+    post.uFlip.value = frame.post.flip;
+    post.uFlipCount.value = frame.post.flipCount;
+    post.uFlipTint.value = frame.post.flipTint;
+    post.uFlipPhase.value = frame.phases.flip;
+    post.uAura.value = frame.post.aura;
+    post.uAuraBands.value = frame.post.auraBands;
+    post.uAuraReach.value = frame.post.auraReach;
+    post.uAuraPhase.value = frame.phases.aura;
+    post.uMosaic.value = frame.post.mosaic;
+    post.uMosaicCount.value = frame.post.mosaicCount;
+    post.uMosaicTint.value = frame.post.mosaicTint;
+    post.uMosaicPhase.value = frame.phases.mosaic;
     post.uStrata.value = frame.post.strata;
     post.uStrataHues.value = frame.post.strataHues;
     post.uStrataTint.value = frame.post.strataTint;

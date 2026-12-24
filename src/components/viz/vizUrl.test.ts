@@ -157,6 +157,22 @@ describe("decodeVizConfig", () => {
     expect(encodeVizConfig(out, base)).toBe(token);
   });
 
+  it("opens a wholesale retune shared when there were fewer tunables", () => {
+    // Links from then carry a shorter mask and do not say how long it is.
+    const config = cloneConfig(base);
+    for (const f of CONFIG_FIELDS.filter((entry) => entry.path !== "speed").slice(0, 40)) {
+      f.set(config, Math.min(f.max, f.get(config) + f.step * 3));
+    }
+    const [header, size, ...rest] = bytesOf(encodeVizConfig(config, base)!);
+    const mask = rest.slice(0, size);
+    const used = mask.reduce((last, byte, i) => (byte === 0 ? last : i + 1), 0);
+    for (const length of [used, used + 1, size - 1]) {
+      const bytes = [header & 0x7f, ...mask.slice(0, length), ...rest.slice(size)];
+      const old = Buffer.from(bytes).toString("base64url");
+      expect(decodeVizConfig(old, base)).toEqual(decodeVizConfig(encodeVizConfig(config, base)!, base));
+    }
+  });
+
   it("round-trips a stage change alongside field changes", () => {
     const config = moved("layerCount", 8);
     config.stageKind = "shatter";

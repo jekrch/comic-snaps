@@ -100,6 +100,12 @@ export interface VizConfig {
   /** Mean seconds between one cycled effect starting and the next. */
   cycleInterval: number;
   /**
+   * How much the cycler favours the effects that cut the page up and put it back
+   * together: the dials, the glass, the echo, the weave, the flip, the strata,
+   * the aura and the mosaic. 0 leaves them at their ordinary weights.
+   */
+  collage: number;
+  /**
    * How completely the piece periodically puts its own decoration away, 0..1.
    *
    * The counterweight to `psychedelia`, and it exists because a mode that is
@@ -491,11 +497,18 @@ export const DEFAULT_POST: PostParams = {
   weaveSlide: 0.12,
   weaveTint: 0.4,
   weaveRate: 0.25,
-  bubbles: 0,
-  bubblesScale: 1.5,
-  bubblesHold: 0.9,
-  bubblesFilm: 0.7,
-  bubblesRate: 0.08,
+  flip: 0,
+  flipCount: 5,
+  flipTint: 0.7,
+  flipRate: 0.12,
+  aura: 0,
+  auraBands: 9,
+  auraReach: 0.05,
+  auraRate: 0.2,
+  mosaic: 0,
+  mosaicCount: 5,
+  mosaicTint: 0.5,
+  mosaicRate: 0.05,
   strata: 0,
   strataDepth: 0.05,
   strataHues: 0.8,
@@ -522,6 +535,7 @@ export const DEFAULT_CONFIG: VizConfig = {
   speed: 1,
   psychedelia: 0,
   cycleInterval: 14,
+  collage: 0,
   clearing: 0,
   // Three minutes between clearings, which nothing runs at until a preset turns
   // the depth up. Chosen against the cycler's chapters rather than by eye: a
@@ -748,11 +762,18 @@ const HINTS: Record<string, string> = {
   "post.weaveSlide": "How far a ribbon slides out of place.",
   "post.weaveTint": "How strongly the ribbons are dyed.",
   "post.weaveRate": "How fast the wave passes through them.",
-  "post.bubbles": "Soap bubbles rising over the page, each with a small copy of it inside.",
-  "post.bubblesScale": "How many fit down the frame. Low is a few big ones.",
-  "post.bubblesHold": "How much of the page each bubble holds.",
-  "post.bubblesFilm": "How colourful the soap film is.",
-  "post.bubblesRate": "How fast they rise.",
+  "post.flip": "Tiles of the page turning over in waves, dyed on the back.",
+  "post.flipCount": "How many tiles fit down the frame.",
+  "post.flipTint": "How strongly the backs are dyed.",
+  "post.flipRate": "How fast the waves come.",
+  "post.aura": "Poster colours radiating from the shapes in the drawing.",
+  "post.auraBands": "How many bands of colour.",
+  "post.auraReach": "How far from the ink they spread.",
+  "post.auraRate": "How fast the bands travel.",
+  "post.mosaic": "The page made of copies of itself, falling endlessly into the middle one.",
+  "post.mosaicCount": "How many copies across.",
+  "post.mosaicTint": "How strongly the copies are coloured.",
+  "post.mosaicRate": "How fast the fall is.",
   "post.strata": "Cuts the page into stacked sheets of paper, ink in front.",
   "post.strataDepth": "How far apart the sheets are.",
   "post.strataHues": "How much of the spectrum the sheets run through.",
@@ -826,6 +847,7 @@ const HINTS: Record<string, string> = {
 
   psychedelia: "How eagerly the piece turns effects on and off by itself.",
   cycleInterval: "Average seconds between one of those effects and the next.",
+  collage: "How often those effects are ones that cut up or recolour the drawing.",
   clearing: "How far the effects stand down during the quiet stretches between them.",
   clearingInterval: "Average seconds between one of those quiet stretches and the next.",
   wander: "How far the composition drifts from the settings on this panel.",
@@ -967,11 +989,18 @@ export const CONFIG_FIELDS: ConfigField[] = [
   field("shape", "post.weaveSlide", "ribbon slide", 0, 0.4, 0.005, (c) => c.post.weaveSlide, (c, v) => (c.post.weaveSlide = v)),
   field("shape", "post.weaveTint", "ribbon dye", 0, 1, 0.01, (c) => c.post.weaveTint, (c, v) => (c.post.weaveTint = v)),
   field("shape", "post.weaveRate", "ribbon rate", 0, 1, 0.01, (c) => c.post.weaveRate, (c, v) => (c.post.weaveRate = v)),
-  field("shape", "post.bubbles", "bubbles", 0, 1, 0.01, (c) => c.post.bubbles, (c, v) => (c.post.bubbles = v)),
-  field("shape", "post.bubblesScale", "bubble count", 0.8, 4, 0.1, (c) => c.post.bubblesScale, (c, v) => (c.post.bubblesScale = v)),
-  field("shape", "post.bubblesHold", "bubble view", 0.2, 1.5, 0.05, (c) => c.post.bubblesHold, (c, v) => (c.post.bubblesHold = v)),
-  field("shape", "post.bubblesFilm", "soap film", 0, 1, 0.01, (c) => c.post.bubblesFilm, (c, v) => (c.post.bubblesFilm = v)),
-  field("shape", "post.bubblesRate", "bubble rise", 0, 0.4, 0.005, (c) => c.post.bubblesRate, (c, v) => (c.post.bubblesRate = v)),
+  field("shape", "post.flip", "tile flip", 0, 1, 0.01, (c) => c.post.flip, (c, v) => (c.post.flip = v)),
+  field("shape", "post.flipCount", "flip tiles", 2, 12, 1, (c) => c.post.flipCount, (c, v) => (c.post.flipCount = v)),
+  field("shape", "post.flipTint", "flip dye", 0, 1, 0.01, (c) => c.post.flipTint, (c, v) => (c.post.flipTint = v)),
+  field("shape", "post.flipRate", "flip rate", 0, 0.5, 0.005, (c) => c.post.flipRate, (c, v) => (c.post.flipRate = v)),
+  field("print", "post.aura", "aura", 0, 1, 0.01, (c) => c.post.aura, (c, v) => (c.post.aura = v)),
+  field("print", "post.auraBands", "aura bands", 2, 20, 0.5, (c) => c.post.auraBands, (c, v) => (c.post.auraBands = v)),
+  field("print", "post.auraReach", "aura reach", 0.01, 0.15, 0.005, (c) => c.post.auraReach, (c, v) => (c.post.auraReach = v)),
+  field("print", "post.auraRate", "aura flow", 0, 1, 0.01, (c) => c.post.auraRate, (c, v) => (c.post.auraRate = v)),
+  field("shape", "post.mosaic", "mosaic", 0, 1, 0.01, (c) => c.post.mosaic, (c, v) => (c.post.mosaic = v)),
+  field("shape", "post.mosaicCount", "mosaic tiles", 3, 9, 2, (c) => c.post.mosaicCount, (c, v) => (c.post.mosaicCount = v)),
+  field("shape", "post.mosaicTint", "mosaic dye", 0, 1, 0.01, (c) => c.post.mosaicTint, (c, v) => (c.post.mosaicTint = v)),
+  field("shape", "post.mosaicRate", "mosaic fall", 0, 0.2, 0.005, (c) => c.post.mosaicRate, (c, v) => (c.post.mosaicRate = v)),
   field("shape", "post.strata", "cut paper", 0, 1, 0.01, (c) => c.post.strata, (c, v) => (c.post.strata = v)),
   field("shape", "post.strataDepth", "paper depth", 0, 0.15, 0.005, (c) => c.post.strataDepth, (c, v) => (c.post.strataDepth = v)),
   field("shape", "post.strataHues", "paper colours", 0, 2, 0.05, (c) => c.post.strataHues, (c, v) => (c.post.strataHues = v)),
@@ -1128,6 +1157,7 @@ export const CONFIG_FIELDS: ConfigField[] = [
 
   field("cycle", "psychedelia", "psychedelia", 0, 1, 0.01, (c) => c.psychedelia, (c, v) => (c.psychedelia = v)),
   field("cycle", "cycleInterval", "interval", 3, 60, 1, (c) => c.cycleInterval, (c, v) => (c.cycleInterval = v)),
+  field("cycle", "collage", "collage", 0, 1, 0.01, (c) => c.collage, (c, v) => (c.collage = v)),
   field("cycle", "clearing", "clearing", 0, 1, 0.01, (c) => c.clearing, (c, v) => (c.clearing = v)),
   field("cycle", "clearingInterval", "clearing gap", 40, 480, 5, (c) => c.clearingInterval, (c, v) => (c.clearingInterval = v)),
   field("cycle", "wander", "wander", 0, 1, 0.01, (c) => c.wander, (c, v) => (c.wander = v)),
