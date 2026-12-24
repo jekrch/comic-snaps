@@ -35,6 +35,22 @@ const VARIANT_FRAGMENTS: Record<PostVariant, string> = {
 };
 type Vec4 = [number, number, number, number];
 
+/** A composite program and the most layers it can draw in one pass. */
+interface Composite {
+  capacity: number;
+  program: Program;
+  mesh: Mesh;
+}
+
+/**
+ * Layers the small composite has room for.
+ *
+ * The shader is unrolled, one block and one texture per layer, and a block that
+ * is not used still costs something at every pixel. Most presets have one or two
+ * layers up and a few more while they change over.
+ */
+const FEW_LAYERS = 4;
+
 const TAU = Math.PI * 2;
 
 /** The halftone's classic CMY screen angles: 15deg, 75deg, 0deg. */
@@ -49,9 +65,26 @@ function vec4(): Vec4 {
   return [0, 0, 0, 0];
 }
 
-/** Frames between ring captures while slit-scan is *not* running — see
- *  `captureHistory`. One means every frame, which is what it was. */
-const HISTORY_IDLE_STRIDE = 3;
+/**
+ * Whether anything in the frame bends by refraction strength, which is all that
+ * dispersion acts on: every block in the post shader's `distortDisplace`.
+ */
+function refracts(post: VizFrame["post"]): boolean {
+  return (
+    post.deck > 0 ||
+    post.mobius > 0 ||
+    post.bulge !== 0 ||
+    post.twist !== 0 ||
+    post.ripple > 0 ||
+    post.pond > 0 ||
+    post.quasi > 0 ||
+    post.warp > 0 ||
+    post.turbulence > 0 ||
+    post.melt > 0 ||
+    post.flow > 0 ||
+    post.react > 0
+  );
+}
 
 /**
  * Frames drawn before the warm-up starts pulling programs forward — see `warm`.
@@ -99,8 +132,12 @@ export class WebGLBackend implements VizBackend {
   private readonly renderer: Renderer;
   private readonly gl: OGLRenderingContext;
   private readonly pool: TexturePool;
-  private readonly compositeProgram: Program;
-  private readonly compositeMesh: Mesh;
+  /** The composite pass, small and full size. The full one is built on first use:
+   *  see FEW_LAYERS. */
+  private readonly fewLayers: Composite;
+  private manyLayers: Composite | null = null;
+  /** Draw the next flat frame with the full one: see `warmManyLayers`. */
+  private layersWarming = false;
   /** The post chain without its heaviest effects: what draws nearly every frame. */
   private readonly postProgram: Program;
   private readonly postMesh: Mesh;
@@ -143,6 +180,7 @@ export class WebGLBackend implements VizBackend {
    */
   private readonly warmQueue: Array<() => void> = [
     () => this.ensureHandover(),
+    () => this.warmManyLayers(),
     () => this.ensureSpatial(),
     () => this.spatial?.warmSurface(),
     () => this.spatial?.warmShell(),
@@ -152,8 +190,6 @@ export class WebGLBackend implements VizBackend {
   ];
   /** Frames drawn, counted only until the warm queue is empty. */
   private frames = 0;
-  /** Frames since the last ring capture — see `captureHistory`. */
-  private historyIdle = 0;
   /**
    * Reused across frames by `renderShards` and `renderStage`.
    *
@@ -255,27 +291,7 @@ export class WebGLBackend implements VizBackend {
     const geometry = new Triangle(this.gl);
     this.geometry = geometry;
 
-    this.compositeProgram = new Program(this.gl, {
-      vertex: FULLSCREEN_VERT,
-      fragment: compositeFragment(this.maxShards),
-      depthTest: false,
-      depthWrite: false,
-      uniforms: {
-        uTex: { value: new Array(this.maxShards).fill(this.pool.blank) },
-        uBase: { value: this.pool.blank },
-        uUseBase: { value: 0 },
-        uBackground: { value: [0, 0, 0] },
-        uAspect: { value: 1 },
-        uCount: { value: 0 },
-        uRect: { value: Array.from({ length: this.maxShards }, vec4) },
-        uSrc: { value: Array.from({ length: this.maxShards }, vec4) },
-        uMisc: { value: Array.from({ length: this.maxShards }, vec4) },
-        uLevels: { value: Array.from({ length: this.maxShards }, unitLevels) },
-        uTint: { value: Array.from({ length: this.maxShards }, vec4) },
-        uMode: { value: new Array(this.maxShards).fill(0) },
-      },
-    });
-    this.compositeMesh = new Mesh(this.gl, { geometry, program: this.compositeProgram });
+    this.fewLayers = this.makeComposite(Math.min(FEW_LAYERS, this.maxShards));
 
     this.postProgram = new Program(this.gl, {
       vertex: FULLSCREEN_VERT,
@@ -465,6 +481,53 @@ export class WebGLBackend implements VizBackend {
     this.fields = new FieldPass(this.renderer, geometry, this.pool.blank, caps.reactSteps);
     this.targets = [this.makeTarget(1, 1), this.makeTarget(1, 1)];
     this.feedback = this.makeFeedback(1, 1);
+  }
+
+  private makeComposite(capacity: number): Composite {
+    const program = new Program(this.gl, {
+      vertex: FULLSCREEN_VERT,
+      fragment: compositeFragment(capacity),
+      depthTest: false,
+      depthWrite: false,
+      uniforms: {
+        uTex: { value: new Array(capacity).fill(this.pool.blank) },
+        uBase: { value: this.pool.blank },
+        uUseBase: { value: 0 },
+        uBackground: { value: [0, 0, 0] },
+        uAspect: { value: 1 },
+        uCount: { value: 0 },
+        uRect: { value: Array.from({ length: capacity }, vec4) },
+        uSrc: { value: Array.from({ length: capacity }, vec4) },
+        uMisc: { value: Array.from({ length: capacity }, vec4) },
+        uLevels: { value: Array.from({ length: capacity }, unitLevels) },
+        uTint: { value: Array.from({ length: capacity }, vec4) },
+        uMode: { value: new Array(capacity).fill(0) },
+      },
+    });
+    return { capacity, program, mesh: new Mesh(this.gl, { geometry: this.geometry, program }) };
+  }
+
+  /** The composite with room for every layer the device allows in one pass. */
+  private ensureManyLayers(): Composite {
+    return (this.manyLayers ??=
+      this.fewLayers.capacity >= this.maxShards
+        ? this.fewLayers
+        : this.makeComposite(this.maxShards));
+  }
+
+  /** Build it and have it draw the next frame, for the reason in `warmPost`. The
+   *  two agree on any frame the small one can draw. */
+  private warmManyLayers(): void {
+    if (this.manyLayers) return;
+    this.ensureManyLayers();
+    this.layersWarming = true;
+  }
+
+  /** The smallest composite with room for this many layers. */
+  private compositeFor(layers: number): Composite {
+    const warming = this.layersWarming;
+    this.layersWarming = false;
+    return warming || layers > this.fewLayers.capacity ? this.ensureManyLayers() : this.fewLayers;
   }
 
   /** Null once, and null for good, if the spatial programs will not build. */
@@ -701,12 +764,12 @@ export class WebGLBackend implements VizBackend {
     // alone would put a hard cut through every one of them under a crossing that
     // has none.
     const composed = this.applyHandover(frame, scene);
-    // Four effects read the frame at a level other than its own: the fractal, at
+    // Several effects read the frame at a level other than its own: the fractal, at
     // whatever rate its orbit is compressing by; the melt, at the level its
     // grain names; the keyplate, at the level it splits the drawing from the
     // colour on; and the relief, at the grain of its terrain. Any one of them
     // needs the chain, and between them this is no longer a single-preset cost —
-    // three are in the cycler's pool, so any run with psychedelia up can ask for
+    // most are in the cycler's pool, so any run with psychedelia up can ask for
     // it, and a run in a liquid or a light movement will ask often.
     //
     // Ahead of the fields rather than in post: bloom and the reaction sample this
@@ -718,6 +781,11 @@ export class WebGLBackend implements VizBackend {
         frame.post.melt > 0 ||
         frame.post.keyplate > 0 ||
         frame.post.relief > 0 ||
+        // Small copies of the page, and lines drawn from a softened one.
+        frame.post.lattice > 0 ||
+        frame.post.tile > 0 ||
+        frame.post.contour > 0 ||
+        frame.post.sheen > 0 ||
         // The tiles are small copies, and the other two are cut on a softened
         // page.
         frame.post.mosaic > 0 ||
@@ -931,7 +999,8 @@ export class WebGLBackend implements VizBackend {
     }
     this.pool.setPinned(pinned);
 
-    const uniforms = this.compositeProgram.uniforms;
+    const { capacity, program, mesh } = this.compositeFor(drawable.length);
+    const uniforms = program.uniforms;
     uniforms.uAspect.value = this.aspect;
     uniforms.uBackground.value = frame.background;
 
@@ -941,12 +1010,12 @@ export class WebGLBackend implements VizBackend {
     // across every batch — see `needsBase`.
     let presence = 0;
 
-    const batches = Math.max(1, Math.ceil(drawable.length / this.maxShards));
+    const batches = Math.max(1, Math.ceil(drawable.length / capacity));
     for (let batch = 0; batch < batches; batch++) {
-      const start = batch * this.maxShards;
-      const count = Math.max(0, Math.min(this.maxShards, drawable.length - start));
+      const start = batch * capacity;
+      const count = Math.max(0, Math.min(capacity, drawable.length - start));
 
-      for (let i = 0; i < this.maxShards; i++) {
+      for (let i = 0; i < capacity; i++) {
         if (i >= count) {
           uniforms.uMisc.value[i][2] = 0;
           uniforms.uTex.value[i] = this.pool.blank;
@@ -995,7 +1064,7 @@ export class WebGLBackend implements VizBackend {
       uniforms.uBase.value = read ? read.texture : this.pool.blank;
       uniforms.uUseBase.value = read ? 1 : 0;
 
-      this.renderer.render({ scene: this.compositeMesh, target: write, frustumCull: false });
+      this.renderer.render({ scene: mesh, target: write, frustumCull: false });
 
       read = write;
       write = this.targets[read === this.targets[0] ? 1 : 0];
@@ -1275,7 +1344,9 @@ export class WebGLBackend implements VizBackend {
     const parting = frame.post.strata * frame.post.strataDepth;
     look[0] = (parting * Math.cos(frame.phases.strata)) / this.aspect;
     look[1] = parting * 0.7 * Math.sin(frame.phases.strata);
-    post.uDisperse.value = frame.post.disperse;
+    // With nothing bending, the three channels land on the same pixel. Zero says
+    // so without paying for three passes and three reads.
+    post.uDisperse.value = refracts(frame.post) ? frame.post.disperse : 0;
     post.uBlur.value = frame.post.blur;
     post.uBlurSpin.value = frame.post.blurSpin;
     post.uBloom.value = frame.post.bloom;
@@ -1411,37 +1482,15 @@ export class WebGLBackend implements VizBackend {
   }
 
   /**
-   * Feed the frame ring — every frame while slit-scan is running, and at a
-   * stride once it stops.
+   * Feed the frame ring, only while something reads it.
    *
-   * The ring has to keep being fed with the effect at zero: one that only filled
-   * while slit-scan was running would hand the next pulse a frame from minutes
-   * ago, and old content cutting in is exactly what the slow ramp exists to
-   * prevent. But that argument is about the *age* of what is in the ring, not
-   * about the rate it is filled at, and paying a full-frame read plus a blit on
-   * every frame for the rest of a run buys nothing once the ring is warm. At the
-   * stride the oldest tile is a couple of seconds old rather than a fraction of
-   * one, which is just as far from "minutes ago", for a third of the bandwidth.
-   *
-   * The switch back to every frame leaves the ring briefly non-uniform in time:
-   * recent tiles a frame apart, older ones a stride apart. That used to be
-   * argued away as a ring's worth of frames, gone before the effect could be
-   * seen. At 60fps it was. On a phone running the fractal at twenty, the stride
-   * tiles were several seconds old and still in the ring when the slit-scan
-   * was showing. The read is now bounded by capture time instead (see
-   * `FieldPass.historyReach`), so stride tiles older than the span are never
-   * read at any frame rate.
+   * It is not kept warm in between. The read is bounded by capture time (see
+   * `FieldPass.historyReach`), so once an effect returns nothing captured before
+   * it is in reach, and the span refills in under half a second, well inside the
+   * slowest part of the ramp.
    */
   private captureHistory(live: boolean): void {
-    if (live) {
-      this.historyIdle = 0;
-      this.fields.capture(performance.now() / 1000, this.outputFbo);
-      return;
-    }
-    if (!this.fields.hasHistory) return;
-    if (++this.historyIdle < HISTORY_IDLE_STRIDE) return;
-    this.historyIdle = 0;
-    this.fields.capture(performance.now() / 1000, this.outputFbo);
+    if (live) this.fields.capture(performance.now() / 1000, this.outputFbo);
   }
 
   /**
@@ -1490,7 +1539,8 @@ export class WebGLBackend implements VizBackend {
     deleteTarget(this.gl, this.output);
     this.output = null;
     this.mipped.clear();
-    deleteProgram(this.gl, this.compositeProgram);
+    deleteProgram(this.gl, this.fewLayers.program);
+    if (this.manyLayers !== this.fewLayers) deleteProgram(this.gl, this.manyLayers?.program);
     deleteProgram(this.gl, this.postProgram);
     for (const mesh of Object.values(this.postVariants)) deleteProgram(this.gl, mesh.program);
     deleteProgram(this.gl, this.handoverProgram);

@@ -46,11 +46,10 @@ const HISTORY_TILE_SCALE = 0.25;
  * time. Twenty-five of them, captured every frame on the 60Hz desktop this
  * was tuned on, is 0.4 seconds, a trail. On a phone, held to 30 and usually
  * well under it in the heavier modes, the same twenty-five frames reach a
- * second or more back. While the ring is still catching up from its idle
- * stride they reach several. Through slit-scan, which lays the deepest tile
- * over most of the frame, that was the picture jumping back a few seconds
- * every time the cycler brought it in. In the fractal's flight it read as the
- * run resetting.
+ * second or more back. And the ring is only fed while something reads it, so
+ * what it holds when an effect returns can be minutes old. Read whole through
+ * slit-scan, which lays the deepest tile over most of the frame, that is the
+ * picture jumping back every time the cycler brings it in.
  *
  * So the shader is handed a reach in tiles worked out from when each one was
  * captured, rather than the whole ring. A slow device reads fewer, more widely
@@ -262,8 +261,8 @@ export class FieldPass {
    * that the oldest moment it reaches is at most HISTORY_SPAN before the newest.
    *
    * Walked off the capture times rather than derived from a frame rate, because
-   * the spacing is not uniform: tiles written at the idle stride sit further
-   * apart than the ones written since the effect came in, and a rate would
+   * the spacing is not uniform: tiles left from the last time an effect
+   * ran sit far behind the ones written since this one came in, and a rate would
    * get exactly that stretch of the ring wrong.
    */
   get historyReach(): number {
@@ -280,12 +279,6 @@ export class FieldPass {
       reachAge = age;
     }
     return reach;
-  }
-
-  /** Whether the ring has been allocated. Once it has, it is worth keeping fed
-   *  whatever the frame is asking for — see the caller. */
-  get hasHistory(): boolean {
-    return this.historyTarget !== null;
   }
 
   private get fieldSize(): [number, number] {

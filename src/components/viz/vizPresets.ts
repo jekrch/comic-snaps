@@ -50,8 +50,9 @@ export const VIZ_PRESETS: VizPreset[] = [
       crossfade: 0.45,
       zoomAmount: 1.35,
       rotateAmount: 0.08,
-      // Screen-blended layers over a wall of light comic pages pile up toward
-      // white, so the one over the base carries less than the default.
+      // One page at a time, so this only counts while a new page crosses the old
+      // one. Two light pages screened together pile up toward white, so the one
+      // on top carries less than the default.
       layerOpacity: 0.72,
       tintAmount: 0.3,
       /*
@@ -1216,15 +1217,15 @@ export const VIZ_PRESETS: VizPreset[] = [
        * * 2)`, so anything from 0.75 up is three — while taking something off
        * every pulse's peak and a little off the rate. That gap is deliberate and
        * it is the same distinction the scene makes: there is a page on the wall
-       * to be looked at here, where zoink's screened stack is already a
-       * blur, so the effects are asked to be weather over the corridor rather
+       * to be looked at here, where zoink's page is only material for the
+       * effects, so the effects are asked to be weather over the corridor rather
        * than to be the subject.
        */
       psychedelia: 0.78,
       // Under zoink's, above everything else's, which is this preset's whole
       // relationship to its parents: there is a page on the wall to be looked
-      // at here, so the colour it was printed in is worth more than it is in a
-      // screened stack — but the effects are still meant to be weather, and
+      // at here, so the colour it was printed in is worth more than it is in
+      // zoink, but the effects are still meant to be weather, and
       // weather that may not touch the colour is half a pool.
       colorFidelity: 0.45,
       // Between the two parents': a pulse every fifteen seconds or so at this

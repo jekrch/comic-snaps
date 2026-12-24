@@ -404,6 +404,15 @@ const float CONTOUR_WIDTH = 0.6;
  * at most s*FIT, so at any slide under 1/FIT there is no pole to guard against.
  */
 const float MOBIUS_FIT = 0.64;
+/** How much of the page one lattice triangle takes in. */
+const float LATTICE_CROP = 1.25;
+/** Hexagons per unit of uLatticeScale. Under one, so a star has room to be read. */
+const float LATTICE_CELLS = 0.6;
+/** Half the gutter between dealt panels, in frame heights. */
+const float DECK_GUTTER = 0.0045;
+/** Share of the frame's height that the contour and the sheen soften tone over.
+ *  Print grain is finer than this and the drawing is not. */
+const float TONE_SOFT = 0.012;
 /** Deepest the deal may cut. Sixteen panels, and a constant so the split loop
  *  unrolls — a uniform bound would leave the whole body live. The cycler draws
  *  well under it: see the panel-scale note on PostParams.deck. */
@@ -476,6 +485,9 @@ vec2 cdiv(vec2 a, vec2 b) {
  * the iteration is already carrying it.
  */
 float gSceneLod = 0.0;
+
+/** Ink in the gutters between dealt panels. See the deck. */
+float gGutter = 0.0;
 
 /** Ink drawn along the cuts the dials and the glass make, and the stain on a
  *  pane, a ribbon or a tile. Found with the geometry, applied once there is a
@@ -756,14 +768,24 @@ vec2 distortFold(vec2 uv) {
   }
 
   if (uLattice > 0.0) {
-    // Fold into the fundamental domain of the hexagonal triangle group: mirror
-    // into a quadrant, mirror across the 30 degree line, then translate the
-    // remainder back into the cell. What is left tiles the plane by reflection.
-    const vec3 hk = vec3(-0.8660254, 0.5, 0.5773503);
-    vec2 l = abs(toStage(uv) * uLatticeScale);
-    l -= 2.0 * min(dot(hk.xy, l), 0.0) * hk.xy;
-    l -= vec2(clamp(l.x, -hk.z * 0.5, hk.z * 0.5), 0.5);
-    uv = mix(uv, fromStage(l), uLattice);
+    // Fold into the fundamental domain of the hexagonal triangle group: find the
+    // hexagon this point is in, then mirror across its 60 and 30 degree lines.
+    // What is left is one small triangle, and it tiles the plane by reflection,
+    // so neighbours always meet without a seam.
+    const vec2 hex = vec2(1.0, 1.7320508);
+    float cells = uLatticeScale * LATTICE_CELLS;
+    vec2 l = toStage(uv) * cells;
+    vec2 la = mod(l + hex * 0.5, hex) - hex * 0.5;
+    vec2 lb = mod(l, hex) - hex * 0.5;
+    l = abs(dot(la, la) < dot(lb, lb) ? la : lb);
+    l -= 2.0 * min(dot(l, vec2(0.8660254, -0.5)), 0.0) * vec2(0.8660254, -0.5);
+    l -= 2.0 * min(dot(l, vec2(0.5, -0.8660254)), 0.0) * vec2(0.5, -0.8660254);
+    // The triangle wanders over the page, so the pattern keeps being remade from
+    // different parts of the drawing.
+    vec2 from = vec2(0.31 * sin(uTime * 0.041), 0.2 * sin(uTime * 0.053 + 1.1));
+    uv = mix(uv, fromStage((l - vec2(0.33, 0.1)) * LATTICE_CROP + from), uLattice);
+    // Each copy is small, so it is read from a smaller page or it shimmers.
+    gSceneLod = max(0.0, log2(cells * LATTICE_CROP) - 0.5) * uLattice;
   }
 
   if (uKaleido > 0.0) {
@@ -781,7 +803,10 @@ vec2 distortFold(vec2 uv) {
 
   // Tiling is a scale, not a blend: one copy at 0 is the identity, so the grid
   // grows continuously out of an undisturbed frame rather than cutting in.
-  if (uTile > 0.0) uv = mirrorUv((uv - 0.5) * (1.0 + uTile * 3.0) + 0.5);
+  if (uTile > 0.0) {
+    uv = mirrorUv((uv - 0.5) * (1.0 + uTile * 3.0) + 0.5);
+    gSceneLod += max(0.0, log2(1.0 + uTile * 3.0) - 0.5);
+  }
 
 #ifndef POST_NO_CUTS
   if (uDials > 0.0) {
@@ -1640,6 +1665,12 @@ vec2 distortDisplace(vec2 uv, float disp) {
      */
     float seed;
     vec4 cell = deckCell(uv, seed);
+    // The gutter opens as the panels part. Found where the panel edges are, on
+    // screen, so it stays straight whatever is happening inside them.
+    vec2 rim = min(uv - cell.xy, cell.zw - uv) * vec2(uAspect, 1.0);
+    float gutter = DECK_GUTTER * smoothstep(0.0, 0.5, uDeck);
+    gGutter = smoothstep(0.0, 0.15, uDeck) *
+      (1.0 - smoothstep(gutter, gutter + 1.5 / uResolution.y, min(rim.x, rim.y)));
     vec2 centre = (cell.xy + cell.zw) * 0.5;
     float spin = (hash21(vec2(seed, 9.13)) - 0.5) * uDeckTurn * uDeck * disp;
     float heading = hash21(vec2(seed, 3.71)) * TAU;
@@ -1943,6 +1974,17 @@ vec3 land(vec3 c) {
   float head = max(1.0 - knee, 1e-3);
   float mapped = knee + head * (1.0 - exp(-(peak - knee) / head));
   return min(c * (mapped / peak), 1.0);
+}
+
+/**
+ * The page's tone with the print grain taken out.
+ *
+ * For effects that draw lines or bands from tone. Read straight off the page
+ * they trace every speck of the paper and come out as noise.
+ */
+float softTone(vec2 uv, float lod) {
+  float level = max(lod, log2(max(1.0, uResolution.y * TONE_SOFT)));
+  return dot(textureLod(uScene, uv, level).rgb, LUMA);
 }
 
 void main() {
@@ -2259,6 +2301,8 @@ void main() {
   }
 #endif
 
+  if (uDeck > 0.0) col *= 1.0 - 0.92 * gGutter;
+
   if (uFeedbackAmount > 0.0) {
     float ca = uFeedbackTurn.x;
     float sa = uFeedbackTurn.y;
@@ -2341,7 +2385,9 @@ void main() {
      * turned to oil and still be read.
      */
     float lum = dot(col, LUMA);
-    vec3 film = cos(TAU * (lum * uSheenBands + uTime * uSheenDrift) + vec3(0.0, 2.0944, 4.1888));
+    // Mostly the softened tone, so the bands follow the shapes and not the grain.
+    float depth = mix(softTone(suvG, lod), lum, 0.25);
+    vec3 film = cos(TAU * (depth * uSheenBands + uTime * uSheenDrift) + vec3(0.0, 2.0944, 4.1888));
     film -= dot(film, LUMA);
     col += film * uSheen * (4.0 * lum * (1.0 - lum)) * 0.5;
   }
@@ -2386,8 +2432,8 @@ void main() {
   if (uCaustics > 0.0) {
     /*
      * Light through moving water: two ridged noises sliding across each other,
-     * with the net being where their ridges coincide. The interference is why
-     * the drift rate reads low — what a viewer follows moves several times
+     * with the net being their ridges and the places they cross. The crossings
+     * are why the drift rate reads low: what a viewer follows moves several times
      * faster than either layer does.
      *
      * Strictly at or below unity. The ridges are left exactly as the frame drew
@@ -2405,8 +2451,12 @@ void main() {
     float t = uTime * uCausticsSpeed;
     float a = 1.0 - abs(vnoise(q + vec2(t, -t * 0.73)) * 2.0 - 1.0);
     float b = 1.0 - abs(vnoise(q * 1.63 + vec2(-t * 0.61, t * 0.44)) * 2.0 - 1.0);
-    float web = pow(clamp(a * b, 0.0, 1.0), 2.2);
-    col *= 1.0 - uCaustics * 0.5 * (1.0 - web);
+    // Each ridge is a thin line and the lines cross, which is the net. The
+    // product adds the hot spots where they meet.
+    float line = max(a, b);
+    // Water bends blue further than red, so the lines have a warm edge.
+    vec3 web = pow(vec3(line), vec3(6.0, 8.0, 11.0)) * 0.75 + pow(a * b, 3.0) * 0.25;
+    col *= 1.0 - uCaustics * 0.6 * (1.0 - web);
   }
 
   if (uKrackle > 0.0) {
@@ -2442,10 +2492,12 @@ void main() {
      * every invocation takes the same path and the implicit derivative has the
      * neighbours it needs. It would not be safe under a per-pixel condition.
      */
-    float lum = dot(col, LUMA);
-    float band = fract(lum * uContourBands);
-    float w = max(fwidth(lum) * uContourBands, 1e-4);
-    float line = 1.0 - smoothstep(0.0, w * CONTOUR_WIDTH, min(band, 1.0 - band));
+    float height = softTone(suvG, lod) * uContourBands;
+    float band = fract(height);
+    float w = max(fwidth(height), 1e-4);
+    // Every fourth line is drawn heavier, as on a printed map.
+    float index = mod(floor(height + 0.5), 4.0) < 0.5 ? 2.0 : 1.0;
+    float line = 1.0 - smoothstep(0.0, w * CONTOUR_WIDTH * index, min(band, 1.0 - band));
     col *= 1.0 - line * uContour * CONTOUR_INK;
   }
 
