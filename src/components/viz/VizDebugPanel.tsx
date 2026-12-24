@@ -163,9 +163,9 @@ export default function VizDebugPanel({
   };
 
   return (
-    /* A column rather than one long scroll: the readout at the top and the copy
-       buttons at the bottom are wanted at every point in the list, and with a
-       hundred-odd sliders between them both used to be a scroll away. */
+    /* Only the title bar and the copy buttons are pinned. The readout and the
+       meters scroll with the sliders: together they are taller than a short
+       window, and pinned they left the sliders no room to scroll in. */
     <div
       ref={panelRef}
       className={`viz-tune-panel absolute top-0 left-0 bottom-0 w-72 max-w-[85vw] z-20
@@ -194,51 +194,51 @@ export default function VizDebugPanel({
         </button>
       </div>
 
-      <div className="viz-tune-band shrink-0 px-2.5 py-2.5 border-b border-black/40">
-        <div className="viz-tune-readout px-2 py-1.5 rounded-xs font-mono text-[10px] leading-relaxed tracking-wide">
-          <div>
-            {stats ? `${stats.fps.toFixed(0)} fps` : "—"} · {stats?.backend ?? "—"} ·{" "}
-            {stats?.scene ?? "—"}
-          </div>
-          <div>
-            shards {stats?.shards ?? 0} · tex {stats?.resident ?? 0}
-            {stats?.pending ? ` (+${stats.pending})` : ""} · res{" "}
-            {stats ? `${(stats.renderScale * 100).toFixed(0)}%` : "—"}
-            {stats?.contextLosses ? ` · lost ${stats.contextLosses}` : ""}
-          </div>
-          <div>
-            run {stats ? stats.clock.toFixed(0) : "—"}s · page{" "}
-            {stats ? stats.pageAge.toFixed(0) : "—"}s · engine #{stats?.build ?? "—"} · flight{" "}
-            {stats ? stats.juliaTravel.toFixed(2) : "—"}
-          </div>
-          <div className="opacity-55">seed {seed}</div>
-          {stats?.events.length ? (
-            <div className="mt-1 opacity-75">
-              {stats.events.map((event, i) => (
-                <div key={i}>{event}</div>
-              ))}
-            </div>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="viz-tune-band shrink-0 px-2.5 pb-2.5 border-b border-black/40">
-        <VizAudioMeters
-          reactor={reactor}
-          engine={engine}
-          config={config}
-          onChange={() => {
-            bump();
-            onChange?.();
-          }}
-          paused={leaving}
-        />
-      </div>
-
       {/* overflow-x is explicit: a box that scrolls on one axis and is `visible`
           on the other computes that other axis to `auto` too, and the list then
           creeps sideways under a finger that only meant to scroll it. */}
       <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden info-modal-scroll">
+        <div className="viz-tune-band shrink-0 px-2.5 py-2.5 border-b border-black/40">
+          <div className="viz-tune-readout px-2 py-1.5 rounded-xs font-mono text-[10px] leading-relaxed tracking-wide">
+            <div>
+              {stats ? `${stats.fps.toFixed(0)} fps` : "—"} · {stats?.backend ?? "—"} ·{" "}
+              {stats?.scene ?? "—"}
+            </div>
+            <div>
+              shards {stats?.shards ?? 0} · tex {stats?.resident ?? 0}
+              {stats?.pending ? ` (+${stats.pending})` : ""} · res{" "}
+              {stats ? `${(stats.renderScale * 100).toFixed(0)}%` : "—"}
+              {stats?.contextLosses ? ` · lost ${stats.contextLosses}` : ""}
+            </div>
+            <div>
+              run {stats ? stats.clock.toFixed(0) : "—"}s · page{" "}
+              {stats ? stats.pageAge.toFixed(0) : "—"}s · engine #{stats?.build ?? "—"} · flight{" "}
+              {stats ? stats.juliaTravel.toFixed(2) : "—"}
+            </div>
+            <div className="opacity-55">seed {seed}</div>
+            {stats?.events.length ? (
+              <div className="mt-1 opacity-75">
+                {stats.events.map((event, i) => (
+                  <div key={i}>{event}</div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="viz-tune-band shrink-0 px-2.5 pb-2.5 border-b border-black/40">
+          <VizAudioMeters
+            reactor={reactor}
+            engine={engine}
+            config={config}
+            onChange={() => {
+              bump();
+              onChange?.();
+            }}
+            paused={leaving}
+          />
+        </div>
+
         {groups.map(({ group, fields }) => {
           const expanded = open.has(group);
           return (

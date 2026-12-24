@@ -25,6 +25,7 @@
 
 /** Where the audio is coming from. Never serialised into a URL or a config —
  *  see the note on `start()`. */
+import { SoundChange } from "./soundChange";
 import { TAP_BUFFER, TAP_HOP, TAP_NAME, TAP_PROCESSOR } from "./audioTap";
 import { Tempogram } from "./tempogram";
 
@@ -56,6 +57,10 @@ export type AudioStatus =
 export interface AudioFrame {
   /** Broadband, normalised against recent history. */
   level: number;
+  /** True on the one frame the music is judged to have moved on to a different
+   *  section, with `change` the evidence. See `soundChange.ts`. */
+  section: boolean;
+  change: number;
   /**
    * How loud the last fifth of a second is against the last twenty-five, as an
    * amplitude ratio. 1 is "as loud as this run has been"; a chorus reads above
@@ -116,6 +121,26 @@ export interface AudioFrame {
   strengthLow: number;
   strengthMid: number;
   strengthHigh: number;
+  /**
+   * How big the hit each band is in the middle of has turned out to be, 0..1
+   * against that band's recent peaks, and 0 between hits.
+   *
+   * `strength` is taken on the frame the threshold was crossed, which is the
+   * foot of the attack: a kick goes on rising for several frames after it, so a
+   * soft one and a hard one cross at about the same height. This follows the
+   * attack to its top, over `HIT_WINDOW`, and is what tells them apart.
+   */
+  hitLow: number;
+  hitMid: number;
+  hitHigh: number;
+  /**
+   * Each band's amplitude against its own last few seconds. 1 is ordinary for
+   * this music, below about 0.7 is quiet and above about 1.3 is loud, which is
+   * MilkDrop's scale. Unsmoothed and unbounded: a kick reads 3 or more.
+   */
+  bass: number;
+  middle: number;
+  treble: number;
   /**
    * A mid-band onset landing on beat two or four, 0 on every other frame — the
    * backbeat, and the most legible pattern in nearly all popular music.
@@ -210,6 +235,8 @@ export interface AudioFrame {
 function emptyFrame(): AudioFrame {
   return {
     level: 0,
+    section: false,
+    change: 0,
     loudness: 1,
     low: 0,
     lowMid: 0,
@@ -231,6 +258,12 @@ function emptyFrame(): AudioFrame {
     strengthLow: 0,
     strengthMid: 0,
     strengthHigh: 0,
+    hitLow: 0,
+    hitMid: 0,
+    hitHigh: 0,
+    bass: 1,
+    middle: 1,
+    treble: 1,
     backbeat: 0,
     backbeatConfidence: 0,
     onsetCount: 0,
@@ -401,6 +434,31 @@ const ONSET_FLOOR = 0.0035;
  * stays authoritative over anything that reaches the frame.
  */
 const REFRACTORY = 0.1;
+/** Seconds after an onset its size goes on being measured. The low band's attack
+ *  is spread over most of the analysis window; past this it is the next note. */
+const HIT_WINDOW = 0.06;
+/** Seconds a band's biggest hit goes on being the measure of the others. Longer
+ *  than `ONSET_CEILING_FALL`: that one is hunting for events and should adapt,
+ *  this one is judging how hard they were and should remember. */
+const HIT_CEILING_FALL = 20;
+/** Seconds of its own past a band is compared with, and how much sooner than
+ *  that it settles when a run has only just begun. */
+const USUAL_TAU = 4;
+const USUAL_SETTLE = 0.5;
+/** How different the music has to be to be a new section, the fewest seconds
+ *  between two of them, and how long one waits for a kick to land on. The gap is
+ *  long because what a section triggers is every page on screen turning over. */
+const SECTION_CHANGE = 1.3;
+const SECTION_GAP = 20;
+const SECTION_HOLD = 1;
+/**
+ * How the kick's share of the mid band is learned: quickly toward a kick that
+ * brought less of it and slowly toward one that brought more, because more is
+ * usually a snare on the same beat. And how much over that share is taken out.
+ */
+const SPILL_FALL = 0.5;
+const SPILL_RISE = 0.04;
+const SPILL_MARGIN = 1.4;
 
 /**
  * Longest step the filters and the beat loop will take, real seconds.
@@ -1029,8 +1087,13 @@ class FluxBand {
   value = 0;
   fired = false;
   strength = 0;
+  /** The current hit's size so far. See `AudioFrame.hitLow`. */
+  hit = 0;
+  private hitFrom = 0;
+  private hitCeiling = 0;
+  private before = 0;
 
-  update(flux: number, dt: number, silent: boolean): void {
+  update(flux: number, amplitude: number, dt: number, silent: boolean): void {
     this.value = flux;
     this.fired = false;
     this.strength = 0;
@@ -1058,15 +1121,40 @@ class FluxBand {
     }
 
     this.ceiling *= Math.exp(-dt / ONSET_CEILING_FALL);
+    this.hitCeiling *= Math.exp(-dt / HIT_CEILING_FALL);
     this.since += dt;
-    if (silent || flux <= this.threshold || this.since < REFRACTORY) return;
+    if (silent || flux <= this.threshold || this.since < REFRACTORY) {
+      this.measureHit(amplitude, silent);
+      this.before = amplitude;
+      return;
+    }
 
     this.since = 0;
     this.fired = true;
+    this.hitFrom = this.before;
+    this.measureHit(amplitude, silent);
+    this.before = amplitude;
     if (flux > this.ceiling) this.ceiling = flux;
     // Against the recent peak, not the detection threshold — see
     // `ONSET_CEILING_FALL` for why the obvious denominator is the wrong one.
     this.strength = clamp01(flux / Math.max(ONSET_FLOOR * 2, this.ceiling));
+  }
+
+  /**
+   * How far the band has risen since just before the hit, in *amplitude*.
+   *
+   * Not flux, which is a difference of decibels: a drum hit out of near silence
+   * climbs sixty of them however it is played, and the ten between a soft one and
+   * a hard one are lost in that. As amplitudes those ten are a factor of three.
+   */
+  private measureHit(amplitude: number, silent: boolean): void {
+    if (silent || this.since > HIT_WINDOW) {
+      this.hit = 0;
+      return;
+    }
+    const rise = Math.max(0, amplitude - this.hitFrom);
+    if (rise > this.hitCeiling) this.hitCeiling = rise;
+    this.hit = this.hitCeiling > 0 ? clamp01(rise / this.hitCeiling) : 0;
   }
 
   /** 0..1 against the band's own display scale. */
@@ -1102,6 +1190,10 @@ class FluxBand {
     this.value = 0;
     this.fired = false;
     this.strength = 0;
+    this.hit = 0;
+    this.hitFrom = 0;
+    this.hitCeiling = 0;
+    this.before = 0;
   }
 }
 
@@ -1139,6 +1231,26 @@ export class AudioReactor {
   // `ArrayBufferLike`: `getByteFrequencyData` will not accept a view that might
   // be over shared memory.
   private spectrum: Uint8Array<ArrayBuffer> = new Uint8Array(0);
+  /**
+   * The same spectrum in unclipped decibels, read only to size a hit.
+   *
+   * The byte version stops at -30dB, which a kick in any modern master is over,
+   * so every kick from there up came back as the same number.
+   */
+  private decibels = new Float32Array(0);
+  /** The kick's share of the mid band, or -1 until there has been one. See
+   *  `learnSpill`; the rest is the kick it is in the middle of measuring. */
+  private spill = -1;
+  private kickPeak: [number, number, number, number] | null = null;
+  private quietBass = 0;
+  private quietMiddle = 0;
+  /** Each band's usual amplitude, and seconds of sound it was learned from. */
+  private readonly usual = new Float64Array(FLUX_BANDS);
+  private sounding = 0;
+  private readonly soundChange = new SoundChange();
+  private sinceSection = SECTION_GAP;
+  /** Seconds a section has been waiting for a kick to land on, or -1. */
+  private sectionWait = -1;
   private previous: Uint8Array<ArrayBuffer> = new Uint8Array(0);
   /** Inclusive bin index ranges per band, resolved once the sample rate is
    *  known. Empty until `start()` has succeeded. */
@@ -1435,6 +1547,7 @@ export class AudioReactor {
 
     const bins = analyser.frequencyBinCount;
     this.spectrum = new Uint8Array(bins);
+    this.decibels = new Float32Array(analyser.frequencyBinCount);
     this.previous = new Uint8Array(bins);
     // A bin's centre frequency is `index * sampleRate / fftSize`, so the whole
     // mapping falls out of the rate the context actually opened at — which is
@@ -1611,6 +1724,18 @@ export class AudioReactor {
     this.scalers.forEach((scaler) => scaler.reset());
     this.levelScaler.reset();
     this.flux.forEach((band) => band.reset());
+    this.spill = -1;
+    this.kickPeak = null;
+    this.quietBass = 0;
+    this.quietMiddle = 0;
+    this.usual.fill(0);
+    this.sounding = 0;
+    this.soundChange.reset();
+    this.sinceSection = SECTION_GAP;
+    this.sectionWait = -1;
+    this.current.bass = 1;
+    this.current.middle = 1;
+    this.current.treble = 1;
     this.sinceOnset = REFRACTORY;
     this.sinceLow = LOW_STALE;
     this.clarity = 0;
@@ -1683,6 +1808,9 @@ export class AudioReactor {
     frame.strengthLow = 0;
     frame.strengthMid = 0;
     frame.strengthHigh = 0;
+    frame.hitLow = 0;
+    frame.hitMid = 0;
+    frame.hitHigh = 0;
     frame.backbeat = 0;
     frame.drop = 0;
 
@@ -1691,6 +1819,7 @@ export class AudioReactor {
 
     const step = this.advance(dt);
     analyser.getByteFrequencyData(this.spectrum);
+    analyser.getFloatFrequencyData(this.decibels);
 
     this.readBands(step);
     this.readFlux(step);
@@ -1872,14 +2001,25 @@ export class AudioReactor {
      * every note. Divided by the band's own bin count so the three are
      * comparable; see `FLUX_EDGES`.
      */
+    if (!frame.silent) this.sounding += dt;
+    let bass = 0;
     for (let band = 0; band < FLUX_BANDS; band++) {
       const [from, to] = this.fluxBins[band];
       let sum = 0;
+      let amplitude = 0;
       for (let i = from; i <= to; i++) {
+        // -Infinity for digital silence, which comes out as the 0 it should.
+        amplitude += Math.pow(10, this.decibels[i] / 20);
         const delta = this.spectrum[i] - this.maxFiltered(i, from, to);
         if (delta > 0) sum += delta;
       }
-      this.flux[band].update(sum / Math.max(1, (to - from + 1) * 255), dt, frame.silent);
+      if (!frame.silent) this.compare(band, amplitude, dt);
+      if (band === 0) bass = amplitude;
+      if (band === 1) {
+        this.learnSpill(bass, amplitude);
+        amplitude = Math.max(0, amplitude - Math.max(0, this.spill) * SPILL_MARGIN * bass);
+      }
+      this.flux[band].update(sum / Math.max(1, (to - from + 1) * 255), amplitude, dt, frame.silent);
     }
 
     /*
@@ -1892,11 +2032,15 @@ export class AudioReactor {
      * actually happened.
      */
     frame.onsetLow = this.flux[0].fired;
+    this.trackSection(dt);
     frame.onsetMid = this.flux[1].fired;
     frame.onsetHigh = this.flux[2].fired;
     frame.strengthLow = this.flux[0].strength;
     frame.strengthMid = this.flux[1].strength;
     frame.strengthHigh = this.flux[2].strength;
+    frame.hitLow = this.flux[0].hit;
+    frame.hitMid = this.flux[1].hit;
+    frame.hitHigh = this.flux[2].hit;
     this.readBackbeat(frame);
 
     frame.fluxLow = this.flux[0].shown;
@@ -2003,6 +2147,70 @@ export class AudioReactor {
     const kickless = this.sinceLow > LOW_STALE;
     this.lockPhase(kickless ? 1 : PHASE_LOW_FLOOR);
     this.estimateTempo();
+  }
+
+  /**
+   * A new section, held for a kick so that the picture's answer starts with the
+   * music rather than on whichever frame the evidence happened to be enough.
+   * Not held for long: a string quartet has no kick.
+   */
+  private trackSection(dt: number): void {
+    const frame = this.current;
+    frame.section = false;
+    this.sinceSection += dt;
+    if (frame.silent) {
+      this.sectionWait = -1;
+      return;
+    }
+    frame.change = this.soundChange.update(this.decibels, dt);
+    if (this.sectionWait < 0) {
+      if (frame.change < SECTION_CHANGE || this.sinceSection < SECTION_GAP) return;
+      this.sectionWait = 0;
+    }
+    this.sectionWait += dt;
+    if (!frame.onsetLow && this.sectionWait < SECTION_HOLD) return;
+    frame.section = true;
+    this.sectionWait = -1;
+    this.sinceSection = 0;
+    this.soundChange.accept();
+  }
+
+  /** One band against its usual level. See `AudioFrame.bass`. */
+  private compare(band: number, amplitude: number, dt: number): void {
+    const tau = Math.min(USUAL_TAU, USUAL_SETTLE + this.sounding);
+    this.usual[band] += (amplitude - this.usual[band]) * coefficient(dt, tau);
+    const ratio = this.usual[band] > 0 ? amplitude / this.usual[band] : 1;
+    if (band === 0) this.current.bass = ratio;
+    else if (band === 1) this.current.middle = ratio;
+    else this.current.treble = ratio;
+  }
+
+  /**
+   * Learn how much mid band a kick brings with it, so that a kick is not also
+   * heard as a snare. Every kick has a click and a body that reach well past
+   * 200Hz, and sized on its own the mid band called each one most of a snare.
+   *
+   * Only the size is corrected. Whether the band *fired* is left alone, because
+   * the backbeat and the tempo are tuned on that.
+   */
+  private learnSpill(bass: number, middle: number): void {
+    const low = this.flux[0];
+    if (low.fired) {
+      this.kickPeak = [this.quietBass, this.quietMiddle, bass, middle];
+    } else if (this.kickPeak && low.hit > 0) {
+      this.kickPeak[2] = Math.max(this.kickPeak[2], bass);
+      this.kickPeak[3] = Math.max(this.kickPeak[3], middle);
+    } else if (this.kickPeak) {
+      const [fromBass, fromMiddle, toBass, toMiddle] = this.kickPeak;
+      this.kickPeak = null;
+      if (toBass > fromBass) {
+        const share = Math.max(0, toMiddle - fromMiddle) / (toBass - fromBass);
+        if (this.spill < 0) this.spill = share;
+        this.spill += (share - this.spill) * (share < this.spill ? SPILL_FALL : SPILL_RISE);
+      }
+    }
+    this.quietBass = bass;
+    this.quietMiddle = middle;
   }
 
   /**

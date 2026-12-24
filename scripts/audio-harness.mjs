@@ -150,6 +150,12 @@ class AnalyserStub {
       out[k] = byte < 0 ? 0 : byte > 255 ? 255 : byte;
     }
   }
+
+  /** The same analysis in decibels. The spec has both getters share one
+   *  smoothing step per render quantum, so this reads what the byte call made. */
+  getFloatFrequencyData(out) {
+    for (let k = 0; k < out.length; k++) out[k] = 20 * Math.log10(this.smoothed[k]);
+  }
 }
 
 /**

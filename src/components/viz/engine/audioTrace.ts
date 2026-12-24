@@ -234,32 +234,23 @@ class Track {
 
 /** Channel names dumped to the trace, in the order the binding computes them. */
 const CHANNELS = [
-  "grid",
   "dynamics",
-  "amplitude",
-  "beatPulse",
-  "barBreath",
-  "phrase",
   "sharp",
   "section",
   "arrival",
-  "barGain",
-  "wind",
-  "hitLow",
-  "hitMid",
-  "hitHigh",
-  "backbeat",
-  "handover",
-  "stride",
-  "fast",
-  "swell",
-  "tonal",
-  "shimmer",
+  "bass",
+  "middle",
+  "treble",
+  "presence",
   "tide",
+  "kick",
+  "snare",
   "accent",
   "luma",
   "hue",
-  "barPhase",
+  "glideX",
+  "glideY",
+  "handover",
 ] as const;
 
 /** Analysis columns, so the delivered spectrum can be read against the input
@@ -280,6 +271,12 @@ const FEATURES = [
   "onsetLow",
   "onsetMid",
   "onsetHigh",
+  "hitLow",
+  "hitMid",
+  "hitHigh",
+  "bass",
+  "middle",
+  "treble",
   "backbeat",
   "backbeatConfidence",
   "fill",
@@ -409,8 +406,8 @@ export class AudioProbe {
    * needed whether or not a post chain is built — a run with no panels in it
    * still advances every channel.
    */
-  /** The figure named by the last `deliver`. See §20. */
-  figure = "";
+  /** What was moving the frame at the last `deliver`. */
+  leading = "";
 
   observe(frame: AudioFrame | null, dt: number): void {
     this.frame = frame;
@@ -439,11 +436,8 @@ export class AudioProbe {
    */
   deliver(post: PostParams, binding: AudioBinding): void {
     const dt = this.dt;
-    // Which of §20's figures the beat row is spending itself through. Carried
-    // here rather than read off the binding by the panel, because the panel holds
-    // a probe and never the binding — and this is the one thing about that row
-    // which cannot be read off the picture with any confidence.
-    this.figure = binding.figureName;
+    // Carried here because the panel holds a probe and never the binding.
+    this.leading = binding.leading;
     for (const key of TRACKED_POST) {
       const reach = this.rowFor(key);
       reach.authored = this.authoredSnapshot.get(key) ?? post[key];

@@ -111,8 +111,7 @@ const JULIA_DRIFT_RATE = 0.031;
  * gestures are discrete, and this is the largest of them: every page on screen
  * crossing over at once because the music just changed. The bar is high on
  * purpose — the cue's own floor is one every twenty seconds, and a page turn is
- * worth rather less than that often — so the small half of every cue is spent on
- * the cycler alone and only a real arrival moves the panels.
+ * worth rather less than that often.
  *
  * The cue arrives already scaled by `reactivity`, so this bar is also what makes
  * depth mean something to a gesture that has no depth: under about 0.6 the
@@ -729,15 +728,15 @@ export class Director {
   private spendSection(): void {
     /*
      * Two cues, spent the same way and detected on completely different
-     * evidence — see `AudioBinding.arrival`. The section row compares two
-     * averages of the run's dynamics twenty seconds apart; the arrival is the
+     * evidence, see `AudioBinding.arrival`. A section is the balance of the
+     * sound having changed, see `soundChange.ts`; the arrival is the
      * low end coming back after a break, and it resolves to the frame it happens
      * on. Whichever is larger decides how much is spent.
      *
      * An arrival counts for more than its own size, because what it is is
      * better evidence: a drop is an event the composition can be *sure* about,
-     * where a section is a slow figure crossing a threshold. So it clears the
-     * turnover bar on its own.
+     * where a section is a judgement made a couple of seconds after it. So it
+     * clears the turnover bar on its own.
      */
     const section = Math.max(this.audio.section, this.audio.arrival);
     if (section <= 0) return;
@@ -980,7 +979,7 @@ export class Director {
   }
 
   /**
-   * The whole flat composition scaled about the frame centre, on the bar.
+   * The whole flat composition scaled about the frame centre, along the camera's glide.
    *
    * Applied to the resolved draw rather than to the shards themselves, so it is
    * a property of the frame and not of the layers: nothing accumulates, and a
@@ -994,28 +993,24 @@ export class Director {
    */
   private pulse(draw: DrawShard, shardId: number): DrawShard {
     /*
-     * And the walk over the top of it — §16 of
-     * `docs/visualizer-audio-attribution.md`.
-     *
-     * The two belong in one transform because the overscan is what pays for the
-     * offset: a translation on its own would pull a full-bleed layer's own edge
-     * into shot on the beat, which is the loudest possible way to fail at being
-     * subtle. See `AudioBinding.stride`.
+     * And the camera's glide over the top of it. The two belong in one transform because
+     * the overscan is what pays for the offset: a translation on its own would
+     * pull a full-bleed layer's own edge into shot. See `AudioBinding.glide`.
      *
      * Deliberately only the flat path. The formations have a flight of their own
      * that already moves the whole frame, and a second whole-frame translation
      * over the top of it is two motions the eye has to separate rather than one
      * it can attribute.
      */
-    const stride = this.audio.stride;
-    const scale = this.audio.pulse(shardId) * stride.overscan;
-    if (scale <= 1.0001 && stride.x === 0 && stride.y === 0) return draw;
+    const glide = this.audio.glide;
+    const scale = this.audio.pulse(shardId) * glide.overscan;
+    if (scale <= 1.0001 && glide.x === 0 && glide.y === 0) return draw;
     const cx = this.aspect / 2;
     const cy = 0.5;
     const rect = draw.dstRect;
     draw.dstRect = {
-      x: cx + (rect.x - cx) * scale + stride.x,
-      y: cy + (rect.y - cy) * scale + stride.y,
+      x: cx + (rect.x - cx) * scale + glide.x,
+      y: cy + (rect.y - cy) * scale + glide.y,
       w: rect.w * scale,
       h: rect.h * scale,
     };
@@ -1146,23 +1141,26 @@ export class Director {
    * spaces the copies out rather than slowing the whole effect down.
    */
   private advancePhases(post: PostParams, clockDt: number): VizPhases {
+    // The continuous motions run on a clock the music speeds up. The ones that
+    // step or flip keep the plain one, because those are held to the bar.
+    const paced = clockDt * this.audio.pace;
     // Wrapped, unlike the angles below, because it can be: the shader reads this
     // through a cosine of one cycle, so every whole turn is discardable — and
     // discarding them is what keeps a screensaver left running overnight from
     // slowly losing the fraction that is the whole of what the phase means.
     this.phases.pane = (this.phases.pane + post.paneRate * clockDt) % 1;
-    this.phases.kaleido += post.kaleidoSpin * clockDt;
+    this.phases.kaleido += post.kaleidoSpin * paced;
     // The slide's heading. Integrated rather than evaluated for the reason all
     // of these are: an effect ramping in finds the direction already turning,
     // and a rate the drift is moving bends the circulation instead of jumping it.
-    this.phases.mobius += post.mobiusRate * clockDt;
-    this.phases.relief += post.reliefRate * clockDt;
-    this.phases.dials = (this.phases.dials + post.dialsRate * clockDt) % TAU;
-    this.phases.glass = (this.phases.glass + post.glassRate * clockDt) % TAU;
-    this.phases.echo = (this.phases.echo + post.echoRate * clockDt) % 1;
-    this.phases.weave = (this.phases.weave + post.weaveRate * clockDt) % TAU;
-    this.phases.strata = (this.phases.strata + post.strataRate * clockDt) % TAU;
-    this.phases.bubbles = (this.phases.bubbles + post.bubblesRate * clockDt) % BUBBLE_WRAP;
+    this.phases.mobius += post.mobiusRate * paced;
+    this.phases.relief += post.reliefRate * paced;
+    this.phases.dials = (this.phases.dials + post.dialsRate * paced) % TAU;
+    this.phases.glass = (this.phases.glass + post.glassRate * paced) % TAU;
+    this.phases.echo = (this.phases.echo + post.echoRate * paced) % 1;
+    this.phases.weave = (this.phases.weave + post.weaveRate * paced) % TAU;
+    this.phases.strata = (this.phases.strata + post.strataRate * paced) % TAU;
+    this.phases.bubbles = (this.phases.bubbles + post.bubblesRate * paced) % BUBBLE_WRAP;
     /*
      * The pond's rings, wrapped — and unusually, wrapped against something
      * other than one.
@@ -1175,11 +1173,11 @@ export class Director {
      * wrapping at all would spend an overnight run's float on whole cycles
      * nobody can see, which is the pane's argument in a different unit.
      */
-    this.phases.pond = (this.phases.pond + post.pondRate * clockDt) % POND_CYCLE;
+    this.phases.pond = (this.phases.pond + post.pondRate * paced) % POND_CYCLE;
     if (this.phases.pond < 0) this.phases.pond += POND_CYCLE;
-    this.phases.droste += post.drosteSpin * Math.max(0.15, post.drostePeriod) * clockDt;
-    this.phases.fold += post.foldSpin * clockDt;
-    this.phases.tunnel += post.tunnelSpin * clockDt;
+    this.phases.droste += post.drosteSpin * Math.max(0.15, post.drostePeriod) * paced;
+    this.phases.fold += post.foldSpin * paced;
+    this.phases.tunnel += post.tunnelSpin * paced;
     // The walk around the Mandelbrot cardioid. Integrated like the rest, which
     // here means the seed can be slowed, stopped or reversed and the figure
     // carries on from the set it is currently showing rather than cutting to
@@ -1227,7 +1225,7 @@ export class Director {
      * fractional part is the whole of what this phase is for.
      */
     const perTurn = Math.max(0.05, juliaEfoldsPerTurn(post.juliaShape, this.phases.julia));
-    this.phases.juliaTravel += (post.juliaFlight * clockDt) / perTurn;
+    this.phases.juliaTravel += (post.juliaFlight * paced) / perTurn;
     this.phases.juliaTravel -=
       Math.floor(this.phases.juliaTravel / JULIA_WRAP) * JULIA_WRAP;
     /*
@@ -1270,8 +1268,12 @@ export class Director {
       (1 + this.clearLevel * CLEAR_FLIGHT) *
       (autonomy + (this.audio.flight - 1)) *
       clockDt;
-    this.phases.orbit += this.config.stageSpin * (autonomy + (this.audio.spin - 1)) * clockDt;
-    this.phases.swell += this.config.stageDisplaceRate * clockDt;
+    // A formation the camera does not fly through is given the bass in its turn,
+    // or it would be the one place the low end moved nothing.
+    const turn =
+      this.audio.spin - 1 + (this.config.stageFlight === 0 ? this.audio.flight - 1 : 0);
+    this.phases.orbit += this.config.stageSpin * (autonomy + turn) * clockDt;
+    this.phases.swell += this.config.stageDisplaceRate * paced;
     return this.phases;
   }
 

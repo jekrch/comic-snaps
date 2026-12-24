@@ -139,12 +139,12 @@ const POST_ROWS = [
  * readout of the post chain alone would miss the majority of the delivered motion.
  * Each is reported against its own neutral: 1 for the gains, 0 for the walk.
  */
-const GAIN_KEYS = ["frameScale", "layer1", "flight", "spin", "strideX"];
+const GAIN_KEYS = ["frameScale", "layer1", "flight", "spin", "glideX"];
 
 /** Internal channels, for telling a binding that is not delivering from one that
  *  is not being fed. `grid` near 0 means every row below it is reading the energy
  *  path, and no amount of tuning the rows will make that rhythmic. */
-const CHANNEL_KEYS = ["grid", "amplitude", "fast", "swell", "beatPulse", "barBreath", "stride"];
+const CHANNEL_KEYS = ["bass", "middle", "treble", "presence", "tide", "kick", "snare"];
 
 /** Denominator floor for `depth`, matching `audioTrace.REACH_FLOOR`: a parameter
  *  authored at 0 reports a large relative reach rather than a division by zero,
@@ -152,26 +152,10 @@ const CHANNEL_KEYS = ["grid", "amplitude", "fast", "swell", "beatPulse", "barBre
 const REACH_FLOOR = 1e-4;
 
 /**
- * How far ahead of its beat the binding's motion runs, in bars — the shift the
- * per-beat column is taken under.
- *
- * Every gesture on the synthesised path deliberately *leads*: `pulseShape` peaks
- * `1 - BEAT_PEAK` before the beat and rises for `BEAT_RISE` ahead of that, and the
- * walk is launched `STRIDE_GLIDE` early so that it is settled when the beat lands.
- * That is the whole reason the composition arrives *with* the music rather than
- * after it — and it means the movement belonging to beat one happens during beat
- * four.
- *
- * Binned raw, therefore, this column inverts the answer. Measured on a vocabulary
- * whose masks accent one and three by construction, the walk reported `3 48 2 47` —
- * beats two and four, the exact opposite of what it was doing. The gestures were
- * correct; the instrument was reading the run-up instead of the landing.
- *
- * One figure for every channel, taken from the beat pulse — `0.34` of a beat, which
- * is `0.085` of a bar. The walk's own lead is 0.38 of a beat, close enough that a
- * single shift does not misattribute either.
+ * How far ahead of its beat the binding's motion runs, in bars. Nothing leads any
+ * more: a hit is answered when it is heard, and this bench runs with no latency.
  */
-const ARRIVAL_LEAD = (0.3 + 0.04) / 4;
+const ARRIVAL_LEAD = 0;
 
 /** Seconds at the head of the run excluded from every statistic.
  *
@@ -412,9 +396,7 @@ async function run(samples, { fps, jitter, seed = 7, bpm, attack, reactivity }) 
   let previous = 0;
   let lockedFrames = 0;
   let frames = 0;
-  /** Frames spent under each figure — §20. A run that never leaves one voice is
-   *  the failure that section was opened to fix, so it is worth being able to see
-   *  at a glance rather than inferring it from the rows. */
+  /** Frames spent with each instrument moving the frame. */
   const figures = new Map();
 
   while (time < duration) {
@@ -441,16 +423,17 @@ async function run(samples, { fps, jitter, seed = 7, bpm, attack, reactivity }) 
       for (const key of keys) record(key, post[key]);
     }
 
-    const stride = binding.stride;
-    record("frameScale", binding.pulse(0) * stride.overscan);
+    const glide = binding.glide;
+    record("frameScale", binding.pulse(0) * glide.overscan);
     record("layer1", binding.pulse(1));
     record("flight", binding.flight);
     record("spin", binding.spin);
-    record("strideX", stride.x);
+    record("glideX", glide.x);
 
     const channels = binding.channels;
     for (const key of CHANNEL_KEYS) record(key, channels[key]);
-    figures.set(binding.figureName, (figures.get(binding.figureName) ?? 0) + 1);
+    const leading = binding.leading || "rest";
+    figures.set(leading, (figures.get(leading) ?? 0) + 1);
   }
 
   reactor.stop();
@@ -465,7 +448,7 @@ async function run(samples, { fps, jitter, seed = 7, bpm, attack, reactivity }) 
   for (const key of GAIN_KEYS) {
     // The gains sit around 1 and the walk around 0; both report against their own
     // neutral, which is what makes `depth` mean the same thing down the column.
-    const neutral = key === "strideX" ? 0 : 1;
+    const neutral = key === "glideX" ? 0 : 1;
     rows.push({ row: "gain", key, ...measure(series.get(key), times, beat, neutral || 1) });
   }
   for (const key of CHANNEL_KEYS) {
@@ -559,7 +542,7 @@ console.log(
 for (const result of results) {
   console.log(
     `\n  ${result.name} @ ${result.bpm}BPM  ·  locked ${(result.lock * 100).toFixed(0)}% of frames` +
-      `\n  figures: ${result.voices.join("  ·  ")}\n`
+      `\n  led by: ${result.voices.join("  ·  ")}\n`
   );
   console.log("  " + line(HEAD));
   console.log("  " + WIDTHS.map((w) => "-".repeat(w)).join(" "));

@@ -151,22 +151,13 @@ export interface VizConfig {
    */
   reactivity: number;
   /**
-   * How *sharply* the music moves it — beat-rate detail against bar and section
-   * scale swell, 0..1.
+   * How *suddenly* the music moves it, 0..1. The other axis from `reactivity`,
+   * which is how far.
    *
-   * The second axis of §6 of `docs/visualizer-audio-reach.md`, and the reason
-   * that section exists: one knob conflated depth with sharpness, so the only
-   * search available to somebody who found the result twitchy was to make it
-   * quieter — which is the search that produced a version of this feature that
-   * did nothing at all. Depth and sharpness are separate axes and this is the
-   * other one.
-   *
-   * At 0 the fast row of the hierarchy closes: the colour, the press and the
-   * trail pump still follow the music, but on the bar's shape rather than the
-   * beat's, and the accent never fires. The composition breathes and never
-   * twitches. At 1 the beat and accent channels are fully open. Neither end
-   * changes how far anything travels — the geometry is on the bar row at both,
-   * which is where nearly all of the depth lives.
+   * At 1 the speeds rise within a tenth of a second of the band that drives them
+   * and the hits show at full brightness. At 0 the speeds take half a second to
+   * come up and longer to settle, and single hits do not show at all. Neither
+   * end moves the picture: see the rule at the top of `audioBind.ts`.
    *
    * Capped, not scaled, under `prefers-reduced-motion` — see `effectiveAttack`.
    */
@@ -858,7 +849,7 @@ const HINTS: Record<string, string> = {
   stageSwirl: "A current running through the formation, scattering it.",
 
   reactivity: "How far the composition follows the music, once it is listening.",
-  attack: "How sharply it follows: down for a breath over each bar, up for the beat.",
+  attack: "How quickly motion speeds up with the music, and how brightly hits show.",
   audioLift: "How far the music may push the press out of register on its own.",
   audioLatency: "Milliseconds the composition runs ahead, to cancel capture delay. Raise until hits land on the beat.",
 
@@ -1389,14 +1380,14 @@ export const AUDIO_CHARACTERS: readonly AudioCharacter[] = [
   {
     id: "breathe",
     label: "breathe",
-    hint: "Follows the music over bars and phrases, never on the beat. The calm one, and what a reduced-motion preference gets whichever of these is chosen.",
+    hint: "Drifts faster and slower with the music, and ignores single hits. The calm one, and what a reduced-motion preference gets whichever of these is chosen.",
     reactivity: 0.65,
     attack: 0.1,
   },
   {
     id: "groove",
     label: "groove",
-    hint: "The default. Geometry on the bar, colour and press on the beat.",
+    hint: "The default. Motion quickens with the bass, and drums show as light and ink.",
     reactivity: 0.75,
     attack: 0.7,
   },

@@ -188,12 +188,6 @@ const spikes = (name) => {
   for (let i = 1; i < values.length; i++) if (values[i] > 0 && values[i - 1] === 0) count++;
   return count;
 };
-const spread = (name) => {
-  const values = column(name);
-  if (!values) return null;
-  const m = mean(values);
-  return Math.sqrt(mean(values.map((v) => (v - m) ** 2)));
-};
 const share = (name) => {
   const values = column(name);
   return values ? mean(values.map((v) => (v > 0.5 ? 1 : 0))) : null;
@@ -210,9 +204,5 @@ report("sections", spikes("ch_section"));
 report("arrivals (drops)", spikes("ch_arrival"));
 report("backbeats", spikes("backbeat"));
 report("accents", spikes("ch_accent"));
-// The spread of the bar latch is the direct measure of §3.2: at zero, every bar
-// travelled exactly as far as every other one, which is the defect the whole
-// document is about.
-report("bar-to-bar spread", spread("ch_barGain"));
 report("mean handover", mean(column("ch_handover") ?? [0]));
 console.log("");
