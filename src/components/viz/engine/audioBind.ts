@@ -164,12 +164,24 @@ const DYNAMICS_MAX = 1.35;
 /** Minimum real seconds between drops. */
 const ARRIVAL_GAP = 15;
 
-/** The accent: a hit that stands out from the ones around it, rarely. */
-const ACCENT_MIN_GAP = 6;
-const ACCENT_RATIO = 1.6;
+/**
+ * A breakdown and what follows it. While the bottom is out of the music every
+ * speed eases down, over a couple of seconds, to this share less than it was.
+ * When the bass comes back they let go at once and run over for a moment. It is
+ * the pull and release the track is making, made with speed alone.
+ */
+const HUSH_DEPTH = 0.5;
+const HUSH_RISE = 1.8;
+const HUSH_FALL = 0.12;
+const SURGE = 0.6;
+const SURGE_RISE = 0.12;
+const SURGE_FALL = 1.6;
+
+/** The accent: a burst of ink where the music turns a corner, which is a new
+ *  section or a drop and never just a loud hit. A section's is a little under. */
+const ACCENT_SECTION = 0.75;
 const ACCENT_ATTACK = 0.05;
 const ACCENT_RELEASE = 0.6;
-const ACCENT_MEMORY = 0.12;
 const ACCENT_OPEN = 0.02;
 
 /** How much of its *own* motion the composition gives up while the music is
@@ -192,6 +204,8 @@ export interface AudioChannels {
   kick: number;
   snare: number;
   accent: number;
+  hush: number;
+  surge: number;
   luma: number;
   hue: number;
   glideX: number;
@@ -231,10 +245,14 @@ export class AudioBinding {
 
   private accent = 0;
   private accentPeak = 0;
-  private sinceAccent = ACCENT_MIN_GAP;
-  private onsetAverage = 0;
   /** Whether the safety governor let the current accent reach the highlights. */
   private accentFlash = false;
+
+  /** How far into a breakdown the picture has settled, and the release out of
+   *  one. See `HUSH_DEPTH`. */
+  private hush = 0;
+  private surge = 0;
+  private surgeCharge = 0;
 
   private handover = 0;
 
@@ -252,6 +270,8 @@ export class AudioBinding {
     kick: 0,
     snare: 0,
     accent: 0,
+    hush: 0,
+    surge: 0,
     luma: 0,
     hue: 0,
     glideX: 0,
@@ -274,6 +294,8 @@ export class AudioBinding {
     out.kick = this.kick.value;
     out.snare = this.snare.value;
     out.accent = this.accent;
+    out.hush = this.hush;
+    out.surge = this.surge;
     out.luma = this.luma;
     out.hue = this.hue;
     out.glideX = this.glide.x;
@@ -314,23 +336,23 @@ export class AudioBinding {
 
   /** Gains on the spatial camera's flight and turn. */
   get flight(): number {
-    return 1 + FLIGHT_PRESENCE * this.presence + FLIGHT_BASS * this.bass;
+    return (1 + FLIGHT_PRESENCE * this.presence + FLIGHT_BASS * this.bass) * this.tension;
   }
 
   get spin(): number {
-    return 1 + SPIN_PRESENCE * this.presence + SPIN_MIDDLE * this.middle;
+    return (1 + SPIN_PRESENCE * this.presence + SPIN_MIDDLE * this.middle) * this.tension;
   }
 
   /** How far the drift's rate is from its own just now, as a share of it. */
   get sway(): number {
-    const wanted = SWAY_BASS * (this.bass - this.bassUsual);
+    const wanted = (1 + SWAY_BASS * (this.bass - this.bassUsual)) * this.tension - 1;
     return Math.min(SWAY_FASTEST, Math.max(SWAY_SLOWEST, wanted));
   }
 
   /** Gain on every rate the effects turn and travel at. All of those are
    *  integrated, so a gain on one bends a motion and cannot jump it. */
   get pace(): number {
-    return 1 + PACE_PRESENCE * this.presence + PACE_BASS * this.bass;
+    return (1 + PACE_PRESENCE * this.presence + PACE_BASS * this.bass) * this.tension;
   }
 
   /** A new section, as large as `reactivity` allows, on the one frame it is
@@ -396,7 +418,8 @@ export class AudioBinding {
 
     this.trackDrive(live, travel, dt);
     this.trackHits(live, travel, dt);
-    this.trackAccent(live, depth, dt, safety);
+    this.trackAccent(dt, safety);
+    this.trackBreak(live, depth, dt);
     this.trackTurn(live, dt);
 
     // One limiter over everything that can brighten the frame, and nothing
@@ -431,7 +454,9 @@ export class AudioBinding {
 
     if (this.presence > 0.001) {
       this.along +=
-        (GLIDE_IDLE + GLIDE_PRESENCE * this.presence + GLIDE_BASS * this.bass) * dt;
+        (GLIDE_IDLE + GLIDE_PRESENCE * this.presence + GLIDE_BASS * this.bass) *
+        this.tension *
+        dt;
     }
     // The colour walks at the melody's pace, so a held chord carries it and a
     // drum break leaves it where it is.
@@ -489,31 +514,22 @@ export class AudioBinding {
     this.turn += (this.turnTo - this.turn) * coefficient(dt, TURN_TAU);
   }
 
-  private trackAccent(
-    live: AudioFrame | null,
-    depth: number,
-    dt: number,
-    safety: SafetyGovernor
-  ): void {
+  private trackBreak(live: AudioFrame | null, depth: number, dt: number): void {
+    this.hush = follow(this.hush, live?.inBreak ? depth : 0, dt, HUSH_RISE, HUSH_FALL);
+    this.surgeCharge = Math.max(this.surgeCharge * Math.exp(-dt / SURGE_FALL), this.arrivalCue);
+    this.surge = follow(this.surge, this.surgeCharge, dt, SURGE_RISE, SURGE_FALL);
+  }
+
+  /** What a breakdown and its release multiply every speed by. */
+  private get tension(): number {
+    return (1 - HUSH_DEPTH * this.hush) * (1 + SURGE * this.surge);
+  }
+
+  private trackAccent(dt: number, safety: SafetyGovernor): void {
     this.accentPeak *= Math.exp(-dt / ACCENT_RELEASE);
-    this.sinceAccent += dt;
     const open = this.sharp > ACCENT_OPEN;
-    let size = 0;
-    if (live?.onset) {
-      // Against the hits around it, because on a busy track every hit clears a
-      // fixed bar and on a sparse one none of them do.
-      if (
-        this.sinceAccent >= ACCENT_MIN_GAP &&
-        live.onsetStrength > this.onsetAverage * ACCENT_RATIO
-      ) {
-        size = live.onsetStrength * depth;
-      }
-      this.onsetAverage += (live.onsetStrength - this.onsetAverage) * ACCENT_MEMORY;
-    }
-    // A drop has had no hits around it to stand out from, so it is not asked to.
-    size = Math.max(size, this.arrivalCue);
+    const size = Math.max(ACCENT_SECTION * this.sectionCue, this.arrivalCue);
     if (size > 0 && open) {
-      this.sinceAccent = 0;
       this.accentPeak = Math.max(this.accentPeak, clamp01(size) * this.sharp);
       // The krackle reaches the highlights, so it is a flash like any other and
       // the governor answers it. Refused, this one is not drawn.
@@ -607,8 +623,9 @@ export class AudioBinding {
     this.sinceArrival = ARRIVAL_GAP;
     this.accent = 0;
     this.accentPeak = 0;
-    this.sinceAccent = ACCENT_MIN_GAP;
-    this.onsetAverage = 0;
+    this.hush = 0;
+    this.surge = 0;
+    this.surgeCharge = 0;
     this.accentFlash = false;
     this.handover = 0;
   }

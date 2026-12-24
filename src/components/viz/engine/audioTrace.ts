@@ -246,6 +246,8 @@ const CHANNELS = [
   "kick",
   "snare",
   "accent",
+  "hush",
+  "surge",
   "luma",
   "hue",
   "glideX",

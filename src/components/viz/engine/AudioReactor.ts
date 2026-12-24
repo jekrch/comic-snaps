@@ -902,15 +902,28 @@ const FILL_TO = 0.72;
 const FILL_TAU = 0.18;
 
 /**
- * The breakdown and the drop, in the low band's own normalised units.
+ * The breakdown and the drop: the bottom going away, and coming back.
  *
- * Deliberately on `bands[0]` rather than on broadband level: what a listener
- * hears as a break is the bottom going away, and a breakdown with a pad still
- * playing over it barely moves the broadband figure at all. Held in both
- * directions on the silence gate's argument — a bar with no kick in it is not a
- * breakdown, and a single kick does not end one.
+ * Measured on the low band alone, since a breakdown with a pad playing over it
+ * barely moves the overall level, and as an amplitude against the song's own
+ * usual low end. The range-normalised bands cannot be used here. They rescale
+ * themselves to whatever is playing, so a few seconds into a real break the
+ * room's hum is reported as a full bass.
+ *
+ * `LOW_GONE` and `LOW_BACK` are that ratio going down and coming up, apart so a
+ * single stray kick does not chatter.
  */
-const LOW_PRESENT = 0.3;
+const LOW_GONE = 0.3;
+const LOW_BACK = 0.6;
+/** Seconds the low end's level takes to fall, which carries it between kicks,
+ *  and to learn what is usual. Usual is learned far more slowly while the bass
+ *  is away, so a break stays one, but a song that has simply left its bass
+ *  behind is not one for ever. */
+const LOW_FALL = 0.3;
+const LOW_USUAL = 8;
+const LOW_USUAL_AWAY = 45;
+/** Seconds of sound before there is a usual to have left. */
+const LOW_WARMUP = 6;
 /**
  * How long the low end must be gone, and how long the break must have lasted for
  * its end to be a drop — both in *bars*, with a floor in seconds for the
@@ -1288,6 +1301,10 @@ export class AudioReactor {
   private fill = 0;
   private fillFast = 0;
   private fillSlow = 0;
+  /** The low band's amplitude this frame, held between kicks, and its usual. */
+  private lowNow = 0;
+  private lowLevel = 0;
+  private lowUsual = 0;
   private lowGoneFor = 0;
   private lowHeldFor = 0;
   private breakLength = 0;
@@ -1731,6 +1748,9 @@ export class AudioReactor {
     this.usual.fill(0);
     this.sounding = 0;
     this.soundChange.reset();
+    this.lowNow = 0;
+    this.lowLevel = 0;
+    this.lowUsual = 0;
     this.sinceSection = SECTION_GAP;
     this.sectionWait = -1;
     this.current.bass = 1;
@@ -2014,7 +2034,7 @@ export class AudioReactor {
         if (delta > 0) sum += delta;
       }
       if (!frame.silent) this.compare(band, amplitude, dt);
-      if (band === 0) bass = amplitude;
+      if (band === 0) this.lowNow = bass = amplitude;
       if (band === 1) {
         this.learnSpill(bass, amplitude);
         amplitude = Math.max(0, amplitude - Math.max(0, this.spill) * SPILL_MARGIN * bass);
@@ -2315,7 +2335,12 @@ export class AudioReactor {
      * one. `breakLength` keeps running through the return so the drop below can
      * ask how long the thing it is ending actually lasted.
      */
-    const present = this.bands[0] > LOW_PRESENT;
+    this.lowLevel = Math.max(this.lowNow, this.lowLevel * Math.exp(-dt / LOW_FALL));
+    const bottom = this.lowUsual > 0 ? this.lowLevel / this.lowUsual : 1;
+    const present = this.sounding < LOW_WARMUP || bottom > (this.lowGoneFor > 0 ? LOW_BACK : LOW_GONE);
+    this.lowUsual +=
+      (this.lowLevel - this.lowUsual) *
+      coefficient(dt, present ? Math.min(LOW_USUAL, 0.5 + this.sounding) : LOW_USUAL_AWAY);
     if (present) {
       this.lowHeldFor += dt;
       this.lowGoneFor = 0;
@@ -2342,8 +2367,8 @@ export class AudioReactor {
       frame.inBreak = false;
       // A break long enough to have been a section rather than a rest, ending on
       // the bottom coming back: the drop. Its strength is how much arrived,
-      // measured against the band's own recent range like everything else here.
-      if (this.breakLength >= minimum) frame.drop = clamp01(this.bands[0]);
+      // against what is usual for the song.
+      if (this.breakLength >= minimum) frame.drop = clamp01(bottom);
       this.breakLength = 0;
     } else if (!frame.inBreak) {
       this.breakLength = 0;

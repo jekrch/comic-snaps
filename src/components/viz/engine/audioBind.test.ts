@@ -139,4 +139,31 @@ describe("AudioBinding", () => {
     expect(least).toBeGreaterThan(-1);
     expect(Math.abs(sum / 3600)).toBeLessThan(0.15);
   });
+
+  it("holds back through a breakdown and lets go when the bass returns", () => {
+    const { binding, step } = rig();
+    for (let i = 0; i < 900; i++) step(kick(i));
+    const before = binding.pace;
+    for (let i = 0; i < 600; i++) step({ bass: 0.2, inBreak: true });
+    const held = binding.pace;
+    expect(held).toBeLessThan(before * 0.7);
+    expect(held).toBeGreaterThan(0.3);
+    step({ bass: 4, drop: 1 });
+    for (let i = 1; i < 30; i++) step(kick(i));
+    expect(binding.pace).toBeGreaterThan(before);
+    for (let i = 0; i < 900; i++) step(kick(i));
+    expect(Math.abs(binding.pace - before)).toBeLessThan(0.8);
+    expect(binding.channels.surge).toBeLessThan(0.01);
+  });
+
+  it("marks new sections and drops with ink, and not loud hits", () => {
+    const { binding, step } = rig();
+    for (let i = 0; i < 1200; i++) {
+      step({ ...kick(i), onset: i % 30 === 0, onsetStrength: i % 120 === 0 ? 1 : 0.3 });
+      expect(binding.channels.accent).toBe(0);
+    }
+    step({ section: true });
+    for (let i = 0; i < 6; i++) step({});
+    expect(binding.channels.accent).toBeGreaterThan(0.3);
+  });
 });

@@ -120,6 +120,10 @@ const JULIA_DRIFT_RATE = 0.031;
  */
 const SECTION_TURNOVER = 0.6;
 
+/** The least the camera's own rates may be brought down to. The handover and a
+ *  breakdown both take from them, and together must not turn them round. */
+const SLOWEST = 0.15;
+
 /** Clock seconds over which a drift the music carried ahead comes back. */
 const LEAD_LEAK = 12;
 
@@ -1279,13 +1283,13 @@ export class Director {
     this.phases.travel +=
       this.config.stageFlight *
       (1 + this.clearLevel * CLEAR_FLIGHT) *
-      (autonomy + (this.audio.flight - 1)) *
+      Math.max(SLOWEST, autonomy + (this.audio.flight - 1)) *
       clockDt;
     // A formation the camera does not fly through is given the bass in its turn,
     // or it would be the one place the low end moved nothing.
     const turn =
       this.audio.spin - 1 + (this.config.stageFlight === 0 ? this.audio.flight - 1 : 0);
-    this.phases.orbit += this.config.stageSpin * (autonomy + turn) * clockDt;
+    this.phases.orbit += this.config.stageSpin * Math.max(SLOWEST, autonomy + turn) * clockDt;
     this.phases.swell += this.config.stageDisplaceRate * paced;
     return this.phases;
   }
