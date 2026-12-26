@@ -2796,6 +2796,32 @@
       ]
     },
     {
+      "id": "chrissie-zullo",
+      "name": "Chrissie Zullo",
+      "description": "Noted primarily for her work on comic covers. She was discovered by a DC Talent Search at the San Diego Comic Con in 2008.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/6320190-5081259144-chris.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/1351/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/chrissie-zullo/4040-58105/"
+        }
+      ],
+      "country": "Canada",
+      "aliases": [
+        "Christina Anna Zullo",
+        "Chrissie Zullo-Uminga"
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ],
+      "birthYear": 1986
+    },
+    {
       "id": "christian-ward",
       "name": "Christian Ward",
       "description": "",
@@ -3251,6 +3277,22 @@
         {
           "name": "Comic Vine",
           "url": "https://comicvine.gamespot.com/dan-parent/4040-1703/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
+      "id": "dan-quintana",
+      "name": "Dan Quintana",
+      "description": "",
+      "imageUrl": "https://static.metron.cloud/media/creator/2019/07/24/d-quintana.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/2449/"
         }
       ],
       "sources": [

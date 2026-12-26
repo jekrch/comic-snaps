@@ -14630,6 +14630,114 @@
       ]
     },
     {
+      "id": "universal-monsters-the-bride-of-frankenstein-lives-2",
+      "series": "universal-monsters-the-bride-of-frankenstein-lives",
+      "issue": 2,
+      "credits": [
+        {
+          "artistId": "kelly-thompson",
+          "name": "Kelly Thompson",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "mattia-de-iulis",
+          "name": "Mattia De Iulis",
+          "roles": [
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "becca-carey",
+          "name": "Becca Carey",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "anwita-citriya",
+          "name": "Anwita Citriya",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "chrissie-zullo",
+          "name": "Chrissie Zullo",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "dan-quintana",
+          "name": "Dan Quintana",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "jenny-frison",
+          "name": "Jenny Frison",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "luana-vecchio",
+          "name": "Luana Vecchio",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "martin-simmonds",
+          "name": "Martin Simmonds",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "alex-antone",
+          "name": "Alex Antone",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "caitlin-chappell",
+          "name": "Caitlin Chappell",
+          "roles": [
+            "Assistant Editor"
+          ]
+        },
+        {
+          "artistId": "jillian-crab",
+          "name": "Jillian Crab",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "cj-han",
+          "name": "CJ Han",
+          "roles": [
+            "Production"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/universal-monsters-the-bride-of-frankenstein-lives-2026-2/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "universal-monsters-the-bride-of-frankenstein-lives-3",
       "series": "universal-monsters-the-bride-of-frankenstein-lives",
       "issue": 3,
