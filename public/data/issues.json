@@ -15080,6 +15080,34 @@
       ]
     },
     {
+      "id": "vampire-on-aisle-6-1",
+      "series": "vampire-on-aisle-6",
+      "issue": 1,
+      "credits": [
+        {
+          "artistId": "zoe-thorogood",
+          "name": "Zoe Thorogood",
+          "roles": [
+            "Writer",
+            "Artist",
+            "Letterer",
+            "Colorist",
+            "Cover"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/vampire-on-aisle-6-1/4000-1205987/"
+        }
+      ],
+      "sources": [
+        "metron",
+        "comicvine"
+      ]
+    },
+    {
       "id": "verbatim-1",
       "series": "verbatim",
       "issue": 1,
