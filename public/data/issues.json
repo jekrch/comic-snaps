@@ -10740,6 +10740,100 @@
       ]
     },
     {
+      "id": "six-of-us-3",
+      "series": "six-of-us",
+      "issue": 3,
+      "credits": [
+        {
+          "artistId": "tom-king",
+          "name": "Tom King",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "gabriel-hernandez-walta",
+          "name": "Gabriel Hernandez Walta",
+          "roles": [
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "jordie-bellaire",
+          "name": "Jordie Bellaire",
+          "roles": [
+            "Colorist"
+          ]
+        },
+        {
+          "artistId": "clayton-cowles",
+          "name": "Clayton Cowles",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "michael-del-mundo",
+          "name": "Michael Del Mundo",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "sergio-a-garcia",
+          "name": "Sergio A. Garcia",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "daniel-chabon",
+          "name": "Daniel Chabon",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "foster-r-kupbens",
+          "name": "Foster R. Kupbens",
+          "roles": [
+            "Assistant Editor"
+          ]
+        },
+        {
+          "artistId": "chuck-howitt",
+          "name": "Chuck Howitt",
+          "roles": [
+            "Associate Editor"
+          ]
+        },
+        {
+          "artistId": "teddie-sheldon",
+          "name": "Teddie Sheldon",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "conley-presler",
+          "name": "Conley Presler",
+          "roles": [
+            "Digital Art Technician"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/six-of-us-2026-3/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "skinbreaker-8",
       "series": "skinbreaker",
       "issue": 8,

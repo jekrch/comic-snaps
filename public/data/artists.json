@@ -14539,6 +14539,22 @@
       ]
     },
     {
+      "id": "sergio-a-garcia",
+      "name": "Sergio A. Garcia",
+      "description": "",
+      "imageUrl": null,
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/6973/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "shannon-andrews-ballesteros",
       "name": "Shannon Andrews Ballesteros",
       "description": "",

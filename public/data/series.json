@@ -3893,7 +3893,7 @@
       "startYear": 2026,
       "publisher": "Dark Horse Comics",
       "publisherId": "dark-horse-comics",
-      "issueCount": 2,
+      "issueCount": 3,
       "sources": [
         "comicvine",
         "metron",
@@ -3901,7 +3901,8 @@
       ],
       "coverSources": {
         "metron": [
-          2
+          2,
+          3
         ],
         "comicvine": [
           2
@@ -3909,8 +3910,11 @@
       },
       "coverImages": [
         "data/covers/six-of-us/ac08f683d04f.jpg",
-        "data/covers/six-of-us/d54f77cc1f07.jpg"
-      ]
+        "data/covers/six-of-us/d54f77cc1f07.jpg",
+        "data/covers/six-of-us/8aae544f686f.jpg",
+        "data/covers/six-of-us/fc29dee219c7.jpg"
+      ],
+      "issueCountInferred": true
     },
     {
       "id": "skinbreaker",
