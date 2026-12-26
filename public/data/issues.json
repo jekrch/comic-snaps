@@ -14630,6 +14630,121 @@
       ]
     },
     {
+      "id": "universal-monsters-the-bride-of-frankenstein-lives-3",
+      "series": "universal-monsters-the-bride-of-frankenstein-lives",
+      "issue": 3,
+      "credits": [
+        {
+          "artistId": "kelly-thompson",
+          "name": "Kelly Thompson",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "mattia-de-iulis",
+          "name": "Mattia De Iulis",
+          "roles": [
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "becca-carey",
+          "name": "Becca Carey",
+          "roles": [
+            "Letterer"
+          ]
+        },
+        {
+          "artistId": "francis-manapul",
+          "name": "Francis Manapul",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "garrett-gunn",
+          "name": "Garrett Gunn",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "ingrid-gala",
+          "name": "Ingrid Gala",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "luana-vecchio",
+          "name": "Luana Vecchio",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "michael-walsh",
+          "name": "Michael Walsh",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "nathan-szerdy",
+          "name": "Nathan Szerdy",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "nicoletta-baldari",
+          "name": "Nicoletta Baldari",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "alex-antone",
+          "name": "Alex Antone",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "caitlin-chappell",
+          "name": "Caitlin Chappell",
+          "roles": [
+            "Assistant Editor"
+          ]
+        },
+        {
+          "artistId": "jillian-crab",
+          "name": "Jillian Crab",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "cj-han",
+          "name": "CJ Han",
+          "roles": [
+            "Production"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/universal-monsters-the-bride-of-frankenstein-lives-2026-3/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "universal-monsters-the-invisible-man-3",
       "series": "universal-monsters-the-invisible-man",
       "issue": 3,

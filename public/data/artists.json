@@ -5204,6 +5204,28 @@
       ]
     },
     {
+      "id": "francis-manapul",
+      "name": "Francis Manapul",
+      "description": "Francis Manapul is a Filipino Canadian comic book artist and writer.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/3/31666/2607670-francis_manapul_01_576.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/149/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/francis-manapul/4040-7685/"
+        }
+      ],
+      "birthYear": 1979,
+      "country": "Canada",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "francis-portela",
       "name": "Francis Portela",
       "description": "Inker",
@@ -5412,6 +5434,26 @@
         "Michael Blake",
         "Tex Blane",
         "Willis Blane"
+      ]
+    },
+    {
+      "id": "garrett-gunn",
+      "name": "Garrett Gunn",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11127/111278564/8278098-c.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/12381/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/garrett-gunn/4040-93140/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
       ]
     },
     {
@@ -11871,6 +11913,28 @@
       "sources": [
         "metron",
         "comicvine"
+      ]
+    },
+    {
+      "id": "nathan-szerdy",
+      "name": "Nathan Szerdy",
+      "description": "Szerdy started out his art career as a caricature artist at Universal Orlando. Now a Cover Artist for DC and Marvel Comics, Szerdy has also done cover work for Dynamite, IMAGE and IDW. His first major published work was Danger Girl 20th Anniversary (one-Shot). He has been working with Marvel (illustrating covers since January 2023).\r\n\r\nHe's worked on the first appearance issues for\r\n\r\nMarilyn Moonlight\r\n\r\nAbsolute Poison IVY\r\n\r\nMidnight Spider-Man\r\n\r\nMiracle Molly\r\n\r\nTomcat (Catwoman #50)\r\n\r\nDeadpool's Daughter as Deadpool (Deadpool # 7)\r\n\r\nand\r\n\r\nBeast Girl (Unstoppable Doom Patrol #1)",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/1/15776/9893961-nathan_szerdy.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/5496/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/nathan-szerdy/4040-100044/"
+        }
+      ],
+      "birthYear": 1980,
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
       ]
     },
     {
