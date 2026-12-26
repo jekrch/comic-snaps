@@ -36,13 +36,17 @@ Each panel is assigned a numeric ID on creation. The bot responds to:
 - `/update {id} {field} {value}` — edit a field (`title`, `issue`, `year`, `artist`, `notes`, `tags`)
 - `/help` — show usage instructions
 
+It also has an agent that answers questions, proposes edits, researches descriptions and sources, and restores panels. See [worker/README.md](worker/README.md) for every command.
+
 ## Image metadata
 
-A GitHub Action (`compute-image-metadata.yml`) runs whenever `gallery.json` is updated. It backfills missing metadata for each panel:
+A GitHub Action (`compute-image-metadata.yml`) runs whenever `gallery.json` is updated, and can be started by hand. It backfills missing metadata for each panel:
 
 - `width` / `height` — pixel dimensions for layout and aspect-ratio placeholders
 - `phash` — DCT-based perceptual hash for structural similarity
 - `dominantColors` — three most prominent colors in CIELAB space via k-means clustering
+- `dominantWeights` — each dominant color's share of the pixels
+- `chromaShare` / `keyColor` — how much of the panel is colored once the paper's tint is removed, and the color those pixels peak at; both used by the color sort
 - `colorfulness` — RMS of chromatic channel variance, used to separate B&W art from color panels
 
 After metadata, the action computes embeddings via four models, each stored in its own file:
@@ -63,6 +67,10 @@ The metadata script also maintains `artists.json`, `series.json` and `publishers
 ## Comic Vine integration
 
 For entries still missing details after the Wikipedia pass, the script falls back to the [Comic Vine API](https://comicvine.gamespot.com/api/). Artists are looked up against `/people/` and series against `/volumes/` (tie-breaking by `count_of_issues`), and whichever fields are still empty get filled in — description, image, birth/death years for artists, publisher and start year for series. HTML descriptions are converted to plain text and trimmed before boilerplate sections like "List of issues". A Comic Vine reference is added to the entry whenever any field is populated from it, and requests are rate-limited to roughly one per second. Requires a `COMIC_VINE_API_KEY` environment variable; the backfill is skipped when unset.
+
+## Metron integration
+
+After Comic Vine, the script queries [Metron](https://metron.cloud) for artists and series that still have gaps, and for the creator credits of each panel's issue. Metron also supplies series covers and publisher details. A Grand Comics Database pass exists too, but CI skips it (`--skip-gcd`), so it only runs locally.
 
 ## Sorting
 

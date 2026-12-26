@@ -12,7 +12,7 @@
  * machine with a GL context. A mistake in one therefore does not fail the
  * build — it compiles, ships, and shows a black screen.
  *
- * Two classes have actually happened here, and both are silent:
+ * Three classes have actually happened here, and all are silent:
  *
  * - **A backtick in a comment.** It terminates the template, and the error TypeScript
  *   reports points hundreds of lines away at whatever punctuation it choked on next.
@@ -20,7 +20,9 @@
  *   a call above its definition needs a prototype, or it is a compile error and
  *   the whole post chain goes dark.
  *
- * Neither is a matter of taste and both are cheap to see from here, which is
+ * - **Naming a variable with a word GLSL reserves**, such as "cast" or "filter".
+ *
+ * None is a matter of taste and all are cheap to see from here, which is
  * the whole argument for this file. What it cannot do is *type*-check, so a
  * clean run here still means "worth trying in a browser", not "correct".
  *
@@ -59,6 +61,17 @@ const BUILTIN = new Set([
   "if", "for", "while", "switch", "return", "discard",
 ]);
 
+/** Words GLSL ES 3.00 keeps for itself. Naming a variable one is a compile error. */
+const RESERVED = new Set([
+  "attribute", "varying", "coherent", "restrict", "readonly", "writeonly", "resource",
+  "atomic_uint", "noperspective", "patch", "sample", "subroutine", "common", "partition",
+  "active", "asm", "class", "union", "enum", "typedef", "template", "this", "goto", "inline",
+  "noinline", "volatile", "public", "static", "extern", "external", "interface", "long",
+  "short", "double", "half", "fixed", "unsigned", "superp", "input", "output", "hvec2",
+  "hvec3", "hvec4", "dvec2", "dvec3", "dvec4", "fvec2", "fvec3", "fvec4", "filter",
+  "sizeof", "cast", "namespace", "using",
+]);
+
 let failures = 0;
 const fail = (file, message) => {
   console.log(`  FAIL  ${file}: ${message}`);
@@ -80,6 +93,14 @@ function checkGlsl(file, name, glsl) {
   if (glsl.includes("`")) fail(file, `${name}: a backtick inside the template — it terminates the string`);
 
   const code = decomment(glsl);
+
+  // Interpolations are TypeScript, so their words are not GLSL's.
+  for (const [word] of code.replace(/\$\{[^}]*\}/g, "0").matchAll(/(?<!\.)\b[a-z]\w*\b/g)) {
+    if (RESERVED.has(word)) {
+      fail(file, `${name}: "${word}" is a reserved word in GLSL`);
+      break;
+    }
+  }
 
   // Top-level definitions and prototypes: a return type and a name at column 0.
   const defined = new Map();

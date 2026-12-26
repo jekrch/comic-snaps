@@ -772,7 +772,7 @@ const HINTS: Record<string, string> = {
   "post.auraRate": "How fast the bands travel.",
   "post.mosaic": "The page made of copies of itself, falling endlessly into the middle one.",
   "post.mosaicCount": "How many copies across.",
-  "post.mosaicTint": "How strongly the copies are coloured.",
+  "post.mosaicTint": "How strongly the copies are coloured by the page they add up to.",
   "post.mosaicRate": "How fast the fall is.",
   "post.strata": "Cuts the page into stacked sheets of paper, ink in front.",
   "post.strataDepth": "How far apart the sheets are.",

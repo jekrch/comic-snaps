@@ -1753,8 +1753,8 @@ export const VIZ_PRESETS: VizPreset[] = [
       cycleInterval: 27,
       post: {
         mosaic: 1,
-        mosaicCount: 5,
-        mosaicTint: 0.55,
+        mosaicCount: 7,
+        mosaicTint: 0.8,
         // A level every twenty seconds or so.
         mosaicRate: 0.05,
         exposure: 1.15,

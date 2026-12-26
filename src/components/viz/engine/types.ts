@@ -1549,6 +1549,7 @@ export interface PostParams {
   mosaic: number;
   /** Tiles across and down. Even counts are taken as the odd one above. */
   mosaicCount: number;
+  /** How far each copy takes the colours of the part of the page it stands for. */
   mosaicTint: number;
   /** Levels fallen per clock second. */
   mosaicRate: number;

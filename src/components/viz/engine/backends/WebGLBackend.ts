@@ -783,6 +783,9 @@ export class WebGLBackend implements VizBackend {
         frame.post.relief > 0 ||
         // Small copies of the page, and lines drawn from a softened one.
         frame.post.lattice > 0 ||
+        frame.post.tunnel > 0 ||
+        frame.post.droste > 0 ||
+        frame.post.echo > 0 ||
         frame.post.tile > 0 ||
         frame.post.contour > 0 ||
         frame.post.sheen > 0 ||

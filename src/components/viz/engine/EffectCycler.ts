@@ -1320,7 +1320,7 @@ const EFFECTS: PsychEffect[] = [
     exclusive: "stack",
     collage: true,
     partners: ["sheen", "caustics"],
-    init: (rng) => [rng.pick([3, 5, 7]), rng.range(0.3, 0.8), rng.range(0.03, 0.06)],
+    init: (rng) => [rng.pick([5, 7, 9]), rng.range(0.6, 0.9), rng.range(0.03, 0.06)],
     apply: (post, k, _time, [count, tint, rate]) => {
       if (k <= post.mosaic) return;
       if (post.mosaic <= 0) post.mosaicCount = count;

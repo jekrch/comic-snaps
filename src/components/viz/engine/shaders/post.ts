@@ -486,6 +486,9 @@ vec2 cdiv(vec2 a, vec2 b) {
  */
 float gSceneLod = 0.0;
 
+/** Shade that gives the tunnel and the regress their depth. */
+float gDepth = 1.0;
+
 /** Ink in the gutters between dealt panels. See the deck. */
 float gGutter = 0.0;
 
@@ -734,6 +737,12 @@ vec2 distortFold(vec2 uv) {
     // strobe by another name however long the ramp is. Scaling the depth too
     // makes the rings *grow* out of a flat frame instead of flying past it.
     float depth = uTunnelDepth * uTunnel;
+    // How fast the page goes by here, along the tube and around it. Far down it
+    // a whole page passes in a few pixels, so it is read from a smaller one.
+    float rate = max(depth / (rr * rr), 1.0 / (TAU * rr));
+    gSceneLod = max(0.0, log2(rate)) * uTunnel;
+    // And the light does not reach that far.
+    gDepth = mix(1.0, smoothstep(0.02, 0.3, length(t)), 0.85 * uTunnel);
     // mirrorUv on the target, not just on the result: both ends of the blend
     // are then in-frame coordinates, so the ramp is a bounded morph rather
     // than a excursion through however many repeats lie in between.
@@ -752,6 +761,9 @@ vec2 distortFold(vec2 uv) {
     float sheared = lr - uDrosteTwist * period * a / TAU;
     float ring = mod(sheared - inner - uDrostePhase, period);
     uv = mix(uv, fromStage(vec2(cos(a), sin(a)) * exp(inner + ring)), uDroste);
+    gSceneLod += max(0.0, inner + ring - lr) * 1.4427 * uDroste;
+    // Each copy lies on the one around it and throws a shadow on it.
+    gDepth *= mix(1.0, 0.3 + 0.7 * smoothstep(0.0, 0.22, ring), uDroste);
   }
 
   if (uFold > 0.0) {
@@ -785,7 +797,7 @@ vec2 distortFold(vec2 uv) {
     vec2 from = vec2(0.31 * sin(uTime * 0.041), 0.2 * sin(uTime * 0.053 + 1.1));
     uv = mix(uv, fromStage((l - vec2(0.33, 0.1)) * LATTICE_CROP + from), uLattice);
     // Each copy is small, so it is read from a smaller page or it shimmers.
-    gSceneLod = max(0.0, log2(cells * LATTICE_CROP) - 0.5) * uLattice;
+    gSceneLod += max(0.0, log2(cells * LATTICE_CROP) - 0.5) * uLattice;
   }
 
   if (uKaleido > 0.0) {
@@ -2211,33 +2223,40 @@ void main() {
 
   if (uMosaic > 0.0) {
     /*
-     * The page as a grid of itself, and a fall into the middle one. Three levels
-     * a whole grid apart: the one being left, the one being looked at and the
-     * one inside it. Their weights always sum to one, and at the end of a level
-     * each has become the next, so the fall has no seam in it.
+     * The page built out of small copies of itself, and a fall into the middle
+     * one. Each copy is dyed with the part of the page it stands in for,
+     * so the crowd adds up to the picture.
+     *
+     * Two grids, a whole level apart. The nearer one's copies grow until the
+     * middle copy fills the frame, and on the way it turns out to be built the
+     * same way. By the end of a level the second grid stands exactly where the
+     * first one began, so the fall has no seam in it.
      */
     // Odd, so there is a tile in the middle to fall into.
     float across = 2.0 * floor(uMosaicCount * 0.5) + 1.0;
+    // Soft enough that a copy is not fighting another drawing, sharp enough that
+    // the whole page can still be made out across them.
+    float whole = max(lod, log2(uResolution.y / across) - 3.5);
+    float inner = smoothstep(0.3, 0.85, uMosaicPhase);
     vec3 grid = vec3(0.0);
-    for (int k = 0; k < 3; k++) {
-      float level = float(k) - uMosaicPhase;
-      float weight = level < 0.0 ? 0.72 * (1.0 + level) : level < 1.0 ? mix(0.72, 0.28, level) : 0.28 * (2.0 - level);
+    for (int k = 1; k < 3; k++) {
+      float weight = k == 1 ? 1.0 - inner : inner;
       if (weight <= 0.0) continue;
+      float level = float(k) - uMosaicPhase;
       float zoom = pow(across, level);
       vec2 at = 0.5 + (suvG - 0.5) * zoom;
       vec2 id = floor(at);
       at -= id;
-      vec3 tile = textureLod(uScene, at, lod + max(0.0, level) * log2(across)).rgb;
-      float small = clamp(level, 0.0, 1.0);
-      vec3 dye = 0.5 + 0.5 * cos(TAU * dot(id, vec2(0.17, 0.29)) + vec3(0.0, 2.0944, 4.1888));
-      dye /= max(max(dye.r, dye.g), dye.b);
-      tile *= mix(vec3(1.0), 0.2 + 0.8 * dye, uMosaicTint * small);
+      vec3 tile = textureLod(uScene, at, lod + level * log2(across)).rgb;
+      vec3 stands = textureLod(uScene, fract(0.5 + (id + at - 0.5) / across), whole).rgb;
+      stands = max(mix(vec3(dot(stands, LUMA)), stands, 1.35), 0.0);
+      // The copy's own light and dark, in the colours it stands for.
+      vec3 dyed = stands * (0.35 + 1.7 * dot(tile, LUMA));
+      tile = mix(tile, dyed, uMosaicTint);
       vec2 rim = min(at, 1.0 - at) * vec2(uAspect, 1.0) / zoom;
-      tile *= mix(1.0, smoothstep(0.002, 0.005, min(rim.x, rim.y)), smoothstep(0.0, 0.3, level));
+      tile *= mix(0.25, 1.0, smoothstep(0.0005, 0.0025, min(rim.x, rim.y)));
       grid += tile * weight;
     }
-    // Two pictures laid over each other lose contrast. This puts it back.
-    grid = mix(grid, grid * grid * (3.0 - 2.0 * grid), 0.7);
     col = mix(col, grid, uMosaic);
   }
 
@@ -2280,8 +2299,9 @@ void main() {
       vec2 at = uEchoFrom + (suvG - uEchoFrom) * (1.0 + uEchoDepth * back);
       // Past the edge of the page there is no ink.
       vec2 inside = step(vec2(0.0), at) * step(at, vec2(1.0));
-      float tone = dot(textureLod(uScene, at, lod).rgb, LUMA);
-      float ink = (1.0 - smoothstep(0.12, 0.36, tone)) * inside.x * inside.y;
+      // Softened, so it is the drawn lines that echo and not the hatching.
+      float tone = softTone(at, lod);
+      float ink = (1.0 - smoothstep(0.14, 0.32, tone)) * inside.x * inside.y;
       vec3 hue = 0.5 + 0.5 * cos(TAU * (back * uEchoHues - uEchoPhase) + vec3(0.0, 2.0944, 4.1888));
       stack += hue * (1.0 - 0.35 * back) * ink * open;
       open *= 1.0 - ink;
@@ -2302,6 +2322,7 @@ void main() {
 #endif
 
   if (uDeck > 0.0) col *= 1.0 - 0.92 * gGutter;
+  if (uTunnel > 0.0 || uDroste > 0.0) col *= gDepth;
 
   if (uFeedbackAmount > 0.0) {
     float ca = uFeedbackTurn.x;
