@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 401,
+      "id": "vampire-on-aisle-6-1-1798324734",
+      "title": "Vampire on Aisle 6",
+      "slug": "vampire-on-aisle-6",
+      "issue": 1,
+      "year": 2026,
+      "artist": "Zoe Thorogood",
+      "image": "images/vampire-on-aisle-6/issue-1-1798324734.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-26T22:38:56.638Z"
+    },
+    {
       "seq": 400,
       "id": "archie-in-hell-2-1798324554",
       "title": "Archie In Hell",
@@ -17,7 +31,7 @@
       "height": 1150,
       "dominantColors": [
         [
-          11.0,
+          11,
           5.9,
           -15.4
         ],
@@ -77,7 +91,7 @@
         [
           8.9,
           5.8,
-          -1.0
+          -1
         ]
       ],
       "dominantWeights": [
@@ -90,7 +104,7 @@
       "keyColor": [
         35.9,
         15.9,
-        0.0
+        0
       ],
       "phash": "a4b7867cd789d811",
       "ahash": "0723cbe3c2c10327",
@@ -118,7 +132,7 @@
           11.3
         ],
         [
-          56.0,
+          56,
           19.8,
           6.4
         ],
@@ -136,7 +150,7 @@
       "colorfulness": 7.8,
       "chromaShare": 0.716,
       "keyColor": [
-        44.0,
+        44,
         18.9,
         8.5
       ],
@@ -771,7 +785,7 @@
     {
       "seq": 384,
       "id": "mom-s-homemade-comics-3-1795978185",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -821,7 +835,7 @@
     {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -6728,7 +6742,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -7167,7 +7181,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -11647,7 +11661,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
