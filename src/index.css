@@ -158,6 +158,104 @@ button,
   }
 }
 
+/* The wall's advert (PromoCard). Sized in container units, so it keeps its
+   proportions from a phone's two columns up to a wide window's three. */
+.promo-card {
+  container-type: inline-size;
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 0.125rem;
+  background: var(--color-surface-raised);
+}
+
+/* The wall fillers' hatch in a faded version of the tops site's teal, printed
+   badly: rubbed through in patches, and running out of ink toward the bottom
+   right. */
+.promo-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(45deg, #6b8b95 0 4px, transparent 4px 8px);
+  mask-image:
+    linear-gradient(155deg, #000 30%, rgb(0 0 0 / 0.45) 100%), url("/images/promo/worn-ink.webp");
+  mask-size: 100% 100%;
+  mask-composite: intersect;
+}
+
+/* Strips of black tape, run in from the left edge */
+.promo-text,
+.promo-link {
+  position: absolute;
+  left: -2cqw;
+  line-height: 1;
+  font-family: var(--font-display);
+  background: var(--color-surface);
+}
+
+.promo-text {
+  top: 8cqw;
+  padding: 2.6cqw 3.4cqw 2.6cqw 5.4cqw;
+  transform: rotate(-3deg);
+  font-size: clamp(0.75rem, 6.6cqw, 1.5rem);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.promo-link {
+  bottom: 8cqw;
+  padding: 2cqw 2.6cqw 2cqw 5.4cqw;
+  transform: rotate(2deg);
+  font-size: clamp(0.5625rem, 4cqw, 0.875rem);
+  color: var(--color-ink);
+}
+
+.promo-fan {
+  position: absolute;
+  inset: 0;
+}
+
+.promo-cover {
+  position: absolute;
+  left: 24cqw;
+  top: 36cqw;
+  width: 52cqw;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  outline: 1.2cqw solid var(--color-surface);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.promo-cover-left {
+  transform: translate(-13cqw, 2cqw) rotate(-9deg);
+}
+
+.promo-cover-right {
+  transform: translate(13cqw, 2cqw) rotate(9deg);
+}
+
+@media (hover: hover) {
+  .promo-card:hover .promo-cover-left {
+    transform: translate(-17cqw, 3cqw) rotate(-12deg);
+  }
+
+  .promo-card:hover .promo-cover-right {
+    transform: translate(17cqw, 3cqw) rotate(12deg);
+  }
+}
+
+.promo-card:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .promo-cover {
+    transition: none;
+  }
+}
+
 /* Placeholder shimmer for loading */
 @keyframes shimmer {
   0% {

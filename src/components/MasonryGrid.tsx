@@ -4,6 +4,7 @@ import type { Panel } from "../types";
 import type { SortMode } from "../utils/sorting";
 import type { Filters } from "../utils/filtering";
 import PanelCard from "./PanelCard";
+import PromoCard, { PROMO_PANEL, withPromo } from "./PromoCard";
 import FilterControl from "./FilterControl";
 import SortControl from "./SortControl";
 import HatchFiller from "./HatchFillter";
@@ -377,7 +378,10 @@ export default function MasonryGrid({
       initialHeights[lastCol] = sortRef.current.offsetHeight + GAP;
     }
 
-    const result = computeLayout(panels, cc, containerWidth, initialHeights);
+    // The advert only runs on the full wall: in filtered or searched results it
+    // would read as a match.
+    const wall = panels.length === allPanels.length ? withPromo(panels) : panels;
+    const result = computeLayout(wall, cc, containerWidth, initialHeights);
 
     const fillers = result.items.filter(
       (i): i is PlacedFiller => i.kind === "filler"
@@ -402,7 +406,7 @@ export default function MasonryGrid({
     requestAnimationFrame(() => {
       window.dispatchEvent(new CustomEvent("masonry-layout"));
     });
-  }, [panels]);
+  }, [panels, allPanels.length]);
 
   // Scroll position expressed in container coordinates, quantized to
   // SCROLL_BUCKET. Derived from the live rect each time, so it stays correct
@@ -578,7 +582,7 @@ export default function MasonryGrid({
   useEffect(() => {
     if (!onPanelPositions || placed.length === 0) return;
     const positions = placed
-      .filter((item): item is PlacedPanel => item.kind === "panel")
+      .filter((item): item is PlacedPanel => item.kind === "panel" && item.panel !== PROMO_PANEL)
       .map((item) => ({ panel: item.panel, y: item.y, h: getPanelHeight(item.panel, item.w) }));
     onPanelPositions(positions);
   }, [placed, onPanelPositions]);
@@ -663,17 +667,21 @@ export default function MasonryGrid({
                 } as CSSProperties
               }
             >
-              <PanelCard
-                panel={item.panel}
-                selected={selectedId === item.panel.id}
-                onSelect={handleSelect}
-                onOpen={onOpenPanel}
-                owner={viewOptions.owner ? badgeFor(item.panel) : null}
-                onOpenOwner={handleOpenOwner}
-                showAge={viewOptions.age}
-                showDetails={viewOptions.details}
-                //isFirstLoad={isFirstLoad}
-              />
+              {item.panel === PROMO_PANEL ? (
+                <PromoCard />
+              ) : (
+                <PanelCard
+                  panel={item.panel}
+                  selected={selectedId === item.panel.id}
+                  onSelect={handleSelect}
+                  onOpen={onOpenPanel}
+                  owner={viewOptions.owner ? badgeFor(item.panel) : null}
+                  onOpenOwner={handleOpenOwner}
+                  showAge={viewOptions.age}
+                  showDetails={viewOptions.details}
+                  //isFirstLoad={isFirstLoad}
+                />
+              )}
             </div>
           );
         })}
