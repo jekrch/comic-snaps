@@ -8,7 +8,7 @@
       "issue": 1,
       "year": 2026,
       "artist": "Zoe Thorogood",
-      "image": "images/vampire-on-aisle-6/issue-1-1798324734.jpg",
+      "image": "images/vampire-on-aisle-6/issue-1-1798324734-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -17,35 +17,35 @@
       "height": 1280,
       "dominantColors": [
         [
-          44.2,
-          20.2,
-          12.5
+          82.2,
+          1.5,
+          5.2
         ],
         [
-          75.2,
-          4.5,
-          1.7
+          47.9,
+          21.7,
+          16.2
         ],
         [
-          46.5,
-          62.5,
-          39.3
+          48.6,
+          68.6,
+          48
         ]
       ],
       "dominantWeights": [
-        0.388,
-        0.365,
-        0.248
+        0.377,
+        0.377,
+        0.245
       ],
-      "colorfulness": 29.3,
-      "chromaShare": 0.701,
+      "colorfulness": 33.5,
+      "chromaShare": 0.679,
       "keyColor": [
-        48.2,
-        51.0,
-        29.9
+        51.1,
+        56.1,
+        36.3
       ],
-      "phash": "82e3dce8e59e9990",
-      "ahash": "fd612d21617d353f",
+      "phash": "8263fce8e59e9990",
+      "ahash": "e1612d21617d353f",
       "dhash": "49c9d9c9cbc9e56d"
     },
     {
@@ -56,7 +56,7 @@
       "issue": 2,
       "year": 2026,
       "artist": "Tyler Crook",
-      "image": "images/archie-in-hell/issue-2-1798324554.jpg",
+      "image": "images/archie-in-hell/issue-2-1798324554-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -65,36 +65,36 @@
       "height": 1150,
       "dominantColors": [
         [
-          11,
-          5.9,
-          -15.4
+          10.5,
+          2.1,
+          -6.8
         ],
         [
-          41.5,
-          4.5,
-          -13.6
+          45.5,
+          1.4,
+          -4.9
         ],
         [
-          72.9,
-          3.6,
-          -8.4
+          80.3,
+          0.5,
+          1.8
         ]
       ],
       "dominantWeights": [
-        0.347,
-        0.344,
-        0.309
+        0.346,
+        0.346,
+        0.307
       ],
-      "colorfulness": 7.9,
-      "chromaShare": 0.367,
+      "colorfulness": 7.8,
+      "chromaShare": 0.116,
       "keyColor": [
-        46.3,
+        42.4,
         6.6,
-        -19.3
+        -18.6
       ],
-      "phash": "cb80eec6b0399b2b",
+      "phash": "cb80eec6b0199f2b",
       "ahash": "fff0080f6fbca080",
-      "dhash": "a5e55b9add514313"
+      "dhash": "a5e55b9add514311"
     },
     {
       "seq": 399,
@@ -104,7 +104,7 @@
       "issue": 2,
       "year": 2026,
       "artist": "Tyler Crook",
-      "image": "images/archie-in-hell/issue-2-1798324463.jpg",
+      "image": "images/archie-in-hell/issue-2-1798324463-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -113,36 +113,36 @@
       "height": 764,
       "dominantColors": [
         [
-          75.7,
-          8.2,
-          4.4
+          81.6,
+          5.4,
+          5.7
         ],
         [
-          37.9,
-          10.6,
+          40.7,
+          8.6,
           0.1
         ],
         [
-          8.9,
-          5.8,
-          -1
+          9.1,
+          4.4,
+          -0.9
         ]
       ],
       "dominantWeights": [
-        0.474,
-        0.278,
-        0.248
+        0.479,
+        0.27,
+        0.251
       ],
-      "colorfulness": 7.1,
-      "chromaShare": 0.185,
+      "colorfulness": 7.6,
+      "chromaShare": 0.174,
       "keyColor": [
-        35.9,
-        15.9,
-        0
+        33.5,
+        16.7,
+        -1.1
       ],
-      "phash": "a4b7867cd789d811",
-      "ahash": "0723cbe3c2c10327",
-      "dhash": "ceae9a860637c7cc"
+      "phash": "a437867ed789d811",
+      "ahash": "0723cbe3c2d10327",
+      "dhash": "8eae9a860637c7cc"
     },
     {
       "seq": 398,
@@ -152,7 +152,7 @@
       "issue": 2,
       "year": 2026,
       "artist": "Tyler Crook",
-      "image": "images/archie-in-hell/issue-2-1798324436.jpg",
+      "image": "images/archie-in-hell/issue-2-1798324436-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -161,34 +161,34 @@
       "height": 1280,
       "dominantColors": [
         [
-          30.7,
-          18.1,
-          11.3
+          36.2,
+          16.1,
+          10.6
         ],
         [
-          56,
-          19.8,
-          6.4
+          63,
+          15.3,
+          4.7
         ],
         [
-          4.9,
-          9.7,
-          4.6
+          7.1,
+          10.9,
+          5.8
         ]
       ],
       "dominantWeights": [
-        0.401,
-        0.349,
-        0.25
+        0.381,
+        0.328,
+        0.29
       ],
-      "colorfulness": 7.8,
-      "chromaShare": 0.716,
+      "colorfulness": 7.7,
+      "chromaShare": 0.722,
       "keyColor": [
-        44,
-        18.9,
-        8.5
+        46.5,
+        16,
+        8.3
       ],
-      "phash": "a2e6610d7dc78a8e",
+      "phash": "a2e2650d7dc78a8e",
       "ahash": "e3e7f7ff0f0f0000",
       "dhash": "c68d8d8c37f7ea5a"
     },
@@ -204,7 +204,7 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-26T22:11:54.240Z",
+      "addedAt": "2026-12-26T22:11:31.772Z",
       "width": 1280,
       "height": 681,
       "dominantColors": [
@@ -252,7 +252,7 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-26T22:11:31.772Z",
+      "addedAt": "2026-12-26T22:11:54.240Z",
       "width": 786,
       "height": 1280,
       "dominantColors": [
