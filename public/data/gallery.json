@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 399,
+      "id": "archie-in-hell-2-1798324463",
+      "title": "Archie In Hell",
+      "slug": "archie-in-hell",
+      "issue": 2,
+      "year": 2026,
+      "artist": "Tyler Crook",
+      "image": "images/archie-in-hell/issue-2-1798324463.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2026-12-26T22:34:25.423Z"
+    },
+    {
       "seq": 398,
       "id": "archie-in-hell-2-1798324436",
       "title": "Archie In Hell",
