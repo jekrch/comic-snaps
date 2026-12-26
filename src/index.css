@@ -170,14 +170,13 @@ button,
   background: var(--color-surface-raised);
 }
 
-/* The wall fillers' hatch in a faded version of the tops site's teal, printed
-   badly: rubbed through in patches, and running out of ink toward the bottom
-   right. */
+/* The wall fillers' hatch in their green (hatch/style.ts), printed badly:
+   rubbed through in patches, and running out of ink toward the bottom right. */
 .promo-card::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-linear-gradient(45deg, #6b8b95 0 4px, transparent 4px 8px);
+  background: repeating-linear-gradient(45deg, #596424 0 4px, transparent 4px 8px);
   mask-image:
     linear-gradient(155deg, #000 30%, rgb(0 0 0 / 0.45) 100%), url("/images/promo/worn-ink.webp");
   mask-size: 100% 100%;

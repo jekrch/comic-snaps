@@ -34,7 +34,7 @@ export const PROMO_PANEL: Panel = {
   phash: "",
   ahash: "",
   dhash: "",
-  dominantColors: [[52, -11, -12]],
+  dominantColors: [[40, -13, 34]],
   colorfulness: null,
   blur: null,
   blurStart: null,
