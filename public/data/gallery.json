@@ -8,7 +8,7 @@
       "issue": 3,
       "year": 2026,
       "artist": "Mattia De Iulis",
-      "image": "images/universal-monsters-the-bride-of-frankenstein-lives/issue-3-1798323112.jpg",
+      "image": "images/universal-monsters-the-bride-of-frankenstein-lives/issue-3-1798323112-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -17,36 +17,36 @@
       "height": 681,
       "dominantColors": [
         [
-          64.7,
-          7.8,
-          23.0
+          73.5,
+          5.8,
+          21.1
         ],
         [
-          45.0,
-          3.0,
-          13.4
+          51.1,
+          4,
+          14.4
         ],
         [
-          18.7,
-          5.3,
-          8.1
+          22.5,
+          3.4,
+          7
         ]
       ],
       "dominantWeights": [
-        0.469,
-        0.422,
-        0.108
+        0.424,
+        0.398,
+        0.177
       ],
-      "colorfulness": 12.6,
-      "chromaShare": 0.79,
+      "colorfulness": 13.2,
+      "chromaShare": 0.746,
       "keyColor": [
-        57.3,
-        12.4,
-        22.6
+        62.4,
+        12.9,
+        21.8
       ],
-      "phash": "c8a872b4355b3b4e",
-      "ahash": "c1517979fb3ff030",
-      "dhash": "b7a7c3e3667560e1"
+      "phash": "e82872b4355b3b4e",
+      "ahash": "814169f9fb1ff010",
+      "dhash": "37a783ab26756061"
     },
     {
       "seq": 396,
@@ -56,7 +56,7 @@
       "issue": 3,
       "year": 2026,
       "artist": "Mattia De Iulis",
-      "image": "images/universal-monsters-the-bride-of-frankenstein-lives/issue-3-1798323089.jpg",
+      "image": "images/universal-monsters-the-bride-of-frankenstein-lives/issue-3-1798323089-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -65,36 +65,36 @@
       "height": 1280,
       "dominantColors": [
         [
-          69.3,
-          9.6,
-          17.7
+          70.3,
+          10,
+          17.5
         ],
         [
-          48.1,
-          7.2,
-          12.6
+          44.4,
+          5.3,
+          11.2
         ],
         [
-          20.0,
-          1.8,
-          9.1
+          15,
+          2,
+          6.7
         ]
       ],
       "dominantWeights": [
-        0.496,
-        0.273,
-        0.231
+        0.554,
+        0.26,
+        0.185
       ],
-      "colorfulness": 9.6,
-      "chromaShare": 0.748,
+      "colorfulness": 10,
+      "chromaShare": 0.717,
       "keyColor": [
-        60.3,
-        10.5,
-        18.5
+        63.7,
+        11.2,
+        18.9
       ],
-      "phash": "d1ebc8ee41a3119b",
+      "phash": "91ebc8ee41a3919b",
       "ahash": "f9d84f6603c7bf0c",
-      "dhash": "8331d8dc138c68d8"
+      "dhash": "a331d8dc13ac68d8"
     },
     {
       "seq": 395,
@@ -917,11 +917,11 @@
     {
       "seq": 378,
       "id": "bride-of-frankenstein-lives-2-1795910402",
-      "title": "Bride of Frankenstein Lives",
-      "slug": "bride-of-frankenstein-lives",
+      "title": "Universal Monsters: The Bride of Frankenstein Lives",
+      "slug": "universal-monsters-the-bride-of-frankenstein-lives",
       "issue": 2,
       "year": 2026,
-      "artist": "Mattia Du lulis",
+      "artist": "Mattia De Iulis",
       "image": "images/bride-of-frankenstein-lives/issue-2-1795910402-v2.jpg",
       "notes": null,
       "tags": [],
