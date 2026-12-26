@@ -12,7 +12,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-26T22:11:54.240Z"
+      "addedAt": "2026-12-26T22:11:54.240Z",
+      "width": 1280,
+      "height": 681,
+      "dominantColors": [
+        [
+          64.7,
+          7.8,
+          23.0
+        ],
+        [
+          45.0,
+          3.0,
+          13.4
+        ],
+        [
+          18.7,
+          5.3,
+          8.1
+        ]
+      ],
+      "dominantWeights": [
+        0.469,
+        0.422,
+        0.108
+      ],
+      "colorfulness": 12.6,
+      "chromaShare": 0.79,
+      "keyColor": [
+        57.3,
+        12.4,
+        22.6
+      ],
+      "phash": "c8a872b4355b3b4e",
+      "ahash": "c1517979fb3ff030",
+      "dhash": "b7a7c3e3667560e1"
     },
     {
       "seq": 396,
