@@ -12,7 +12,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-26T22:35:57.376Z"
+      "addedAt": "2026-12-26T22:35:57.376Z",
+      "width": 1280,
+      "height": 1150,
+      "dominantColors": [
+        [
+          11.0,
+          5.9,
+          -15.4
+        ],
+        [
+          41.5,
+          4.5,
+          -13.6
+        ],
+        [
+          72.9,
+          3.6,
+          -8.4
+        ]
+      ],
+      "dominantWeights": [
+        0.347,
+        0.344,
+        0.309
+      ],
+      "colorfulness": 7.9,
+      "chromaShare": 0.367,
+      "keyColor": [
+        46.3,
+        6.6,
+        -19.3
+      ],
+      "phash": "cb80eec6b0399b2b",
+      "ahash": "fff0080f6fbca080",
+      "dhash": "a5e55b9add514313"
     },
     {
       "seq": 399,
@@ -26,7 +60,41 @@
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
-      "addedAt": "2026-12-26T22:34:25.423Z"
+      "addedAt": "2026-12-26T22:34:25.423Z",
+      "width": 1280,
+      "height": 764,
+      "dominantColors": [
+        [
+          75.7,
+          8.2,
+          4.4
+        ],
+        [
+          37.9,
+          10.6,
+          0.1
+        ],
+        [
+          8.9,
+          5.8,
+          -1.0
+        ]
+      ],
+      "dominantWeights": [
+        0.474,
+        0.278,
+        0.248
+      ],
+      "colorfulness": 7.1,
+      "chromaShare": 0.185,
+      "keyColor": [
+        35.9,
+        15.9,
+        0.0
+      ],
+      "phash": "a4b7867cd789d811",
+      "ahash": "0723cbe3c2c10327",
+      "dhash": "ceae9a860637c7cc"
     },
     {
       "seq": 398,
