@@ -1542,6 +1542,131 @@
       ]
     },
     {
+      "id": "archie-in-hell-2",
+      "series": "archie-in-hell",
+      "issue": 2,
+      "credits": [
+        {
+          "artistId": "patrick-horvath",
+          "name": "Patrick Horvath",
+          "roles": [
+            "Writer",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "francesco-segala",
+          "name": "Francesco Segala",
+          "roles": [
+            "Colorist"
+          ]
+        },
+        {
+          "artistId": "tyler-crook",
+          "name": "Tyler Crook",
+          "roles": [
+            "Illustrator",
+            "Letterer",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "abigail-jill-harding",
+          "name": "Abigail Jill Harding",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "dan-parent",
+          "name": "Dan Parent",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "dustin-weaver",
+          "name": "Dustin Weaver",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "jonathan-case",
+          "name": "Jonathan Case",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "patricia-mart-n",
+          "name": "Patricia Mart\u00edn",
+          "roles": [
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "sierra-hahn",
+          "name": "Sierra Hahn",
+          "roles": [
+            "Editor"
+          ]
+        },
+        {
+          "artistId": "joelena-despard",
+          "name": "Joelena Despard",
+          "roles": [
+            "Assistant Editor"
+          ]
+        },
+        {
+          "artistId": "angie-knowles",
+          "name": "Angie Knowles",
+          "roles": [
+            "Production",
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "carey-soucy",
+          "name": "Carey Soucy",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "rian-hughes",
+          "name": "Rian Hughes",
+          "roles": [
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "bess-pallares",
+          "name": "Bess Pallares",
+          "roles": [
+            "Group Editor"
+          ]
+        },
+        {
+          "artistId": "sabrina-del-grosso",
+          "name": "Sabrina Del Grosso",
+          "roles": [
+            "Color Flats"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/archie-in-hell-2026-2/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "assorted-crisis-events-8",
       "series": "assorted-crisis-events",
       "issue": 8,

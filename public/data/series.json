@@ -284,7 +284,7 @@
       "startYear": 2026,
       "publisher": "Oni Press",
       "publisherId": "oni-press",
-      "issueCount": 1,
+      "issueCount": 2,
       "sources": [
         "comicvine",
         "metron",
@@ -292,7 +292,8 @@
       ],
       "coverSources": {
         "metron": [
-          1
+          1,
+          2
         ],
         "comicvine": [
           1
@@ -300,8 +301,11 @@
       },
       "coverImages": [
         "data/covers/archie-in-hell/9741aafc1606.jpg",
-        "data/covers/archie-in-hell/bb8a929c814d.jpg"
-      ]
+        "data/covers/archie-in-hell/bb8a929c814d.jpg",
+        "data/covers/archie-in-hell/4c54f99db4bb.jpg",
+        "data/covers/archie-in-hell/10ccc931e45d.jpg"
+      ],
+      "issueCountInferred": true
     },
     {
       "id": "assorted-crisis-events",

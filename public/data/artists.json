@@ -42,6 +42,22 @@
       "country": "Philippines"
     },
     {
+      "id": "abigail-jill-harding",
+      "name": "Abigail Jill Harding",
+      "description": "",
+      "imageUrl": null,
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/5421/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "abigail-larson",
       "name": "Abigail Larson",
       "description": "",
@@ -4502,6 +4518,28 @@
       ]
     },
     {
+      "id": "dustin-weaver",
+      "name": "Dustin Weaver",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/11/110152/2072068-img_7769.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/2389/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/dustin-weaver/4040-48649/"
+        }
+      ],
+      "birthYear": 1978,
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "dylan-todd",
       "name": "Dylan Todd",
       "description": "",
@@ -8487,6 +8525,27 @@
       ]
     },
     {
+      "id": "jonathan-case",
+      "name": "Jonathan Case",
+      "description": "",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/3/31666/2593382-jonathan_case.jpg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/1237/"
+        },
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/jonathan-case/4040-62746/"
+        }
+      ],
+      "country": "United States",
+      "sources": [
+        "comicvine",
+        "metron"
+      ]
+    },
+    {
       "id": "jonathan-sims",
       "name": "Jonathan Sims",
       "description": "",
@@ -12278,6 +12337,25 @@
       "sources": [
         "metron",
         "comicvine"
+      ]
+    },
+    {
+      "id": "patricia-mart-n",
+      "name": "Patricia Mart\u00edn",
+      "description": "",
+      "imageUrl": "https://static.metron.cloud/media/creator/2018/12/04/patricia-martin.jpeg",
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/creator/526/"
+        }
+      ],
+      "sources": [
+        "comicvine",
+        "metron"
+      ],
+      "aliases": [
+        "Patricia Martin Samaniego"
       ]
     },
     {
