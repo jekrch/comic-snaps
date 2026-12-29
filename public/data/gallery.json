@@ -8,7 +8,7 @@
       "issue": 7,
       "year": 2026,
       "artist": "Gmb Chomichuk",
-      "image": "images/the-eye-collector/issue-7-1798512837.jpg",
+      "image": "images/the-eye-collector/issue-7-1798512837-v2.jpg",
       "notes": null,
       "tags": [],
       "postedBy": "Jacob",
@@ -17,36 +17,36 @@
       "height": 1280,
       "dominantColors": [
         [
-          72.7,
-          7.0,
-          18.5
+          77.9,
+          0.9,
+          3.7
         ],
         [
-          11.2,
-          1.4,
-          2.1
+          12.2,
+          -0.3,
+          -0.8
         ],
         [
-          40.3,
-          4.7,
-          9.8
+          44.2,
+          -0.1,
+          0.6
         ]
       ],
       "dominantWeights": [
-        0.397,
-        0.324,
-        0.279
+        0.4,
+        0.302,
+        0.297
       ],
-      "colorfulness": 8.4,
-      "chromaShare": 0.51,
+      "colorfulness": 4,
+      "chromaShare": 0.024,
       "keyColor": [
-        67.8,
-        7.0,
-        18.2
+        57.1,
+        -1.2,
+        16
       ],
-      "phash": "8686f9f990c16d3c",
-      "ahash": "ffff373f07000000",
-      "dhash": "9a6564ccbd77322c"
+      "phash": "8e86f9f990c12d3c",
+      "ahash": "ffffb73f07000000",
+      "dhash": "9b6565ccbd773224"
     },
     {
       "seq": 402,
@@ -915,7 +915,7 @@
     {
       "seq": 384,
       "id": "mom-s-homemade-comics-3-1795978185",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -965,7 +965,7 @@
     {
       "seq": 383,
       "id": "mom-s-homemade-comics-3-1795978082",
-      "title": "Mom\u2019s Homemade Comics",
+      "title": "Mom’s Homemade Comics",
       "slug": "mom-s-homemade-comics",
       "issue": 3,
       "year": 1971,
@@ -6872,7 +6872,7 @@
       "slug": "heart-eyes",
       "issue": 2,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-2-1788036384.jpg",
       "notes": null,
       "tags": [],
@@ -7311,7 +7311,7 @@
       "slug": "heart-eyes",
       "issue": 1,
       "year": 2022,
-      "artist": "Victor Ib\u00e1\u00f1ez",
+      "artist": "Victor Ibáñez",
       "image": "images/heart-eyes/issue-1-1787433089.jpg",
       "notes": null,
       "tags": [],
@@ -11791,7 +11791,7 @@
     {
       "seq": 149,
       "id": "it-s-jeff-brand-new-week-1-1780785185",
-      "title": "It\u2019s Jeff: Brand New Week",
+      "title": "It’s Jeff: Brand New Week",
       "slug": "it-s-jeff-brand-new-week",
       "issue": 1,
       "year": 2026,
