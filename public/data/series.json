@@ -3501,6 +3501,43 @@
       "anthology": true
     },
     {
+      "id": "paper-girls",
+      "name": "Paper Girls",
+      "parentSeries": null,
+      "description": "Paper Girls, created by Brian K. Vaughan and Cliff Chiang, is an ongoing sci-fi adventure series following four newspaper delivery girls as they wind up in the middle of a time travel mystery.",
+      "imageUrl": "https://comicvine.gamespot.com/a/uploads/scale_large/6/67663/4842128-01.jpg",
+      "references": [
+        {
+          "name": "Comic Vine",
+          "url": "https://comicvine.gamespot.com/paper-girls/4050-85128/"
+        },
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/series/70/"
+        }
+      ],
+      "startYear": 2015,
+      "publisher": "Image Comics",
+      "publisherId": "image-comics",
+      "issueCount": 30,
+      "sources": [
+        "comicvine",
+        "metron",
+        "metron-publisher"
+      ],
+      "coverSources": {
+        "metron": [
+          11
+        ]
+      },
+      "coverImages": [
+        "data/covers/paper-girls/3c46a3062489.jpg",
+        "data/covers/paper-girls/e343f7187ffb.jpg",
+        "data/covers/paper-girls/96697115d99d.jpg",
+        "data/covers/paper-girls/13b9c1a68530.jpg"
+      ]
+    },
+    {
       "id": "people-s-comics",
       "name": "People's Comics",
       "parentSeries": null,

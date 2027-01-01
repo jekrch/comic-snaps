@@ -9591,6 +9591,59 @@
       ]
     },
     {
+      "id": "paper-girls-11",
+      "series": "paper-girls",
+      "issue": 11,
+      "credits": [
+        {
+          "artistId": "brian-k-vaughan",
+          "name": "Brian K. Vaughan",
+          "roles": [
+            "Writer"
+          ]
+        },
+        {
+          "artistId": "cliff-chiang",
+          "name": "Cliff Chiang",
+          "roles": [
+            "Artist",
+            "Cover"
+          ]
+        },
+        {
+          "artistId": "matthew-wilson",
+          "name": "Matthew Wilson",
+          "roles": [
+            "Colorist"
+          ]
+        },
+        {
+          "artistId": "jared-k-fletcher",
+          "name": "Jared K. Fletcher",
+          "roles": [
+            "Letterer",
+            "Designer"
+          ]
+        },
+        {
+          "artistId": "dee-cunniffe",
+          "name": "Dee Cunniffe",
+          "roles": [
+            "Color Flats"
+          ]
+        }
+      ],
+      "references": [
+        {
+          "name": "Metron",
+          "url": "https://metron.cloud/issue/paper-girls-2015-11/"
+        }
+      ],
+      "sources": [
+        "metron"
+      ]
+    },
+    {
       "id": "people-s-comics-1",
       "series": "people-s-comics",
       "issue": 1,
