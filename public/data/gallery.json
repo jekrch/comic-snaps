@@ -1,6 +1,20 @@
 {
   "panels": [
     {
+      "seq": 404,
+      "id": "paper-girls-11-1798832403",
+      "title": "Paper Girls",
+      "slug": "paper-girls",
+      "issue": 11,
+      "year": 2017,
+      "artist": "Cliff Chiang",
+      "image": "images/paper-girls/issue-11-1798832403.jpg",
+      "notes": null,
+      "tags": [],
+      "postedBy": "Jacob",
+      "addedAt": "2027-01-01T19:40:05.390Z"
+    },
+    {
       "seq": 403,
       "id": "the-eye-collector-7-1798512837",
       "title": "The Eye Collector",
